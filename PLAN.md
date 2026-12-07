@@ -1,0 +1,146 @@
+# Chinese Learning — kế hoạch sản phẩm và triển khai
+
+## Mục tiêu
+
+Xây dựng ứng dụng web/PWA học tiếng Trung phổ thông cho người Việt. Lộ trình bài học ban đầu bám theo bộ *Emotional Chinese*, với chữ Hán giản thể, pinyin có dấu thanh và giải thích tiếng Việt. Có thể bổ sung nhãn HSK sau khi chốt phiên bản chuẩn và hoàn thành bảng đối chiếu.
+
+Ứng dụng là dự án riêng. Có thể tham khảo cách tổ chức bài, flashcard, lưu tiến độ và phát âm trong app Japanese, đồng thời tạo dữ liệu, điều hướng và lưu trữ riêng cho tiếng Trung.
+
+## Học liệu và phạm vi
+
+Bộ tài liệu tiếng Trung có 10 PDF, trong đó ba cặp là tệp trùng nội dung. Các tài liệu duy nhất gồm sách phát âm, Tập 1 lý thuyết và bài tập, Tập 2 lý thuyết và bài tập, Tập 3 lý thuyết và bài tập.
+
+| Phạm vi | Nội dung |
+| --- | --- |
+| Thử nghiệm dọc | Giới thiệu phát âm ngắn và Tập 1, Bài 1 |
+| MVP | Phát âm nhập môn rút gọn và Tập 1, Bài 1–5 |
+| Giai đoạn kế tiếp | Các bài còn lại của Tập 1, rồi Tập 2 và Tập 3 |
+
+Năm bài đầu theo mục lục Tập 1:
+
+1. **Tên của bạn là gì?** Chào hỏi, tên, quốc tịch và thông tin cơ bản.
+2. **Nhà bạn có những ai?** Hỏi về gia đình.
+3. **Trên bàn có một quyển sách.** Vị trí và lượng từ.
+4. **Bạn có biết tiếng Trung không?** Nói về khả năng.
+5. **Hôm nay ngày mấy tháng mấy?** Ngày tháng và thứ.
+
+## Luồng học chính
+
+1. Trang chủ hiển thị bài học tiếp theo, lộ trình, tiến độ và số thẻ đến hạn ôn.
+2. Màn bài học trình bày hội thoại theo từng câu. Người học bật/tắt pinyin và nghĩa Việt, phát âm từng câu, mở từ vựng và mẫu ngữ pháp.
+3. Bài luyện lấy mục tiêu và dạng bài từ sách bài tập. MVP gồm chọn đáp án, xếp từ thành câu, nghe điền và câu dịch ngắn có đáp án hoặc gợi ý.
+4. Flashcard ôn chữ Hán, pinyin và nghĩa. Người học đánh dấu mục khó và làm lại câu sai.
+5. Tiến độ được lưu trên thiết bị, để người học tiếp tục sau khi đóng ứng dụng.
+
+## Giao diện
+
+Ưu tiên điện thoại, đồng thời hỗ trợ desktop. Thanh điều hướng gồm **Trang chủ**, **Bài học** và **Ôn tập**. Bố cục mẫu và bản kế hoạch HTML được lưu riêng trong workspace.
+
+## Đề xuất kiến trúc ban đầu
+
+Khởi tạo web app riêng bằng Vite, React và TypeScript, theo stack đã dùng trong app Japanese. Giữ phạm vi nền tảng ở web/PWA cho MVP.
+
+Thư mục dự kiến:
+
+- src/app cho điều hướng, khung ứng dụng và trạng thái.
+- src/features/home cho lộ trình và tiến độ.
+- src/features/lessons cho nội dung bài và bài luyện.
+- src/features/review cho flashcard và mục đến hạn.
+- src/features/pronunciation cho nhập môn phát âm.
+- src/data/books cho giáo trình và workbook dạng JSON.
+- src/lib/storage cho lưu tiến độ cục bộ.
+- src/lib/speech cho phát âm zh-CN.
+- public/audio/zh-CN cho bản thu đã duyệt.
+
+### Dữ liệu bài học
+
+Mỗi mục nội dung có ID ổn định và tham chiếu nguồn để có thể sửa hoặc bổ sung bài mà không mất tiến độ học. Dữ liệu bài gồm mã sách, số bài, tiêu đề tiếng Trung và tiếng Việt, mục tiêu, hội thoại, từ vựng, ngữ pháp, câu hỏi và tham chiếu trang nguồn.
+
+Từ vựng cần lưu chữ Hán, pinyin, nghĩa Việt, từ loại, ví dụ và tùy chọn âm Hán Việt. Hội thoại và từ vựng có tham chiếu âm thanh. Điểm ngữ pháp gồm cấu trúc, cách dùng, ví dụ và lưu ý dễ nhầm.
+
+Trường HSK cần tách khỏi thứ tự sách. Khi xác minh xong, thêm phiên bản danh sách từ vựng và cấp độ HSK cho từng mục. Không gắn nhãn độ phủ HSK trước khi đối chiếu và duyệt.
+
+### Tiến độ và ngoại tuyến
+
+- Dùng kho lưu có namespace riêng như chinese-learning.v1, không dùng chung dữ liệu Japanese.
+- Lưu bài đang học, bài đã hoàn thành, mục khó, câu sai và trạng thái ôn.
+- PWA cache phần khung ứng dụng và nội dung đã mở. Bổ sung cache audio theo bài sau khi có bản thu.
+- Không phụ thuộc giọng đọc của hệ điều hành cho bài luyện nghe có chấm đáp án. Có thể cung cấp nút đọc zh-CN như công cụ hỗ trợ riêng.
+
+## Các giai đoạn
+
+### Giai đoạn 0 — chuẩn bị
+
+- Xác nhận tên sản phẩm và biểu tượng tạm.
+- Đối chiếu mục lục, số trang, bài và workbook với PDF.
+- Chọn phiên bản chuẩn HSK cần dùng cho nhãn đối chiếu.
+- Xác minh quyền sử dụng nội dung, ảnh và âm thanh trong ứng dụng công khai.
+- Tạo schema dữ liệu và quy tắc đặt ID.
+
+**Hoàn tất khi** dữ liệu Bài 1 có thể nhập, kiểm tra và đối chiếu ngược về đúng trang nguồn.
+
+### Giai đoạn 1 — lát cắt dọc Bài 1
+
+- Tạo Vite/React/TypeScript app và cấu hình PWA.
+- Làm điều hướng ba màn hình và trang chủ theo bố cục mẫu.
+- Dựng Bài 1 với hội thoại, pinyin, nghĩa Việt, từ vựng, ngữ pháp và câu hỏi mẫu.
+- Thêm một bài phát âm nhập môn ngắn.
+- Thêm lưu tiến độ và một bộ flashcard.
+- Chuẩn bị một bộ âm thanh tiếng Phổ thông đã duyệt.
+
+**Hoàn tất khi** người học mở Bài 1, làm câu hỏi, xem phản hồi, ôn thẻ rồi quay lại vẫn giữ tiến độ trên điện thoại.
+
+### Giai đoạn 2 — hoàn thành MVP
+
+- Nhập và duyệt Bài 2–5 cùng bài tập tương ứng.
+- Bổ sung các dạng luyện đã chọn cho từng mục tiêu bài học.
+- Hoàn thiện tìm kiếm từ trong phạm vi bài đã học.
+- Kiểm tra trạng thái tải lại trang, khôi phục phiên và dùng lại nội dung đã cache khi ngoại tuyến.
+- Kiểm tra bố cục điện thoại và desktop, khả năng đọc pinyin/chữ Hán và các thao tác bàn phím.
+
+**Hoàn tất khi** năm bài có đủ dữ liệu đã duyệt, liên kết nguồn, đáp án, phản hồi và đường ôn tập.
+
+### Giai đoạn 3 — phát hành và mở rộng
+
+- Hoàn thành bảng đối chiếu HSK theo phiên bản đã chọn.
+- Bổ sung các bài còn lại của Tập 1, sau đó mở Tập 2 và Tập 3.
+- Cân nhắc đồng bộ tài khoản, nhắc ôn, luyện viết chữ và bài kiểm tra tổng hợp.
+- Theo dõi phản hồi học viên trước khi mở rộng chức năng.
+
+## Quy trình tạo nội dung
+
+PDF là bản quét nên trích xuất chữ tự động có thể sai hoặc không có kết quả. Dùng OCR để hỗ trợ nhập liệu, rồi so từng chữ Hán, dấu thanh, nghĩa, ví dụ và đáp án với trang quét. Có người duyệt nội dung trước khi phát hành. Không đưa toàn bộ trang sách hoặc bản quét vào gói ứng dụng.
+
+Quy trình cho mỗi bài:
+
+1. Ghi mục tiêu, từ mới, cấu trúc và trang tham chiếu từ lý thuyết.
+2. Đối chiếu workbook để lập câu luyện và đáp án.
+3. Nhập dữ liệu theo schema và xác nhận ID không trùng.
+4. Rà soát độc lập chữ Hán, pinyin, nghĩa Việt và đáp án.
+5. Thu hoặc tạo âm thanh, duyệt phát âm và gắn tệp.
+6. Kiểm tra đủ nguồn, audio, dữ liệu và liên kết trong bài.
+
+## Tiêu chí nghiệm thu MVP
+
+- Có thể dùng từ trang chủ đến bài học, làm bài luyện và ôn flashcard.
+- Hội thoại hiển thị đúng chữ Hán, pinyin có dấu và nghĩa Việt theo tùy chọn.
+- Mỗi bài có mục tiêu, đáp án và tham chiếu nguồn đã kiểm tra.
+- Tiến độ cục bộ tồn tại sau khi tải lại trang.
+- Nội dung đã mở có thể truy cập khi ngoại tuyến theo cấu hình cache.
+- Pinyin, chữ Hán, nút bấm và thanh điều hướng đọc được trên điện thoại.
+- Nhãn HSK chỉ xuất hiện sau khi ghi rõ phiên bản chuẩn và hoàn tất đối chiếu.
+
+## Rủi ro và quyết định cần chốt
+
+| Việc cần chốt | Ảnh hưởng |
+| --- | --- |
+| Phiên bản chuẩn HSK | Danh sách từ và cách gắn cấp độ có thể khác nhau |
+| Quyền sử dụng nội dung sách | Quyết định nội dung nào có thể phát hành |
+| Nguồn âm thanh tiếng Phổ thông | Ảnh hưởng chất lượng nghe và độ tin cậy của bài luyện |
+| Phạm vi phát hành đầu tiên | Chọn bản thử một bài hay MVP đủ năm bài |
+
+## Tài liệu tham khảo
+
+- Sách nguồn và workbook được lưu ngoài repo. Chỉ thêm nội dung vào repo sau khi đã xác minh quyền sử dụng.
+- App Japanese là tài liệu tham khảo về cấu trúc bài, flashcard, tiến độ và phát âm.
+- Bố cục mẫu và kế hoạch HTML ban đầu được lưu riêng trong workspace.

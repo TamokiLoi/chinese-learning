@@ -1,0 +1,19 @@
+{
+  "name": "Chinese Learning",
+  "short_name": "Chinese",
+  "description": "Học tiếng Trung theo từng bài, dành cho người Việt.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7fa",
+  "theme_color": "#5b3abd",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
