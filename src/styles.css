@@ -152,6 +152,7 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .grammar-explanation strong { color: var(--purple); }
 .example-line { display: grid; grid-template-columns: 1fr; gap: 3px; border-left: 2px solid #d2c7f6; padding: 5px 10px; color: #888394; font-size: 10px; }
 .example-line .hanzi { color: #403a4d; font-size: 13px; }
+.grammar-point + .grammar-point { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 3px; }
 .lesson-check { position: relative; padding: 18px; }
 .lesson-check-icon { margin-bottom: 13px; background: #edf7f0; color: var(--green); }
 .lesson-check .eyebrow { margin-bottom: 6px; }
@@ -167,6 +168,7 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .exercise-question { display: grid; gap: 5px; margin: 0 0 11px; border-radius: 9px; padding: 12px; background: #faf9fc; }
 .exercise-question .hanzi { font-size: 20px; font-weight: 650; }
 .exercise-question small { color: #8a8593; font-size: 10px; }
+.quiz-question + .quiz-question { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 13px; }
 .answer-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
 .answer-option { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 4px; border: 1px solid #e8e5ee; border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
 .answer-option.correct { border-color: #a6d5b8; background: #eff8f2; color: var(--green); }
@@ -226,6 +228,7 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .review-stat-row strong small { color: #938d9b; font-size: 9px; font-weight: 500; }
 .review-stat-row .hard-count { color: #ac6856; }
 .review-stat-card .progress-track { margin-top: 3px; }
+.review-mode-label { margin: 10px 0 0; color: var(--purple); font-size: 10px; font-weight: 650; }
 .review-tip { border-radius: 12px; padding: 17px; background: #fff0e6; }
 .tip-icon { display: block; margin-bottom: 10px; color: #c67b5e; font-size: 20px; }
 .review-tip .eyebrow { margin-bottom: 5px; color: #a26854; }

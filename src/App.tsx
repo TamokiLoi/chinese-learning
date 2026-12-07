@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Volume2
 } from "lucide-react";
-import { dialogue, lessons, tones, vocabulary } from "./data";
+import { lessonContent, lessons, tones, type LessonContent, type VocabularyItem } from "./data";
 
 type Page = "home" | "lesson" | "pronunciation" | "review";
 
@@ -21,15 +21,15 @@ type Progress = {
   completedLessonIds: string[];
   knownWordIds: string[];
   hardWordIds: string[];
+  answersByLesson: Record<string, Record<string, string>>;
 };
 
 const STORAGE_KEY = "chinese-learning.v1";
-const LESSON_ID = "emotional-chinese-1-1";
-
 const emptyProgress: Progress = {
   completedLessonIds: [],
   knownWordIds: [],
-  hardWordIds: []
+  hardWordIds: [],
+  answersByLesson: {}
 };
 
 function loadProgress(): Progress {
@@ -40,7 +40,10 @@ function loadProgress(): Progress {
     return {
       completedLessonIds: Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [],
       knownWordIds: Array.isArray(parsed.knownWordIds) ? parsed.knownWordIds : [],
-      hardWordIds: Array.isArray(parsed.hardWordIds) ? parsed.hardWordIds : []
+      hardWordIds: Array.isArray(parsed.hardWordIds) ? parsed.hardWordIds : [],
+      answersByLesson: parsed.answersByLesson && typeof parsed.answersByLesson === "object" && !Array.isArray(parsed.answersByLesson)
+        ? parsed.answersByLesson as Record<string, Record<string, string>>
+        : {}
     };
   } catch {
     return emptyProgress;
@@ -51,15 +54,20 @@ function classNames(...values: Array<string | false>) {
   return values.filter(Boolean).join(" ");
 }
 
-function speakChinese(text: string) {
+function speakChinese(text: string): boolean {
   if (!("speechSynthesis" in window)) return false;
-  window.speechSynthesis.cancel();
+  const synthesis = window.speechSynthesis;
+  const voice = synthesis.getVoices().find((candidate) => {
+    const language = candidate.lang.toLowerCase();
+    return language.startsWith("zh") || language.startsWith("cmn");
+  });
+  if (!voice) return false;
+  synthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "zh-CN";
   utterance.rate = 0.82;
-  const voice = window.speechSynthesis.getVoices().find((candidate) => candidate.lang.toLowerCase().startsWith("zh"));
-  if (voice) utterance.voice = voice;
-  window.speechSynthesis.speak(utterance);
+  utterance.voice = voice;
+  synthesis.speak(utterance);
   return true;
 }
 
@@ -112,12 +120,25 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [progress, setProgress] = useState<Progress>(loadProgress);
+  const [activeLessonNumber, setActiveLessonNumber] = useState(1);
   const [showPinyin, setShowPinyin] = useState(true);
   const [showMeaning, setShowMeaning] = useState(false);
-  const [answer, setAnswer] = useState<string | null>(null);
   const [cardIndex, setCardIndex] = useState(0);
   const [cardRevealed, setCardRevealed] = useState(false);
+  const [reviewAllWords, setReviewAllWords] = useState(false);
+  const [sessionSeenWordIds, setSessionSeenWordIds] = useState<string[]>([]);
   const [voiceMessage, setVoiceMessage] = useState("");
+  const activeLesson = lessonContent[activeLessonNumber];
+  const answers = progress.answersByLesson[activeLesson.id] ?? {};
+  const availableLessonNumbers = lessons
+    .filter((lesson) => Boolean(lessonContent[lesson.number]))
+    .map((lesson) => lesson.number);
+  const completedLessonCount = availableLessonNumbers.filter((lessonNumber) =>
+    progress.completedLessonIds.includes(lessonContent[lessonNumber].id)
+  ).length;
+  const nextLessonNumber = availableLessonNumbers.find((lessonNumber) =>
+    !progress.completedLessonIds.includes(lessonContent[lessonNumber].id)
+  ) ?? availableLessonNumbers[availableLessonNumbers.length - 1] ?? 1;
 
   useEffect(() => {
     try {
@@ -128,15 +149,25 @@ export default function App() {
   }, [progress]);
 
   const reviewWords = useMemo(() => {
-    const hard = vocabulary.filter((word) => progress.hardWordIds.includes(word.id));
-    const newWords = vocabulary.filter(
-      (word) => !progress.knownWordIds.includes(word.id) && !progress.hardWordIds.includes(word.id)
+    if (reviewAllWords) {
+      return activeLesson.vocabulary.filter((word) => !sessionSeenWordIds.includes(word.id));
+    }
+    const notSeenThisSession = activeLesson.vocabulary.filter(
+      (word) => !progress.knownWordIds.includes(word.id) && !sessionSeenWordIds.includes(word.id)
+    );
+    const hard = notSeenThisSession.filter((word) => progress.hardWordIds.includes(word.id));
+    const newWords = activeLesson.vocabulary.filter(
+      (word) => !progress.knownWordIds.includes(word.id)
+        && !sessionSeenWordIds.includes(word.id)
+        && !progress.hardWordIds.includes(word.id)
     );
     return [...hard, ...newWords];
-  }, [progress.hardWordIds, progress.knownWordIds]);
+  }, [activeLesson.vocabulary, progress.hardWordIds, progress.knownWordIds, reviewAllWords, sessionSeenWordIds]);
 
   const currentCard = reviewWords[cardIndex % Math.max(reviewWords.length, 1)];
-  const lessonCompleted = progress.completedLessonIds.includes(LESSON_ID);
+  const sessionSeenCount = activeLesson.vocabulary.filter((word) => sessionSeenWordIds.includes(word.id)).length;
+  const reviewSessionTotal = sessionSeenCount + reviewWords.length;
+  const lessonCompleted = progress.completedLessonIds.includes(activeLesson.id);
 
   function changePage(nextPage: Page) {
     setPage(nextPage);
@@ -144,25 +175,49 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function openLesson(lessonNumber: number) {
+    setActiveLessonNumber(lessonNumber);
+    setCardIndex(0);
+    setCardRevealed(false);
+    setReviewAllWords(false);
+    setSessionSeenWordIds([]);
+    changePage("lesson");
+  }
+
+  function openReview() {
+    setReviewAllWords(false);
+    setCardIndex(0);
+    setCardRevealed(false);
+    setSessionSeenWordIds([]);
+    changePage("review");
+  }
+
   function announceSpeech(text: string) {
     const started = speakChinese(text);
     setVoiceMessage(
       started
         ? "Đang phát bằng giọng tiếng Trung có sẵn trên thiết bị."
-        : "Thiết bị này chưa hỗ trợ phát âm. Bạn vẫn có thể xem pinyin."
+        : "Thiết bị chưa cung cấp giọng tiếng Trung. Bạn vẫn có thể luyện với pinyin."
     );
   }
 
-  function answerQuestion(choice: string) {
-    setAnswer(choice);
-    if (choice === "什么") {
-      setProgress((current) => ({
+  function answerQuestion(questionId: string, choice: string) {
+    setProgress((current) => {
+      const updatedAnswers = {
+        ...(current.answersByLesson[activeLesson.id] ?? {}),
+        [questionId]: choice
+      };
+      const completed = activeLesson.questions.every(
+        (question) => updatedAnswers[question.id] === question.answer
+      );
+      return {
         ...current,
-        completedLessonIds: current.completedLessonIds.includes(LESSON_ID)
-          ? current.completedLessonIds
-          : [...current.completedLessonIds, LESSON_ID]
-      }));
-    }
+        answersByLesson: { ...current.answersByLesson, [activeLesson.id]: updatedAnswers },
+        completedLessonIds: completed && !current.completedLessonIds.includes(activeLesson.id)
+          ? [...current.completedLessonIds, activeLesson.id]
+          : current.completedLessonIds
+      };
+    });
   }
 
   function markWord(wordId: string, kind: "known" | "hard") {
@@ -171,11 +226,13 @@ export default function App() {
       return {
         ...current,
         knownWordIds: kind === "known" ? [...withoutWord(current.knownWordIds), wordId] : withoutWord(current.knownWordIds),
-        hardWordIds: kind === "hard" ? [...withoutWord(current.hardWordIds), wordId] : withoutWord(current.hardWordIds)
+        hardWordIds: kind === "hard"
+          ? current.hardWordIds.includes(wordId) ? current.hardWordIds : [...current.hardWordIds, wordId]
+          : withoutWord(current.hardWordIds)
       };
     });
+    setSessionSeenWordIds((current) => current.includes(wordId) ? current : [...current, wordId]);
     setCardRevealed(false);
-    setCardIndex(kind === "hard" && reviewWords.length > 1 ? 1 : 0);
   }
 
   return (
@@ -189,7 +246,7 @@ export default function App() {
           <NavItem active={page === "home"} label="Trang chủ" onClick={() => changePage("home")}><House /></NavItem>
           <NavItem active={page === "lesson"} label="Bài học" onClick={() => changePage("lesson")}><BookOpenText /></NavItem>
           <NavItem active={page === "pronunciation"} label="Phát âm" onClick={() => changePage("pronunciation")}><AudioLines /></NavItem>
-          <NavItem active={page === "review"} label="Ôn tập" onClick={() => changePage("review")}><RotateCcw /></NavItem>
+          <NavItem active={page === "review"} label="Ôn tập" onClick={openReview}><RotateCcw /></NavItem>
         </nav>
         <div className="sidebar-bottom">
           <span className="sidebar-kicker">LỘ TRÌNH</span>
@@ -206,18 +263,23 @@ export default function App() {
         <main className="content">
           {page === "home" && (
             <HomePage
-              completed={lessonCompleted}
+              completedCount={completedLessonCount}
+              completedLessonIds={progress.completedLessonIds}
+              nextLesson={lessonContent[nextLessonNumber]}
+              reviewLessonNumber={activeLessonNumber}
               reviewed={progress.knownWordIds.length}
               difficult={progress.hardWordIds.length}
-              onOpenLesson={() => changePage("lesson")}
-              onOpenReview={() => changePage("review")}
+              onOpenLesson={() => openLesson(nextLessonNumber)}
+              onSelectLesson={openLesson}
+              onOpenReview={openReview}
               onOpenPronunciation={() => changePage("pronunciation")}
             />
           )}
           {page === "lesson" && (
             <LessonPage
+              lesson={activeLesson}
               completed={lessonCompleted}
-              answer={answer}
+              answers={answers}
               showPinyin={showPinyin}
               showMeaning={showMeaning}
               voiceMessage={voiceMessage}
@@ -225,24 +287,26 @@ export default function App() {
               onToggleMeaning={() => setShowMeaning((current) => !current)}
               onAnswer={answerQuestion}
               onSpeak={announceSpeech}
-              onReview={() => changePage("review")}
+              onReview={openReview}
             />
           )}
           {page === "pronunciation" && <PronunciationPage onSpeak={announceSpeech} voiceMessage={voiceMessage} />}
           {page === "review" && (
             <ReviewPage
+              lesson={activeLesson}
+              reviewAllWords={reviewAllWords}
               word={currentCard}
-              current={reviewWords.length ? cardIndex % reviewWords.length + 1 : 0}
-              total={reviewWords.length}
+              current={reviewWords.length ? sessionSeenCount + 1 : reviewSessionTotal}
+              total={reviewSessionTotal}
               revealed={cardRevealed}
-              knownCount={progress.knownWordIds.length}
-              hardCount={progress.hardWordIds.length}
+              knownCount={activeLesson.vocabulary.filter((word) => progress.knownWordIds.includes(word.id)).length}
+              hardCount={activeLesson.vocabulary.filter((word) => progress.hardWordIds.includes(word.id)).length}
               voiceMessage={voiceMessage}
               onReveal={() => setCardRevealed((current) => !current)}
               onKnown={() => currentCard && markWord(currentCard.id, "known")}
               onHard={() => currentCard && markWord(currentCard.id, "hard")}
               onSpeak={announceSpeech}
-              onRestart={() => { setCardIndex(0); setCardRevealed(false); }}
+              onRestart={() => { setReviewAllWords(true); setSessionSeenWordIds([]); setCardIndex(0); setCardRevealed(false); }}
             />
           )}
         </main>
@@ -252,24 +316,32 @@ export default function App() {
         <NavItem active={page === "home"} label="Trang chủ" onClick={() => changePage("home")}><House /></NavItem>
         <NavItem active={page === "lesson"} label="Bài học" onClick={() => changePage("lesson")}><BookOpenText /></NavItem>
         <NavItem active={page === "pronunciation"} label="Phát âm" onClick={() => changePage("pronunciation")}><AudioLines /></NavItem>
-        <NavItem active={page === "review"} label="Ôn tập" onClick={() => changePage("review")}><RotateCcw /></NavItem>
+          <NavItem active={page === "review"} label="Ôn tập" onClick={openReview}><RotateCcw /></NavItem>
       </nav>
     </div>
   );
 }
 
 function HomePage({
-  completed,
+  completedCount,
+  completedLessonIds,
+  nextLesson,
+  reviewLessonNumber,
   reviewed,
   difficult,
   onOpenLesson,
+  onSelectLesson,
   onOpenReview,
   onOpenPronunciation
 }: {
-  completed: boolean;
+  completedCount: number;
+  completedLessonIds: string[];
+  nextLesson: LessonContent;
+  reviewLessonNumber: number;
   reviewed: number;
   difficult: number;
   onOpenLesson: () => void;
+  onSelectLesson: (lessonNumber: number) => void;
   onOpenReview: () => void;
   onOpenPronunciation: () => void;
 }) {
@@ -280,28 +352,29 @@ function HomePage({
         <div className="home-main-column">
           <section className="welcome-card">
             <div className="welcome-copy">
-              <div className="welcome-tag"><span className="tag-dot" />{completed ? "BÀI HỌC ĐÃ HOÀN THÀNH" : "BÀI HỌC TIẾP THEO"}</div>
-              <h2>Tên của bạn<br />là gì?</h2>
-              <p>Chào hỏi và giới thiệu bản thân bằng tiếng Trung.</p>
-              <button className="primary-button" type="button" onClick={onOpenLesson}>{completed ? "Ôn lại Bài 1" : "Tiếp tục học"}<ArrowRight size={17} /></button>
+              <div className="welcome-tag"><span className="tag-dot" />BÀI HỌC TIẾP THEO</div>
+              <h2>{nextLesson.title}</h2>
+              <p>{nextLesson.topic}</p>
+              <button className="primary-button" type="button" onClick={onOpenLesson}>Tiếp tục học<ArrowRight size={17} /></button>
             </div>
             <div className="welcome-art" aria-hidden="true">
               <div className="art-sun" /><div className="art-card"><span className="hanzi" lang="zh-Hans">你好</span><small>Nǐ hǎo</small></div>
               <span className="art-flower flower-one">✳</span><span className="art-flower flower-two">✳</span>
             </div>
-            <div className="welcome-footer"><span>01 / 25</span><div className="welcome-progress"><span style={{ width: completed ? "100%" : "8%" }} /></div><span>TẬP 1</span></div>
+            <div className="welcome-footer"><span>{String(nextLesson.number).padStart(2, "0")} / 25</span><div className="welcome-progress"><span style={{ width: `${Math.min(completedCount / 25 * 100, 100)}%` }} /></div><span>TẬP 1</span></div>
           </section>
 
           <section className="panel course-panel">
             <div className="section-heading"><div><p className="eyebrow">LỘ TRÌNH HỌC</p><h2>Tập 1 · Khởi động</h2></div><span className="muted-count">25 bài</span></div>
             <div className="lesson-list">
               {lessons.map((lesson) => {
-                const available = lesson.number === 1;
+                const available = lesson.number <= 2;
+                const completed = available && completedLessonIds.includes(lessonContent[lesson.number].id);
                 return (
-                  <button className={classNames("lesson-row", available ? "available" : "locked")} type="button" key={lesson.number} disabled={!available} onClick={onOpenLesson}>
-                    <span className={classNames("lesson-index", completed && available && "done")}>{completed && available ? <Check size={17} /> : String(lesson.number).padStart(2, "0")}</span>
+                  <button className={classNames("lesson-row", available ? "available" : "locked")} type="button" key={lesson.number} disabled={!available} onClick={() => onSelectLesson(lesson.number)}>
+                    <span className={classNames("lesson-index", completed && "done")}>{completed ? <Check size={17} /> : String(lesson.number).padStart(2, "0")}</span>
                     <span className="lesson-copy"><strong>{lesson.title}</strong><small>{lesson.topic}</small></span>
-                    <span className={classNames("lesson-status", available && "current")}>{completed && available ? "Hoàn tất" : lesson.status}</span>
+                    <span className={classNames("lesson-status", available && "current")}>{completed ? "Hoàn tất" : available ? "Đang học" : lesson.status}</span>
                     {available && <ChevronRight className="row-arrow" size={17} />}
                   </button>
                 );
@@ -313,9 +386,9 @@ function HomePage({
         <aside className="home-side-column">
           <section className="panel stat-panel">
             <div className="section-heading"><div><p className="eyebrow">TUẦN NÀY</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
-            <div className="stats-row"><strong>{completed ? "1" : "0"}<small>/ 5</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
-            <div className="progress-track"><span style={{ width: completed ? "20%" : "4%" }} /></div>
-            <div className="progress-caption"><span>Mục tiêu tuần</span><strong>{completed ? "1/5 bài" : "0/5 bài"}</strong></div>
+            <div className="stats-row"><strong>{completedCount}<small>/ 5</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
+            <div className="progress-track"><span style={{ width: `${Math.min(completedCount / 5 * 100, 100)}%` }} /></div>
+            <div className="progress-caption"><span>Mục tiêu tuần</span><strong>{completedCount}/5 bài</strong></div>
           </section>
 
           <section className="practice-card">
@@ -329,7 +402,7 @@ function HomePage({
 
           <section className="panel review-summary">
             <div className="section-heading"><div><p className="eyebrow">GHI NHỚ</p><h2>Ôn tập từ mới</h2></div><Layers3 size={19} className="purple-icon" /></div>
-            <p>{difficult ? difficult + " từ đang đánh dấu cần ôn" : "Bắt đầu ôn 8 từ trong Bài 1."}</p>
+            <p>{difficult ? difficult + " từ đang đánh dấu cần ôn" : `Bắt đầu ôn từ mới trong Bài ${reviewLessonNumber}.`}</p>
             <button className="secondary-button full-button" type="button" onClick={onOpenReview}>Mở flashcard <ArrowRight size={16} /></button>
           </section>
         </aside>
@@ -339,8 +412,9 @@ function HomePage({
 }
 
 function LessonPage({
+  lesson,
   completed,
-  answer,
+  answers,
   showPinyin,
   showMeaning,
   voiceMessage,
@@ -350,30 +424,31 @@ function LessonPage({
   onSpeak,
   onReview
 }: {
+  lesson: LessonContent;
   completed: boolean;
-  answer: string | null;
+  answers: Record<string, string>;
   showPinyin: boolean;
   showMeaning: boolean;
   voiceMessage: string;
   onTogglePinyin: () => void;
   onToggleMeaning: () => void;
-  onAnswer: (choice: string) => void;
+  onAnswer: (questionId: string, choice: string) => void;
   onSpeak: (text: string) => void;
   onReview: () => void;
 }) {
   return (
     <>
-      <PageHeading eyebrow="TẬP 1 · KHỞI ĐỘNG · BÀI 1" title="Tên của bạn là gì?" description="Học cách chào hỏi và hỏi tên khi gặp lần đầu." />
+      <PageHeading eyebrow={`TẬP 1 · KHỞI ĐỘNG · BÀI ${lesson.number}`} title={lesson.title} description={lesson.topic} />
       <div className="lesson-layout">
         <div className="lesson-content-column">
           <section className="panel lesson-section">
-            <div className="section-heading"><div><p className="eyebrow">01 · HỘI THOẠI</p><h2>Chào hỏi khi gặp nhau</h2></div><span className="dialogue-badge">4 câu</span></div>
+            <div className="section-heading"><div><p className="eyebrow">01 · HỘI THOẠI</p><h2>{lesson.titleChinese}</h2></div><span className="dialogue-badge">{lesson.dialogue.length} câu</span></div>
             <div className="toggle-row">
               <button className={classNames("toggle-chip", showPinyin && "selected")} type="button" aria-pressed={showPinyin} onClick={onTogglePinyin}>Pinyin</button>
               <button className={classNames("toggle-chip", showMeaning && "selected")} type="button" aria-pressed={showMeaning} onClick={onToggleMeaning}>Nghĩa Việt</button>
             </div>
             <div className="dialogue-list">
-              {dialogue.map((line, index) => (
+              {lesson.dialogue.map((line, index) => (
                 <div className="dialogue-row" key={line.speaker + "-" + index}>
                   <span className={classNames("speaker", "speaker-" + line.speaker.toLowerCase())}>{line.speaker}</span>
                   <div className="dialogue-text"><p className="hanzi dialogue-hanzi" lang="zh-Hans">{line.hanzi}</p>{showPinyin && <p className="pinyin">{line.pinyin}</p>}{showMeaning && <p className="translation">{line.meaning}</p>}</div>
@@ -385,9 +460,9 @@ function LessonPage({
           </section>
 
           <section className="panel lesson-section">
-            <div className="section-heading"><div><p className="eyebrow">02 · TỪ VỰNG</p><h2>8 từ trong bài</h2></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng thẻ <ArrowRight size={15} /></button></div>
+            <div className="section-heading"><div><p className="eyebrow">02 · TỪ VỰNG</p><h2>{lesson.vocabulary.length} từ trong bài</h2></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng thẻ <ArrowRight size={15} /></button></div>
             <div className="vocabulary-grid">
-              {vocabulary.map((word, index) => (
+              {lesson.vocabulary.map((word, index) => (
                 <article className="word-card" key={word.id}>
                   <div className={"word-number word-color-" + (index % 4)}>{String(index + 1).padStart(2, "0")}</div>
                   <div className="word-main"><span className="hanzi word-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="word-reading">{word.pinyin}</span></div>
@@ -398,33 +473,44 @@ function LessonPage({
           </section>
 
           <section className="panel lesson-section grammar-section">
-            <div className="section-heading"><div><p className="eyebrow">03 · NGỮ PHÁP</p><h2>Hỏi tên với 什么</h2></div><CircleHelp size={19} className="purple-icon" /></div>
-            <div className="grammar-pattern"><span className="hanzi" lang="zh-Hans">你叫 + 什么 + 名字？</span><span className="pattern-translation">Bạn tên gì?</span></div>
-            <p className="grammar-explanation"><strong>什么</strong> dùng để hỏi thông tin chưa biết. Đặt từ này trước danh từ hoặc phần muốn hỏi trong câu.</p>
-            <div className="example-line"><span className="hanzi" lang="zh-Hans">你叫什么名字？</span><span>Nǐ jiào shénme míngzi?</span><span>Bạn tên gì?</span></div>
+            <div className="section-heading"><div><p className="eyebrow">03 · NGỮ PHÁP</p><h2>Điểm ngữ pháp của bài</h2></div><CircleHelp size={19} className="purple-icon" /></div>
+            {lesson.grammar.map((point) => (
+              <article className="grammar-point" key={point.title}>
+                <div className="grammar-pattern"><span className="hanzi" lang="zh-Hans">{point.pattern}</span><span className="pattern-translation">{point.title}</span></div>
+                <p className="grammar-explanation">{point.explanation}</p>
+                <div className="example-line"><span className="hanzi" lang="zh-Hans">{point.example}</span><span>{point.examplePinyin}</span><span>{point.exampleMeaning}</span></div>
+              </article>
+            ))}
           </section>
         </div>
 
         <aside className="lesson-side-column">
           <section className="panel lesson-check">
             <div className="lesson-check-icon"><Check size={18} /></div><p className="eyebrow">MỤC TIÊU BÀI</p><h2>Sau bài này,<br />bạn có thể…</h2>
-            <ul><li>Chào hỏi trong lần gặp đầu.</li><li>Hỏi và nói tên của mình.</li><li>Hỏi lại bằng 呢.</li></ul>
-            <div className="lesson-divider" /><span className="completion-label">{completed ? "Đã hoàn thành bài luyện" : "Bài luyện · 1 câu"}</span>
+            <ul>{lesson.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
+            <div className="lesson-divider" /><span className="completion-label">{completed ? "Đã hoàn thành bài luyện" : `Bài luyện · ${lesson.questions.length} câu`}</span>
             {completed && <span className="completed-pill"><Check size={14} />Hoàn thành</span>}
           </section>
 
           <section className="panel exercise-panel">
-            <p className="eyebrow">04 · KIỂM TRA NHANH</p><h2>Chọn từ còn thiếu</h2>
-            <p className="exercise-question"><span className="hanzi" lang="zh-Hans">你叫 ___ 名字？</span><small>Nǐ jiào ___ míngzi?</small></p>
-            <div className="answer-options">
-              {["什么", "谁", "多少"].map((choice) => {
-                const correct = choice === "什么";
-                const selected = answer === choice;
-                return <button className={classNames("answer-option", selected && (correct ? "correct" : "incorrect"))} type="button" key={choice} onClick={() => onAnswer(choice)}><span className="hanzi" lang="zh-Hans">{choice}</span>{selected && (correct ? <Check size={16} /> : <RotateCcw size={15} />)}</button>;
-              })}
-            </div>
-            <p className={classNames("answer-feedback", answer === "什么" && "success", Boolean(answer && answer !== "什么") && "retry")} aria-live="polite">{answer === "什么" ? "Đúng rồi. 什么 hỏi “gì”." : answer ? "Gần đúng. Hãy tìm từ hỏi “gì”." : "Chọn một đáp án để kiểm tra."}</p>
-            <button className="primary-button full-button" type="button" onClick={onReview}>Ôn 8 từ mới <ArrowRight size={16} /></button>
+            <p className="eyebrow">04 · KIỂM TRA NHANH</p><h2>Chọn đáp án đúng</h2>
+            {lesson.questions.map((question, questionIndex) => {
+              const answer = answers[question.id];
+              const correct = answer === question.answer;
+              return (
+                <div className="quiz-question" key={question.id}>
+                  <p className="exercise-question"><small>Câu {questionIndex + 1}</small><span className="hanzi" lang="zh-Hans">{question.prompt}</span><small>{question.pinyin}</small></p>
+                  <div className="answer-options">
+                    {question.options.map((choice) => {
+                      const selected = answer === choice;
+                      return <button className={classNames("answer-option", selected && (correct ? "correct" : "incorrect"))} type="button" key={choice} onClick={() => onAnswer(question.id, choice)}><span className="hanzi" lang="zh-Hans">{choice}</span>{selected && (correct ? <Check size={16} /> : <RotateCcw size={15} />)}</button>;
+                    })}
+                  </div>
+                  <p className={classNames("answer-feedback", correct && "success", Boolean(answer && !correct) && "retry")} aria-live="polite">{correct ? question.feedback : answer ? "Chưa đúng. Hãy thử đáp án khác." : "Chọn một đáp án để kiểm tra."}</p>
+                </div>
+              );
+            })}
+            <button className="primary-button full-button" type="button" onClick={onReview}>Ôn {lesson.vocabulary.length} từ mới <ArrowRight size={16} /></button>
           </section>
         </aside>
       </div>
@@ -461,6 +547,8 @@ function PronunciationPage({ onSpeak, voiceMessage }: { onSpeak: (text: string) 
 }
 
 function ReviewPage({
+  lesson,
+  reviewAllWords,
   word,
   current,
   total,
@@ -474,7 +562,9 @@ function ReviewPage({
   onSpeak,
   onRestart
 }: {
-  word: (typeof vocabulary)[number] | undefined;
+  lesson: LessonContent;
+  reviewAllWords: boolean;
+  word: VocabularyItem | undefined;
   current: number;
   total: number;
   revealed: boolean;
@@ -489,7 +579,7 @@ function ReviewPage({
 }) {
   return (
     <>
-      <PageHeading eyebrow="ÔN TẬP · TẬP 1 · BÀI 1" title="Nhớ được bao nhiêu?" description="Lật thẻ để kiểm tra từ mới. Đánh dấu từ cần gặp lại." />
+      <PageHeading eyebrow={`ÔN TẬP · TẬP 1 · BÀI ${lesson.number}`} title="Nhớ được bao nhiêu?" description={`Flashcard từ vựng: ${lesson.title}.`} />
       <div className="review-layout">
         <section className="panel flashcard-panel">
           <div className="flashcard-top"><span className="eyebrow">FLASHCARD</span><span className="card-counter">{current} / {total}</span></div>
@@ -508,11 +598,11 @@ function ReviewPage({
               </div>
             </>
           ) : (
-            <div className="empty-review"><span className="empty-review-icon"><Check size={22} /></span><h2>Đã ôn xong!</h2><p>Từ đánh dấu cần ôn sẽ xuất hiện ở đây trong lượt tiếp theo.</p><button className="secondary-button" type="button" onClick={onRestart}><RotateCcw size={15} />Xem lại từ đã nhớ</button></div>
+            <div className="empty-review"><span className="empty-review-icon"><Check size={22} /></span><h2>{hardCount > 0 ? "Hết lượt này!" : "Đã ôn xong!"}</h2><p>{hardCount > 0 ? `${hardCount} từ cần ôn sẽ xuất hiện khi bạn mở lượt tiếp theo.` : `Bạn đã xem hết các thẻ cần ôn của Bài ${lesson.number}.`}</p><button className="secondary-button" type="button" onClick={onRestart}><RotateCcw size={15} />Xem lại toàn bộ {lesson.vocabulary.length} từ</button></div>
           )}
         </section>
         <aside className="review-side-column">
-          <section className="panel review-stat-card"><p className="eyebrow">BÀI 1</p><h2>Từ vựng của bạn</h2><div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {vocabulary.length}</small></strong></div><div className="review-stat-row"><span>Cần ôn</span><strong className="hard-count">{hardCount}<small> từ</small></strong></div><div className="progress-track"><span style={{ width: Math.min(knownCount / vocabulary.length * 100, 100) + "%" }} /></div></section>
+          <section className="panel review-stat-card"><p className="eyebrow">BÀI {lesson.number}</p><h2>Từ vựng của bạn</h2><div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {lesson.vocabulary.length}</small></strong></div><div className="review-stat-row"><span>Cần ôn</span><strong className="hard-count">{hardCount}<small> từ</small></strong></div><div className="progress-track"><span style={{ width: Math.min(knownCount / lesson.vocabulary.length * 100, 100) + "%" }} /></div>{reviewAllWords && <p className="review-mode-label">Đang xem toàn bộ từ</p>}</section>
           <section className="review-tip"><span className="tip-icon">✳</span><p className="eyebrow">GỢI Ý</p><h2>Hãy đọc thành tiếng.</h2><p>Nói pinyin trước khi lật thẻ để luyện nhớ âm và dấu thanh.</p></section>
         </aside>
       </div>
