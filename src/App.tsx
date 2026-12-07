@@ -250,7 +250,7 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <span className="sidebar-kicker">LỘ TRÌNH</span>
-          <div className="book-label"><span className="book-dot" />Tập 1 · Khởi động</div>
+          <div className="book-label"><span className="book-dot" />Emotional Chinese · Tập 1</div>
         </div>
       </aside>
 
@@ -361,11 +361,11 @@ function HomePage({
               <div className="art-sun" /><div className="art-card"><span className="hanzi" lang="zh-Hans">你好</span><small>Nǐ hǎo</small></div>
               <span className="art-flower flower-one">✳</span><span className="art-flower flower-two">✳</span>
             </div>
-            <div className="welcome-footer"><span>{String(nextLesson.number).padStart(2, "0")} / 05</span><div className="welcome-progress"><span style={{ width: `${Math.min(completedCount / 5 * 100, 100)}%` }} /></div><span>TẬP 1</span></div>
+            <div className="welcome-footer"><span>{String(nextLesson.number).padStart(2, "0")} / {lessons.length}</span><div className="welcome-progress"><span style={{ width: `${Math.min(completedCount / lessons.length * 100, 100)}%` }} /></div><span>TẬP 1</span></div>
           </section>
 
           <section className="panel course-panel">
-            <div className="section-heading"><div><p className="eyebrow">LỘ TRÌNH HỌC</p><h2>Tập 1 · Bài 1–5</h2></div><span className="muted-count">5 bài trong pilot</span></div>
+            <div className="section-heading"><div><p className="eyebrow">LỘ TRÌNH HỌC</p><h2>Emotional Chinese · Tập 1</h2></div><span className="muted-count">{lessons.length} bài</span></div>
             <div className="lesson-list">
               {lessons.map((lesson) => {
                 const available = Boolean(lessonContent[lesson.number]);
@@ -385,10 +385,10 @@ function HomePage({
 
         <aside className="home-side-column">
           <section className="panel stat-panel">
-            <div className="section-heading"><div><p className="eyebrow">TUẦN NÀY</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
-            <div className="stats-row"><strong>{completedCount}<small>/ 5</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
-            <div className="progress-track"><span style={{ width: `${Math.min(completedCount / 5 * 100, 100)}%` }} /></div>
-            <div className="progress-caption"><span>Mục tiêu tuần</span><strong>{completedCount}/5 bài</strong></div>
+            <div className="section-heading"><div><p className="eyebrow">TIẾN ĐỘ TẬP 1</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
+            <div className="stats-row"><strong>{completedCount}<small>/{lessons.length}</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
+            <div className="progress-track"><span style={{ width: `${Math.min(completedCount / lessons.length * 100, 100)}%` }} /></div>
+            <div className="progress-caption"><span>Lộ trình Tập 1</span><strong>{completedCount}/{lessons.length} bài</strong></div>
           </section>
 
           <section className="practice-card">
@@ -438,7 +438,7 @@ function LessonPage({
 }) {
   return (
     <>
-      <PageHeading eyebrow={`TẬP 1 · KHỞI ĐỘNG · BÀI ${lesson.number}`} title={lesson.title} description={lesson.topic} />
+      <PageHeading eyebrow={`EMOTIONAL CHINESE · TẬP 1 · BÀI ${lesson.number}`} title={lesson.title} description={lesson.topic} />
       <div className="lesson-layout">
         <div className="lesson-content-column">
           <section className="panel lesson-section">

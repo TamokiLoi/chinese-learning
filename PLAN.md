@@ -13,8 +13,10 @@ Bộ tài liệu tiếng Trung có 10 PDF, trong đó ba cặp là tệp trùng 
 | Phạm vi | Nội dung |
 | --- | --- |
 | Thử nghiệm dọc | Giới thiệu phát âm ngắn và Tập 1, Bài 1 |
-| MVP | Phát âm nhập môn rút gọn và Tập 1, Bài 1–5 |
-| Giai đoạn kế tiếp | Các bài còn lại của Tập 1, rồi Tập 2 và Tập 3 |
+| Bản hiện tại | Đủ 25 bài Tập 1, flashcard theo bài và phần làm quen thanh điệu |
+| Giai đoạn kế tiếp | Hoàn thiện sách phát âm, lập bảng đối chiếu HSK, sau đó nhập Tập 2 và Tập 3 |
+
+Sách phát âm hiện chưa được đưa đầy đủ vào ứng dụng. Màn phát âm mới có phần nhận biết thanh điệu; âm đầu, âm cuối, biến điệu và các bài luyện theo sách vẫn chưa số hóa.
 
 Năm bài đầu theo mục lục Tập 1:
 
@@ -28,7 +30,7 @@ Năm bài đầu theo mục lục Tập 1:
 
 1. Trang chủ hiển thị bài học tiếp theo, lộ trình, tiến độ và số thẻ đến hạn ôn.
 2. Màn bài học trình bày hội thoại theo từng câu. Người học bật/tắt pinyin và nghĩa Việt, phát âm từng câu, mở từ vựng và mẫu ngữ pháp.
-3. Bài luyện lấy mục tiêu và dạng bài từ sách bài tập. MVP gồm chọn đáp án, xếp từ thành câu, nghe điền và câu dịch ngắn có đáp án hoặc gợi ý.
+3. Bài luyện dùng câu hỏi do dự án biên soạn theo mục tiêu và ngữ pháp của từng bài. Bài 6–25 hiện có năm câu chọn đáp án mỗi bài; không chép lại nguyên bộ bài tập hoặc phần nghe của sách.
 4. Flashcard ôn chữ Hán, pinyin và nghĩa. Người học đánh dấu mục khó và làm lại câu sai.
 5. Tiến độ được lưu trên thiết bị, để người học tiếp tục sau khi đóng ứng dụng.
 
@@ -90,20 +92,20 @@ Trường HSK cần tách khỏi thứ tự sách. Khi xác minh xong, thêm phi
 
 **Hoàn tất khi** người học mở Bài 1, làm câu hỏi, xem phản hồi, ôn thẻ rồi quay lại vẫn giữ tiến độ trên điện thoại.
 
-### Giai đoạn 2 — hoàn thành MVP
+### Giai đoạn 2 — hoàn thành Tập 1
 
-- Nhập và duyệt Bài 2–5 cùng bài tập tương ứng.
-- Bổ sung các dạng luyện đã chọn cho từng mục tiêu bài học.
+- Nhập và duyệt Bài 2–5 cùng bài tập tương ứng. **Đã hoàn thành.**
+- Nhập nội dung Bài 6–25, nối vào lộ trình và flashcard từng bài. **Đã hoàn thành trong bản hiện tại.**
 - Hoàn thiện tìm kiếm từ trong phạm vi bài đã học.
 - Kiểm tra trạng thái tải lại trang, khôi phục phiên và dùng lại nội dung đã cache khi ngoại tuyến.
 - Kiểm tra bố cục điện thoại và desktop, khả năng đọc pinyin/chữ Hán và các thao tác bàn phím.
 
 **Hoàn tất khi** năm bài có đủ dữ liệu đã duyệt, liên kết nguồn, đáp án, phản hồi và đường ôn tập.
 
-### Giai đoạn 3 — phát hành và mở rộng
+### Giai đoạn 3 — đối chiếu HSK và mở rộng học liệu
 
 - Hoàn thành bảng đối chiếu HSK theo phiên bản đã chọn.
-- Bổ sung các bài còn lại của Tập 1, sau đó mở Tập 2 và Tập 3.
+- Hoàn thiện sách phát âm và nhập Tập 2, sau đó Tập 3.
 - Cân nhắc đồng bộ tài khoản, nhắc ôn, luyện viết chữ và bài kiểm tra tổng hợp.
 - Theo dõi phản hồi học viên trước khi mở rộng chức năng.
 
@@ -144,3 +146,4 @@ Quy trình cho mỗi bài:
 - Sách nguồn và workbook được lưu ngoài repo. Chỉ thêm nội dung vào repo sau khi đã xác minh quyền sử dụng.
 - App Japanese là tài liệu tham khảo về cấu trúc bài, flashcard, tiến độ và phát âm.
 - Bố cục mẫu và kế hoạch HTML ban đầu được lưu riêng trong workspace.
+- Tiêu chí và trang nguồn Bài 6–25: [docs/lessons-6-25-acceptance.md](docs/lessons-6-25-acceptance.md).

@@ -1,3 +1,7 @@
+import { lessonContents06to10 } from "./lessonContent06to10";
+import { lessonContents11to15 } from "./lessonContent11to15";
+import { lessonContents16to25 } from "./lessonContent16to25";
+
 export type VocabularyItem = {
   id: string;
   hanzi: string;
@@ -46,49 +50,6 @@ export type LessonContent = {
   grammar: GrammarPoint[];
   questions: QuizQuestion[];
 };
-
-export const lessons = [
-  {
-    number: 1,
-    title: "Tên của bạn là gì?",
-    titleChinese: "你叫什么名字？",
-    topic: "Chào hỏi và giới thiệu",
-    grammar: "什么 · 叫 · 呢",
-    status: "Đang học"
-  },
-  {
-    number: 2,
-    title: "Nhà bạn có những ai?",
-    titleChinese: "你家都有什么人？",
-    topic: "Gia đình, tuổi và nghề nghiệp",
-    grammar: "有 · 吗 · 了 · 和 · 都",
-    status: "Đang học"
-  },
-  {
-    number: 3,
-    title: "Trên bàn có một quyển sách",
-    titleChinese: "桌子上有一本书",
-    topic: "Vị trí và đồ vật",
-    grammar: "在 · 哪儿 · lượng từ",
-    status: "Đang học"
-  },
-  {
-    number: 4,
-    title: "Bạn biết nói tiếng Trung không?",
-    titleChinese: "你会说汉语吗？",
-    topic: "Nói về khả năng",
-    grammar: "会 · 怎么",
-    status: "Đang học"
-  },
-  {
-    number: 5,
-    title: "Hôm nay ngày mấy tháng mấy?",
-    titleChinese: "今天是几月几号？",
-    topic: "Ngày tháng và thứ",
-    grammar: "Thứ tự ngày tháng",
-    status: "Đang học"
-  }
-];
 
 const lessonOneVocabulary: VocabularyItem[] = [
   { id: "ec1-lesson1-ni", hanzi: "你", pinyin: "nǐ", meaning: "bạn", partOfSpeech: "đại từ", example: "你好！", examplePinyin: "Nǐ hǎo!", exampleMeaning: "Chào bạn!" },
@@ -353,6 +314,19 @@ export const lessonContent: Record<number, LessonContent> = {
     ]
   }
 };
+
+Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25);
+
+export const lessons = Object.values(lessonContent)
+  .sort((a, b) => a.number - b.number)
+  .map(({ number, title, titleChinese, topic, grammar }) => ({
+    number,
+    title,
+    titleChinese,
+    topic,
+    grammar: grammar.slice(0, 3).map((point) => point.title).join(" · "),
+    status: "Đang học"
+  }));
 
 export const vocabulary = lessonOneVocabulary;
 export const dialogue = lessonContent[1].dialogue;
