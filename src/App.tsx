@@ -361,14 +361,14 @@ function HomePage({
               <div className="art-sun" /><div className="art-card"><span className="hanzi" lang="zh-Hans">你好</span><small>Nǐ hǎo</small></div>
               <span className="art-flower flower-one">✳</span><span className="art-flower flower-two">✳</span>
             </div>
-            <div className="welcome-footer"><span>{String(nextLesson.number).padStart(2, "0")} / 25</span><div className="welcome-progress"><span style={{ width: `${Math.min(completedCount / 25 * 100, 100)}%` }} /></div><span>TẬP 1</span></div>
+            <div className="welcome-footer"><span>{String(nextLesson.number).padStart(2, "0")} / 05</span><div className="welcome-progress"><span style={{ width: `${Math.min(completedCount / 5 * 100, 100)}%` }} /></div><span>TẬP 1</span></div>
           </section>
 
           <section className="panel course-panel">
-            <div className="section-heading"><div><p className="eyebrow">LỘ TRÌNH HỌC</p><h2>Tập 1 · Khởi động</h2></div><span className="muted-count">25 bài</span></div>
+            <div className="section-heading"><div><p className="eyebrow">LỘ TRÌNH HỌC</p><h2>Tập 1 · Bài 1–5</h2></div><span className="muted-count">5 bài trong pilot</span></div>
             <div className="lesson-list">
               {lessons.map((lesson) => {
-                const available = lesson.number <= 2;
+                const available = Boolean(lessonContent[lesson.number]);
                 const completed = available && completedLessonIds.includes(lessonContent[lesson.number].id);
                 return (
                   <button className={classNames("lesson-row", available ? "available" : "locked")} type="button" key={lesson.number} disabled={!available} onClick={() => onSelectLesson(lesson.number)}>

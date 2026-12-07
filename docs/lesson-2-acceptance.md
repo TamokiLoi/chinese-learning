@@ -11,7 +11,7 @@
 
 ## Tiêu chí
 
-1. Trang chủ cho phép mở Bài 1 và Bài 2. Các bài sau vẫn hiện khóa.
+1. Trang chủ cho phép mở Bài 1–5 của pilot; Bài 6 trở đi chưa có trong phạm vi pilot này.
 2. Bài 2 hiển thị đủ mục tiêu, hội thoại, nút bật/tắt pinyin và nghĩa, thử phát âm từng câu, từ vựng và điểm ngữ pháp; báo rõ khi thiết bị không có giọng tiếng Trung.
 3. Câu hỏi trong bài kiểm tra bao phủ thành viên gia đình, tuổi, nghề nghiệp và cấu trúc ngữ pháp Bài 2. Chỉ hoàn thành bài khi trả lời đúng cả năm câu hỏi.
 4. Người học mở flashcard Bài 2, lật thẻ, nghe từ, đánh dấu đã nhớ hoặc cần ôn. Bộ đếm tiến đúng theo lượt. Từ đã nhớ không xuất hiện trong lượt ôn thường. Thẻ cần ôn rời lượt hiện tại nhưng xuất hiện lại ở lượt mở sau. Lượt xem toàn bộ kết thúc sau một vòng.
@@ -31,4 +31,4 @@
 ## Cổng phát hành công khai
 
 - PDF lý thuyết, PDF trang 3, ghi bản quyền © 2019, số đăng ký 8135/2019/QTG, và yêu cầu có văn bản cho phép trước khi đăng, sao chép, phân phối hoặc chia sẻ phiên bản điện tử/online.
-- Chưa có văn bản cho phép sử dụng nội dung dựa trên sách trong app public. Tạm dừng push nội dung mới lên repo public và deploy Pages cho đến khi chủ sở hữu quyền xác nhận phạm vi cho phép.
+- Chủ repo đã xác nhận trong chat có văn bản cho phép sử dụng nội dung sách trong ứng dụng công khai. Không đưa văn bản cấp phép hoặc toàn trang scan vào repo.

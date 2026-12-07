@@ -70,7 +70,7 @@ export const lessons = [
     titleChinese: "桌子上有一本书",
     topic: "Vị trí và đồ vật",
     grammar: "在 · 哪儿 · lượng từ",
-    status: "Sắp ra mắt"
+    status: "Đang học"
   },
   {
     number: 4,
@@ -78,7 +78,7 @@ export const lessons = [
     titleChinese: "你会说汉语吗？",
     topic: "Nói về khả năng",
     grammar: "会 · 怎么",
-    status: "Sắp ra mắt"
+    status: "Đang học"
   },
   {
     number: 5,
@@ -86,7 +86,7 @@ export const lessons = [
     titleChinese: "今天是几月几号？",
     topic: "Ngày tháng và thứ",
     grammar: "Thứ tự ngày tháng",
-    status: "Sắp ra mắt"
+    status: "Đang học"
   }
 ];
 
@@ -122,6 +122,66 @@ const lessonTwoVocabulary: VocabularyItem[] = [
   { id: "ec1-lesson2-renshi", hanzi: "认识", pinyin: "rènshi", meaning: "quen, biết", partOfSpeech: "động từ", example: "很高兴认识你。", examplePinyin: "Hěn gāoxìng rènshi nǐ.", exampleMeaning: "Rất vui được làm quen với bạn." },
   { id: "ec1-lesson2-hen", hanzi: "很", pinyin: "hěn", meaning: "rất, lắm", partOfSpeech: "phó từ", example: "认识你很高兴。", examplePinyin: "Rènshi nǐ hěn gāoxìng.", exampleMeaning: "Rất vui được làm quen với bạn." },
   { id: "ec1-lesson2-gaoxing", hanzi: "高兴", pinyin: "gāoxìng", meaning: "vui", partOfSpeech: "tính từ", example: "我很高兴。", examplePinyin: "Wǒ hěn gāoxìng.", exampleMeaning: "Tôi rất vui." }
+];
+
+const lessonThreeVocabulary: VocabularyItem[] = [
+  { id: "ec1-lesson3-zhe", hanzi: "这", pinyin: "zhè", meaning: "này, đây", partOfSpeech: "đại từ chỉ định", example: "这是什么？", examplePinyin: "Zhè shì shénme?", exampleMeaning: "Đây là cái gì?" },
+  { id: "ec1-lesson3-shu", hanzi: "书", pinyin: "shū", meaning: "sách", partOfSpeech: "danh từ", example: "这是什么书？", examplePinyin: "Zhè shì shénme shū?", exampleMeaning: "Đây là sách gì?" },
+  { id: "ec1-lesson3-hanyu", hanzi: "汉语", pinyin: "hànyǔ", meaning: "tiếng Hán, tiếng Trung", partOfSpeech: "danh từ", example: "这是一本汉语书。", examplePinyin: "Zhè shì yì běn hànyǔ shū.", exampleMeaning: "Đây là một quyển sách tiếng Trung." },
+  { id: "ec1-lesson3-shui", hanzi: "谁", pinyin: "shuí / shéi", meaning: "ai", partOfSpeech: "đại từ nghi vấn", example: "她是谁？", examplePinyin: "Tā shì shéi?", exampleMeaning: "Cô ấy là ai?" },
+  { id: "ec1-lesson3-pengyou", hanzi: "朋友", pinyin: "péngyou", meaning: "bạn, bạn bè", partOfSpeech: "danh từ", example: "她是我的朋友。", examplePinyin: "Tā shì wǒ de péngyou.", exampleMeaning: "Cô ấy là bạn của tôi." },
+  { id: "ec1-lesson3-ta", hanzi: "她", pinyin: "tā", meaning: "cô ấy", partOfSpeech: "đại từ", example: "她是谁？", examplePinyin: "Tā shì shéi?", exampleMeaning: "Cô ấy là ai?" },
+  { id: "ec1-lesson3-zhuozi", hanzi: "桌子", pinyin: "zhuōzi", meaning: "cái bàn", partOfSpeech: "danh từ", example: "桌子上有什么？", examplePinyin: "Zhuōzi shàng yǒu shénme?", exampleMeaning: "Trên bàn có gì?" },
+  { id: "ec1-lesson3-shang", hanzi: "上", pinyin: "shàng", meaning: "trên, phía trên", partOfSpeech: "phương vị từ", example: "桌子上有一个包。", examplePinyin: "Zhuōzi shàng yǒu yí ge bāo.", exampleMeaning: "Trên bàn có một cái túi." },
+  { id: "ec1-lesson3-ben", hanzi: "本", pinyin: "běn", meaning: "quyển, cuốn (lượng từ cho sách)", partOfSpeech: "lượng từ", example: "我有一本书。", examplePinyin: "Wǒ yǒu yì běn shū.", exampleMeaning: "Tôi có một quyển sách." },
+  { id: "ec1-lesson3-zai", hanzi: "在", pinyin: "zài", meaning: "ở, tại", partOfSpeech: "giới từ", example: "包在桌子上。", examplePinyin: "Bāo zài zhuōzi shàng.", exampleMeaning: "Túi ở trên bàn." },
+  { id: "ec1-lesson3-nar", hanzi: "哪儿", pinyin: "nǎr", meaning: "đâu, chỗ nào", partOfSpeech: "đại từ nghi vấn", example: "你的包在哪儿？", examplePinyin: "Nǐ de bāo zài nǎr?", exampleMeaning: "Túi của bạn ở đâu?" },
+  { id: "ec1-lesson3-na", hanzi: "那", pinyin: "nà", meaning: "kia, đó", partOfSpeech: "đại từ chỉ định", example: "那是什么？", examplePinyin: "Nà shì shénme?", exampleMeaning: "Kia là cái gì?" },
+  { id: "ec1-lesson3-ge", hanzi: "个", pinyin: "gè", meaning: "cái, chiếc (lượng từ phổ biến)", partOfSpeech: "lượng từ", example: "那是一个包。", examplePinyin: "Nà shì yí ge bāo.", exampleMeaning: "Kia là một cái túi." },
+  { id: "ec1-lesson3-bao", hanzi: "包", pinyin: "bāo", meaning: "túi, bao", partOfSpeech: "danh từ", example: "包里有一本书。", examplePinyin: "Bāo lǐ yǒu yì běn shū.", exampleMeaning: "Trong túi có một quyển sách." },
+  { id: "ec1-lesson3-li", hanzi: "里", pinyin: "lǐ", meaning: "trong, bên trong", partOfSpeech: "phương vị từ", example: "书在包里。", examplePinyin: "Shū zài bāo lǐ.", exampleMeaning: "Sách ở trong túi." },
+  { id: "ec1-lesson3-xiexie", hanzi: "谢谢", pinyin: "xièxie", meaning: "cảm ơn", partOfSpeech: "động từ", example: "谢谢你。", examplePinyin: "Xièxie nǐ.", exampleMeaning: "Cảm ơn bạn." },
+  { id: "ec1-lesson3-bukeqi", hanzi: "不客气", pinyin: "bú kèqi", meaning: "không có gì, đừng khách sáo", partOfSpeech: "cụm từ", example: "不客气。", examplePinyin: "Bú kèqi.", exampleMeaning: "Không có gì." }
+];
+
+const lessonFourVocabulary: VocabularyItem[] = [
+  { id: "ec1-lesson4-hui", hanzi: "会", pinyin: "huì", meaning: "biết, có thể (kỹ năng)", partOfSpeech: "động từ năng nguyện", example: "你会说汉语吗？", examplePinyin: "Nǐ huì shuō hànyǔ ma?", exampleMeaning: "Bạn biết nói tiếng Trung không?" },
+  { id: "ec1-lesson4-shuo", hanzi: "说", pinyin: "shuō", meaning: "nói", partOfSpeech: "động từ", example: "我会说一点儿汉语。", examplePinyin: "Wǒ huì shuō yìdiǎnr hànyǔ.", exampleMeaning: "Tôi biết nói một chút tiếng Trung." },
+  { id: "ec1-lesson4-yidianr", hanzi: "一点儿", pinyin: "yìdiǎnr", meaning: "một chút", partOfSpeech: "cụm số lượng", example: "我会说一点儿汉语。", examplePinyin: "Wǒ huì shuō yìdiǎnr hànyǔ.", exampleMeaning: "Tôi biết nói một chút tiếng Trung." },
+  { id: "ec1-lesson4-hanzi", hanzi: "汉字", pinyin: "hànzì", meaning: "chữ Hán", partOfSpeech: "danh từ", example: "你会读汉字吗？", examplePinyin: "Nǐ huì dú hànzì ma?", exampleMeaning: "Bạn biết đọc chữ Hán không?" },
+  { id: "ec1-lesson4-cai", hanzi: "菜", pinyin: "cài", meaning: "món ăn; rau", partOfSpeech: "danh từ", example: "这儿的菜很好吃。", examplePinyin: "Zhèr de cài hěn hǎochī.", exampleMeaning: "Món ăn ở đây rất ngon." },
+  { id: "ec1-lesson4-ye", hanzi: "也", pinyin: "yě", meaning: "cũng", partOfSpeech: "phó từ", example: "我也会读汉字。", examplePinyin: "Wǒ yě huì dú hànzì.", exampleMeaning: "Tôi cũng biết đọc chữ Hán." },
+  { id: "ec1-lesson4-du", hanzi: "读", pinyin: "dú", meaning: "đọc", partOfSpeech: "động từ", example: "我会读汉字。", examplePinyin: "Wǒ huì dú hànzì.", exampleMeaning: "Tôi biết đọc chữ Hán." },
+  { id: "ec1-lesson4-meiguanxi", hanzi: "没关系", pinyin: "méi guānxi", meaning: "không sao, không có gì", partOfSpeech: "cụm từ", example: "没关系。", examplePinyin: "Méi guānxi.", exampleMeaning: "Không sao." },
+  { id: "ec1-lesson4-hai", hanzi: "还", pinyin: "hái", meaning: "còn; vẫn; thêm nữa", partOfSpeech: "phó từ", example: "我还不会写汉字。", examplePinyin: "Wǒ hái bú huì xiě hànzì.", exampleMeaning: "Tôi vẫn chưa biết viết chữ Hán." },
+  { id: "ec1-lesson4-haochi", hanzi: "好吃", pinyin: "hǎochī", meaning: "ngon (món ăn)", partOfSpeech: "tính từ", example: "这儿的菜很好吃。", examplePinyin: "Zhèr de cài hěn hǎochī.", exampleMeaning: "Món ăn ở đây rất ngon." },
+  { id: "ec1-lesson4-zenme", hanzi: "怎么", pinyin: "zěnme", meaning: "thế nào; bằng cách nào", partOfSpeech: "đại từ nghi vấn", example: "这个汉字怎么读？", examplePinyin: "Zhège hànzì zěnme dú?", exampleMeaning: "Chữ Hán này đọc thế nào?" },
+  { id: "ec1-lesson4-xie", hanzi: "写", pinyin: "xiě", meaning: "viết", partOfSpeech: "động từ", example: "我不会写汉字。", examplePinyin: "Wǒ bú huì xiě hànzì.", exampleMeaning: "Tôi chưa biết viết chữ Hán." },
+  { id: "ec1-lesson4-zher", hanzi: "这儿", pinyin: "zhèr", meaning: "ở đây, chỗ này", partOfSpeech: "đại từ chỉ nơi chốn", example: "我们在这儿读汉字。", examplePinyin: "Wǒmen zài zhèr dú hànzì.", exampleMeaning: "Chúng tôi đọc chữ Hán ở đây." },
+  { id: "ec1-lesson4-ba", hanzi: "吧", pinyin: "ba", meaning: "nhé, đi (gợi ý hoặc làm nhẹ câu)", partOfSpeech: "trợ từ ngữ khí", example: "我们在这儿吃菜吧。", examplePinyin: "Wǒmen zài zhèr chī cài ba.", exampleMeaning: "Chúng ta ăn ở đây nhé." },
+  { id: "ec1-lesson4-duibuqi", hanzi: "对不起", pinyin: "duìbuqǐ", meaning: "xin lỗi", partOfSpeech: "cụm từ", example: "对不起，我不会写。", examplePinyin: "Duìbuqǐ, wǒ bú huì xiě.", exampleMeaning: "Xin lỗi, tôi chưa biết viết." },
+  { id: "ec1-lesson4-zhi", hanzi: "只", pinyin: "zhǐ", meaning: "chỉ", partOfSpeech: "phó từ", example: "我只会写一点儿。", examplePinyin: "Wǒ zhǐ huì xiě yìdiǎnr.", exampleMeaning: "Tôi chỉ biết viết một chút." }
+];
+
+const lessonFiveVocabulary: VocabularyItem[] = [
+  { id: "ec1-lesson5-jintian", hanzi: "今天", pinyin: "jīntiān", meaning: "hôm nay", partOfSpeech: "danh từ chỉ thời gian", example: "今天是几月几号？", examplePinyin: "Jīntiān shì jǐ yuè jǐ hào?", exampleMeaning: "Hôm nay là ngày mấy tháng mấy?" },
+  { id: "ec1-lesson5-ji", hanzi: "几", pinyin: "jǐ", meaning: "mấy, bao nhiêu", partOfSpeech: "đại từ nghi vấn", example: "今天星期几？", examplePinyin: "Jīntiān xīngqī jǐ?", exampleMeaning: "Hôm nay là thứ mấy?" },
+  { id: "ec1-lesson5-yue", hanzi: "月", pinyin: "yuè", meaning: "tháng", partOfSpeech: "danh từ chỉ thời gian", example: "今天是六月。", examplePinyin: "Jīntiān shì liù yuè.", exampleMeaning: "Hôm nay là tháng Sáu." },
+  { id: "ec1-lesson5-xingqi", hanzi: "星期", pinyin: "xīngqī", meaning: "tuần; thứ trong tuần", partOfSpeech: "danh từ chỉ thời gian", example: "今天是星期日。", examplePinyin: "Jīntiān shì xīngqīrì.", exampleMeaning: "Hôm nay là Chủ nhật." },
+  { id: "ec1-lesson5-mingtian", hanzi: "明天", pinyin: "míngtiān", meaning: "ngày mai", partOfSpeech: "danh từ chỉ thời gian", example: "明天是我女儿的生日。", examplePinyin: "Míngtiān shì wǒ nǚ'ér de shēngrì.", exampleMeaning: "Ngày mai là sinh nhật con gái tôi." },
+  { id: "ec1-lesson5-women", hanzi: "我们", pinyin: "wǒmen", meaning: "chúng tôi, chúng ta", partOfSpeech: "đại từ", example: "我们明天去玩儿。", examplePinyin: "Wǒmen míngtiān qù wánr.", exampleMeaning: "Ngày mai chúng ta đi chơi." },
+  { id: "ec1-lesson5-nuer", hanzi: "女儿", pinyin: "nǚ'ér", meaning: "con gái", partOfSpeech: "danh từ", example: "我女儿九岁。", examplePinyin: "Wǒ nǚ'ér jiǔ suì.", exampleMeaning: "Con gái tôi chín tuổi." },
+  { id: "ec1-lesson5-shengri", hanzi: "生日", pinyin: "shēngrì", meaning: "sinh nhật", partOfSpeech: "danh từ", example: "明天是她的生日。", examplePinyin: "Míngtiān shì tā de shēngrì.", exampleMeaning: "Ngày mai là sinh nhật của cô ấy." },
+  { id: "ec1-lesson5-le", hanzi: "了", pinyin: "le", meaning: "rồi (trợ từ chỉ sự thay đổi/hoàn tất)", partOfSpeech: "trợ từ", example: "女儿的生日到了。", examplePinyin: "Nǚ'ér de shēngrì dào le.", exampleMeaning: "Sinh nhật con gái đã đến rồi." },
+  { id: "ec1-lesson5-qu", hanzi: "去", pinyin: "qù", meaning: "đi", partOfSpeech: "động từ", example: "我们去公园玩儿。", examplePinyin: "Wǒmen qù gōngyuán wánr.", exampleMeaning: "Chúng ta đi công viên chơi." },
+  { id: "ec1-lesson5-wanr", hanzi: "玩儿", pinyin: "wánr", meaning: "chơi", partOfSpeech: "động từ", example: "女儿喜欢玩儿。", examplePinyin: "Nǚ'ér xǐhuan wánr.", exampleMeaning: "Con gái thích chơi." },
+  { id: "ec1-lesson5-ba", hanzi: "吧", pinyin: "ba", meaning: "nhé, đi (gợi ý hoặc làm nhẹ câu)", partOfSpeech: "trợ từ ngữ khí", example: "我们去公园玩儿吧。", examplePinyin: "Wǒmen qù gōngyuán wánr ba.", exampleMeaning: "Chúng ta đi công viên chơi nhé." },
+  { id: "ec1-lesson5-yao", hanzi: "要", pinyin: "yào", meaning: "cần, phải", partOfSpeech: "động từ năng nguyện", example: "明天你要上班吗？", examplePinyin: "Míngtiān nǐ yào shàngbān ma?", exampleMeaning: "Ngày mai bạn phải đi làm à?" },
+  { id: "ec1-lesson5-shangban", hanzi: "上班", pinyin: "shàngbān", meaning: "đi làm", partOfSpeech: "động từ", example: "爸爸在公司上班。", examplePinyin: "Bàba zài gōngsī shàngbān.", exampleMeaning: "Bố đi làm ở công ty." },
+  { id: "ec1-lesson5-gongsi", hanzi: "公司", pinyin: "gōngsī", meaning: "công ty", partOfSpeech: "danh từ", example: "爸爸在公司上班。", examplePinyin: "Bàba zài gōngsī shàngbān.", exampleMeaning: "Bố đi làm ở công ty." },
+  { id: "ec1-lesson5-shi", hanzi: "事", pinyin: "shì", meaning: "việc, sự việc", partOfSpeech: "danh từ", example: "公司有事。", examplePinyin: "Gōngsī yǒu shì.", exampleMeaning: "Công ty có việc." },
+  { id: "ec1-lesson5-zhen", hanzi: "真", pinyin: "zhēn", meaning: "thật, thật là", partOfSpeech: "phó từ", example: "女儿真高兴。", examplePinyin: "Nǚ'ér zhēn gāoxìng.", exampleMeaning: "Con gái vui thật đấy." },
+  { id: "ec1-lesson5-nanguo", hanzi: "难过", pinyin: "nánguò", meaning: "buồn, khó chịu", partOfSpeech: "tính từ", example: "女儿很难过。", examplePinyin: "Nǚ'ér hěn nánguò.", exampleMeaning: "Con gái rất buồn." }
 ];
 
 export const lessonContent: Record<number, LessonContent> = {
@@ -188,6 +248,108 @@ export const lessonContent: Record<number, LessonContent> = {
       { id: "ask-age", prompt: "你爸爸 ___ 大？", pinyin: "Nǐ bàba ___ dà?", options: ["多", "和", "吗"], answer: "多", feedback: "多大 là cách hỏi tuổi thông thường." },
       { id: "question-particle", prompt: "你是职员 ___？", pinyin: "Nǐ shì zhíyuán ___?", options: ["吗", "和", "有"], answer: "吗", feedback: "吗 đặt ở cuối câu hỏi có hoặc không." },
       { id: "parents-occupation", prompt: "我爸爸和妈妈都是 ___。", pinyin: "Wǒ bàba hé māma dōu shì ___.", options: ["老师", "职员", "学生"], answer: "老师", feedback: "老师 là nghề nghiệp được nói đến trong câu." }
+    ]
+  },
+  3: {
+    id: "emotional-chinese-1-3",
+    number: 3,
+    title: "Trên bàn có một quyển sách",
+    titleChinese: "桌子上有一本书",
+    topic: "Đồ vật, vị trí và lượng từ",
+    objectives: ["Nói đồ vật ở đâu và nơi nào có đồ vật.", "Dùng lượng từ 本 cho sách và 个 cho danh từ thông dụng.", "Hỏi người là ai và đồ vật ở đâu."],
+    dialogue: [
+      { speaker: "A", hanzi: "这是什么？", pinyin: "Zhè shì shénme?", meaning: "Đây là cái gì?" },
+      { speaker: "B", hanzi: "这是一本汉语书。", pinyin: "Zhè shì yì běn hànyǔ shū.", meaning: "Đây là một quyển sách tiếng Trung." },
+      { speaker: "A", hanzi: "这是谁的书？", pinyin: "Zhè shì shéi de shū?", meaning: "Đây là sách của ai?" },
+      { speaker: "B", hanzi: "这是我朋友的书。", pinyin: "Zhè shì wǒ péngyou de shū.", meaning: "Đây là sách của bạn tôi." },
+      { speaker: "A", hanzi: "桌子上有什么？", pinyin: "Zhuōzi shàng yǒu shénme?", meaning: "Trên bàn có gì?" },
+      { speaker: "B", hanzi: "桌子上有一个包，包里有一本书。", pinyin: "Zhuōzi shàng yǒu yí ge bāo, bāo lǐ yǒu yì běn shū.", meaning: "Trên bàn có một cái túi, trong túi có một quyển sách." },
+      { speaker: "A", hanzi: "你的包在哪儿？", pinyin: "Nǐ de bāo zài nǎr?", meaning: "Túi của bạn ở đâu?" },
+      { speaker: "B", hanzi: "包在桌子上。", pinyin: "Bāo zài zhuōzi shàng.", meaning: "Túi ở trên bàn." },
+      { speaker: "A", hanzi: "谢谢！", pinyin: "Xièxie!", meaning: "Cảm ơn!" },
+      { speaker: "B", hanzi: "不客气。", pinyin: "Bú kèqi.", meaning: "Không có gì." }
+    ],
+    vocabulary: lessonThreeVocabulary,
+    grammar: [
+      { title: "Ôn mẫu tồn tại với 有", pattern: "Nơi chốn + 有 + lượng từ + danh từ", explanation: "Ôn lại 有 đã học ở Bài 2: đặt sau nơi chốn để nói ở đó có người hoặc vật nào. Câu hỏi thường dùng 什么 để hỏi có gì.", example: "桌子上有一本书。", examplePinyin: "Zhuōzi shàng yǒu yì běn shū.", exampleMeaning: "Trên bàn có một quyển sách." },
+      { title: "Từ chỉ vị trí", pattern: "Danh từ + 上 / 下 / 里", explanation: "Từ chỉ vị trí đứng sau danh từ làm mốc. 上 là trên, 下 là dưới, 里 là bên trong.", example: "书在包里。", examplePinyin: "Shū zài bāo lǐ.", exampleMeaning: "Sách ở trong túi." },
+      { title: "Lượng từ 本 và 个", pattern: "Số từ + lượng từ + danh từ", explanation: "本 dùng với sách; 个 là lượng từ phổ biến cho nhiều danh từ. 这/那 thường đi với lượng từ trước danh từ.", example: "这是一本书，那是一个包。", examplePinyin: "Zhè shì yì běn shū, nà shì yí ge bāo.", exampleMeaning: "Đây là một quyển sách, kia là một cái túi." },
+      { title: "Nói vị trí với 在", pattern: "Chủ ngữ + 在 + nơi chốn", explanation: "在 nối người hoặc vật với vị trí của nó.", example: "包在桌子上。", examplePinyin: "Bāo zài zhuōzi shàng.", exampleMeaning: "Túi ở trên bàn." },
+      { title: "Hỏi vị trí với 哪儿", pattern: "Danh từ + 在哪儿？", explanation: "哪儿 hỏi địa điểm; 在 đứng trước 哪儿 trong câu hỏi vị trí.", example: "你的包在哪儿？", examplePinyin: "Nǐ de bāo zài nǎr?", exampleMeaning: "Túi của bạn ở đâu?" },
+      { title: "Hỏi người và sở hữu với 谁", pattern: "谁？ / 谁的 + danh từ", explanation: "谁 hỏi người nào; 谁的 hỏi đồ vật thuộc về ai.", example: "这是谁的书？", examplePinyin: "Zhè shì shéi de shū?", exampleMeaning: "Đây là sách của ai?" }
+    ],
+    questions: [
+      { id: "table-exists", prompt: "桌子上 ___ 一本书。", pinyin: "Zhuōzi shàng ___ yì běn shū.", options: ["有", "在", "谁"], answer: "有", feedback: "有 diễn tả trên bàn đang có một quyển sách." },
+      { id: "book-classifier", prompt: "这 ___ 书是我的。", pinyin: "Zhè ___ shū shì wǒ de.", options: ["本", "个", "里"], answer: "本", feedback: "本 là lượng từ dùng cho sách." },
+      { id: "position-word", prompt: "书在桌子 ___。", pinyin: "Shū zài zhuōzi ___.", options: ["上", "谁", "本"], answer: "上", feedback: "上 đứng sau danh từ chỉ nơi làm mốc để nói ở phía trên." },
+      { id: "ask-where", prompt: "你的包在 ___？", pinyin: "Nǐ de bāo zài ___?", options: ["哪儿", "本", "里"], answer: "哪儿", feedback: "哪儿 dùng để hỏi vị trí." },
+      { id: "ask-owner", prompt: "这是谁 ___ 书？", pinyin: "Zhè shì shéi ___ shū?", options: ["的", "在", "上"], answer: "的", feedback: "谁的 hỏi quyển sách thuộc về ai." }
+    ]
+  },
+  4: {
+    id: "emotional-chinese-1-4",
+    number: 4,
+    title: "Bạn có biết nói tiếng Trung không?",
+    titleChinese: "你会说汉语吗？",
+    topic: "Khả năng, cách làm và miêu tả",
+    objectives: ["Nói mình biết hoặc chưa biết làm việc gì.", "Hỏi cách đọc hoặc viết.", "Miêu tả món ăn và đưa ra gợi ý."],
+    dialogue: [
+      { speaker: "A", hanzi: "你会说汉语吗？", pinyin: "Nǐ huì shuō hànyǔ ma?", meaning: "Bạn biết nói tiếng Trung không?" },
+      { speaker: "B", hanzi: "我会说一点儿汉语，也会读汉字。", pinyin: "Wǒ huì shuō yìdiǎnr hànyǔ, yě huì dú hànzì.", meaning: "Mình biết nói một chút tiếng Trung, cũng biết đọc chữ Hán." },
+      { speaker: "A", hanzi: "这个汉字怎么读？", pinyin: "Zhège hànzì zěnme dú?", meaning: "Chữ Hán này đọc thế nào?" },
+      { speaker: "B", hanzi: "我还不会读，对不起。", pinyin: "Wǒ hái bú huì dú, duìbuqǐ.", meaning: "Mình vẫn chưa biết đọc, xin lỗi nhé." },
+      { speaker: "A", hanzi: "没关系。你会写汉字吗？", pinyin: "Méi guānxi. Nǐ huì xiě hànzì ma?", meaning: "Không sao. Bạn biết viết chữ Hán không?" },
+      { speaker: "B", hanzi: "我只会写一点儿。", pinyin: "Wǒ zhǐ huì xiě yìdiǎnr.", meaning: "Mình chỉ biết viết một chút." },
+      { speaker: "A", hanzi: "这儿的菜好吃吗？", pinyin: "Zhèr de cài hǎochī ma?", meaning: "Món ăn ở đây ngon không?" },
+      { speaker: "B", hanzi: "很好吃。我们在这儿吃菜吧。", pinyin: "Hěn hǎochī. Wǒmen zài zhèr chī cài ba.", meaning: "Ngon lắm. Chúng ta ăn ở đây nhé." }
+    ],
+    vocabulary: lessonFourVocabulary,
+    grammar: [
+      { title: "Khả năng với 会", pattern: "会 / 不会 + động từ", explanation: "会 nói về kỹ năng đã biết; 不会 phủ định khả năng đó. Có thể đặt 吗 ở cuối câu để hỏi.", example: "你会说汉语吗？", examplePinyin: "Nǐ huì shuō hànyǔ ma?", exampleMeaning: "Bạn biết nói tiếng Trung không?" },
+      { title: "Nói mức độ ít với 一点儿", pattern: "Động từ + 一点儿 + danh từ", explanation: "一点儿 đặt sau động từ để nói làm hoặc biết một ít.", example: "我会说一点儿汉语。", examplePinyin: "Wǒ huì shuō yìdiǎnr hànyǔ.", exampleMeaning: "Tôi biết nói một chút tiếng Trung." },
+      { title: "Cũng, vẫn và chỉ", pattern: "也 / 还 / 只 + vị ngữ", explanation: "也 bổ sung nghĩa “cũng”; 还 có thể chỉ “vẫn/còn”; 只 giới hạn nghĩa “chỉ”. Các phó từ này đứng trước phần vị ngữ.", example: "我也会读汉字。", examplePinyin: "Wǒ yě huì dú hànzì.", exampleMeaning: "Tôi cũng biết đọc chữ Hán." },
+      { title: "Hỏi cách làm với 怎么", pattern: "怎么 + động từ？", explanation: "怎么 đặt trước động từ để hỏi làm việc đó bằng cách nào.", example: "这个汉字怎么读？", examplePinyin: "Zhège hànzì zěnme dú?", exampleMeaning: "Chữ Hán này đọc thế nào?" },
+      { title: "Nơi diễn ra hành động", pattern: "在 + nơi chốn + động từ", explanation: "在 đứng trước động từ để cho biết hành động diễn ra ở đâu.", example: "我们在这儿读汉字。", examplePinyin: "Wǒmen zài zhèr dú hànzì.", exampleMeaning: "Chúng tôi đọc chữ Hán ở đây." },
+      { title: "Tính từ làm vị ngữ", pattern: "Chủ ngữ + 很 / 也 + tính từ", explanation: "Tính từ có thể làm vị ngữ; 很 thường đứng trước tính từ trong câu khẳng định.", example: "这儿的菜很好吃。", examplePinyin: "Zhèr de cài hěn hǎochī.", exampleMeaning: "Món ăn ở đây rất ngon." },
+      { title: "Gợi ý với 吧", pattern: "Câu gợi ý + 吧", explanation: "吧 ở cuối câu làm lời rủ hoặc đề nghị nghe nhẹ nhàng hơn.", example: "我们在这儿吃菜吧。", examplePinyin: "Wǒmen zài zhèr chī cài ba.", exampleMeaning: "Chúng ta ăn ở đây nhé." }
+    ],
+    questions: [
+      { id: "ability-hui", prompt: "你 ___ 说汉语吗？", pinyin: "Nǐ ___ shuō hànyǔ ma?", options: ["会", "只", "吧"], answer: "会", feedback: "会 đứng trước động từ để nói về khả năng." },
+      { id: "amount-yidianr", prompt: "我会说 ___ 汉语。", pinyin: "Wǒ huì shuō ___ hànyǔ.", options: ["一点儿", "怎么", "对不起"], answer: "一点儿", feedback: "一点儿 diễn tả nói được một lượng nhỏ." },
+      { id: "ask-how", prompt: "这个汉字 ___ 读？", pinyin: "Zhège hànzì ___ dú?", options: ["怎么", "还", "只"], answer: "怎么", feedback: "怎么 đứng trước động từ để hỏi cách đọc." },
+      { id: "describe-food", prompt: "这儿的菜 ___ 好吃。", pinyin: "Zhèr de cài ___ hǎochī.", options: ["很", "会", "在"], answer: "很", feedback: "很 thường đứng trước tính từ làm vị ngữ trong câu khẳng định." },
+      { id: "suggest-ba", prompt: "我们在这儿吃菜 ___。", pinyin: "Wǒmen zài zhèr chī cài ___.", options: ["吧", "怎么", "只"], answer: "吧", feedback: "吧 làm lời đề nghị nhẹ nhàng hơn." }
+    ]
+  },
+  5: {
+    id: "emotional-chinese-1-5",
+    number: 5,
+    title: "Hôm nay ngày mấy tháng mấy?",
+    titleChinese: "今天是几月几号？",
+    topic: "Ngày tháng và sắp xếp kế hoạch",
+    objectives: ["Hỏi và nói ngày tháng, thứ trong tuần.", "Nói về kế hoạch của gia đình.", "Dùng 那, 们, câu liên động và 真 trong câu."],
+    dialogue: [
+      { speaker: "A", hanzi: "今天是几月几号，星期几？", pinyin: "Jīntiān shì jǐ yuè jǐ hào, xīngqī jǐ?", meaning: "Hôm nay là ngày mấy tháng mấy, thứ mấy?" },
+      { speaker: "B", hanzi: "今天是六月八号，星期日。", pinyin: "Jīntiān shì liù yuè bā hào, xīngqīrì.", meaning: "Hôm nay là ngày 8 tháng Sáu, Chủ nhật." },
+      { speaker: "A", hanzi: "明天是你女儿的生日吗？", pinyin: "Míngtiān shì nǐ nǚ'ér de shēngrì ma?", meaning: "Ngày mai là sinh nhật con gái bạn à?" },
+      { speaker: "B", hanzi: "是。明天我不上班。", pinyin: "Shì. Míngtiān wǒ bù shàngbān.", meaning: "Đúng vậy. Ngày mai mình không đi làm." },
+      { speaker: "A", hanzi: "那我们去公园玩儿吧。", pinyin: "Nà wǒmen qù gōngyuán wánr ba.", meaning: "Vậy chúng ta đi công viên chơi nhé." },
+      { speaker: "B", hanzi: "好，女儿真高兴！", pinyin: "Hǎo, nǚ'ér zhēn gāoxìng!", meaning: "Được, con gái vui lắm!" }
+    ],
+    vocabulary: lessonFiveVocabulary,
+    grammar: [
+      { title: "Hỏi ngày và thứ", pattern: "几月几号？ / 星期几？", explanation: "Hỏi ngày bằng tháng trước, ngày sau; hỏi thứ bằng 星期几. Ngày tháng thường theo thứ tự năm, tháng, ngày, rồi đến thứ.", example: "今天是六月八号，星期日。", examplePinyin: "Jīntiān shì liù yuè bā hào, xīngqīrì.", exampleMeaning: "Hôm nay là ngày 8 tháng Sáu, Chủ nhật." },
+      { title: "Làm danh từ số nhiều với 们", pattern: "Đại từ / danh từ chỉ người + 们", explanation: "们 đứng sau đại từ hoặc danh từ chỉ người để nói số nhiều; trong bài gặp từ 我们.", example: "我们明天去玩儿。", examplePinyin: "Wǒmen míngtiān qù wánr.", exampleMeaning: "Ngày mai chúng ta đi chơi." },
+      { title: "Nối ý với 那", pattern: "那 + câu", explanation: "那 có thể mở đầu câu tiếp theo với nghĩa “vậy thì/thế thì”, nối ý với điều vừa được nói.", example: "那我们去公园玩儿吧。", examplePinyin: "Nà wǒmen qù gōngyuán wánr ba.", exampleMeaning: "Vậy chúng ta đi công viên chơi nhé." },
+      { title: "Câu liên động với 去", pattern: "Chủ ngữ + 去 + nơi chốn + động từ", explanation: "Một chủ ngữ có thể thực hiện hai động tác liên tiếp; đi đến đâu để làm gì.", example: "我们去公园玩儿。", examplePinyin: "Wǒmen qù gōngyuán wánr.", exampleMeaning: "Chúng ta đi công viên chơi." },
+      { title: "Nhấn mạnh với 真", pattern: "真 + tính từ", explanation: "真 đứng trước tính từ để nhấn mạnh cảm nhận “thật là/rất”; khác với 很 vốn thường dùng để nối tính từ vào vị ngữ.", example: "女儿真高兴。", examplePinyin: "Nǚ'ér zhēn gāoxìng.", exampleMeaning: "Con gái vui thật đấy." },
+    ],
+    questions: [
+      { id: "date-has-hao", prompt: "今天是几月几 ___？", pinyin: "Jīntiān shì jǐ yuè jǐ ___?", options: ["号", "星期", "明天"], answer: "号", feedback: "号 đứng sau số ngày trong cách nói ngày tháng." },
+      { id: "weekday-ji", prompt: "今天是星期 ___？", pinyin: "Jīntiān shì xīngqī ___?", options: ["几", "月", "事"], answer: "几", feedback: "星期几 hỏi hôm nay là thứ mấy." },
+      { id: "plural-men", prompt: "我 ___ 去公园玩儿。", pinyin: "Wǒ ___ qù gōngyuán wánr.", options: ["们", "吗", "和"], answer: "们", feedback: "们 đứng sau 我 để tạo đại từ số nhiều 我们." },
+      { id: "plan-na", prompt: "___，我们去公园玩儿吧。", pinyin: "___, wǒmen qù gōngyuán wánr ba.", options: ["那", "了", "在"], answer: "那", feedback: "那 có thể mở đầu câu sau với nghĩa “vậy thì”." },
+      { id: "intensifier-zhen", prompt: "女儿 ___ 高兴。", pinyin: "Nǚ'ér ___ gāoxìng.", options: ["真", "几", "公司"], answer: "真", feedback: "真 đứng trước tính từ để nhấn mạnh cảm xúc." }
     ]
   }
 };
