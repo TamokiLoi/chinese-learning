@@ -175,6 +175,38 @@ export const lessonContent: Record<number, LessonContent> = {
       options: ["什么", "谁", "多少"],
       answer: "什么",
       feedback: "什么 dùng để hỏi “gì”."
+    },
+    {
+      id: "greeting-hello",
+      prompt: "Gặp bạn lần đầu, em chào thế nào? ___！",
+      pinyin: "",
+      options: ["你好", "我叫", "你呢"],
+      answer: "你好",
+      feedback: "你好 là lời chào “xin chào”."
+    },
+    {
+      id: "introduce-name",
+      prompt: "我 ___ 安。",
+      pinyin: "Wǒ ___ Ān.",
+      options: ["叫", "什么", "呢"],
+      answer: "叫",
+      feedback: "叫 dùng để nói tên: 我叫安 nghĩa là “Mình tên An.”"
+    },
+    {
+      id: "ask-name-meaning",
+      prompt: "你叫什么名字？ có nghĩa là gì?",
+      pinyin: "Nǐ jiào shénme míngzi?",
+      options: ["Bạn tên gì?", "Mình tên An.", "Còn bạn?"],
+      answer: "Bạn tên gì?",
+      feedback: "你叫什么名字？ dùng để hỏi tên của người đối diện."
+    },
+    {
+      id: "ask-back-ne",
+      prompt: "我叫安。你 ___？",
+      pinyin: "Wǒ jiào Ān. Nǐ ___?",
+      options: ["呢", "叫", "好"],
+      answer: "呢",
+      feedback: "呢 ở cuối 你呢？ giúp hỏi lại “Còn bạn thì sao?”"
     }]
   },
   2: {

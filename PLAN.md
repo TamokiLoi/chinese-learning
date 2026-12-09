@@ -13,10 +13,10 @@ Bộ tài liệu tiếng Trung có 10 PDF, trong đó ba cặp là tệp trùng 
 | Phạm vi | Nội dung |
 | --- | --- |
 | Thử nghiệm dọc | Giới thiệu phát âm ngắn và Tập 1, Bài 1 |
-| Bản hiện tại | Đủ 25 bài Tập 1, flashcard theo bài và phần làm quen thanh điệu |
-| Giai đoạn kế tiếp | Hoàn thiện sách phát âm, lập bảng đối chiếu HSK, sau đó nhập Tập 2 và Tập 3 |
+| Bản hiện tại | Đủ 25 bài Tập 1, flashcard theo bài và 8 bài cốt lõi của sách phát âm |
+| Giai đoạn kế tiếp | Hoàn thiện rà soát phát âm, lập bảng đối chiếu HSK, sau đó nhập Tập 2 và Tập 3 |
 
-Sách phát âm hiện chưa được đưa đầy đủ vào ứng dụng. Màn phát âm mới có phần nhận biết thanh điệu; âm đầu, âm cuối, biến điệu và các bài luyện theo sách vẫn chưa số hóa.
+Mục **Phát âm** hiện có 8 bài cốt lõi theo sách: thanh mẫu, vận mẫu đơn/ghép, thanh điệu, thanh nhẹ, biến điệu thanh 3 và 不/一, âm cuốn lưỡi 儿, số đếm và quy tắc ghi pinyin. Bài có ví dụ nghe bằng TTS zh-CN trên thiết bị và câu tự kiểm tra; chưa dùng bản thu sách hoặc chấm phát âm. Phần giới thiệu trang 5–18, đáp án, bài tập bổ trợ, bài hát và thơ chưa nhập. Xem [tiêu chí nghiệm thu phát âm](docs/pronunciation-acceptance.md).
 
 Năm bài đầu theo mục lục Tập 1:
 

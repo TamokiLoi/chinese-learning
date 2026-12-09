@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi" data-register="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát app Chinese Learning theo luồng học tập</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+:root { --accent: #a9502d; --accent-dim: #f4e9e1; }
+body { background-image: repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--border) 55%, transparent) 31px 32px); }
+main { max-width: 1120px; }
+header { max-width: 80ch; }
+.flow-frame { overflow-x: auto; padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface); }
+.audit-table td:first-child { white-space: nowrap; font-weight: 650; }
+.priority-list { display: grid; grid-template-columns: 1fr; gap: var(--s-3); padding: 0; list-style: none; }
+.priority { display: grid; grid-template-columns: 5rem 1fr; gap: var(--s-3); border-top: 1px solid var(--border); padding: var(--s-3) 0; }
+.priority strong { color: var(--accent); }
+.version-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s-5); }
+.version-grid section { border-top: 2px solid var(--border-bright); padding-top: var(--s-2); }
+.version-grid h3 { margin: 0 0 var(--s-2); }
+.note { max-width: 74ch; }
+@media (max-width: 700px) { .version-grid { grid-template-columns: 1fr; } .priority { grid-template-columns: 4.25rem 1fr; } }
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Mục báo cáo"><div><a href="#verdict">Kết luận</a><a href="#tests">Kiểm thử</a><a href="#versions">Public và local</a><a href="#priorities">Ưu tiên</a></div><span class="pos"></span></nav>
+<main>
+<header id="verdict">
+  <p class="ve-label caps">Rà soát tính năng · 09/12/2026</p>
+  <h1>Đã có flashcard, quiz; thiếu ví dụ từ vựng</h1>
+  <p class="lead">Kiểm thử trên trang public và bản local cho thấy luồng học hoạt động. Cảm giác “chỉ có bài học” đến từ việc các công cụ ôn tập nằm sâu trong màn bài, còn ví dụ của từng từ chưa được đưa lên giao diện.</p>
+  <p class="meta">Chinese Learning · Kiểm thử thủ công bằng trình duyệt và build production</p>
+</header>
+
+<figure id="learning-loop">
+  <div class="flow-frame">
+    <ve-flow label="Người học đi từ trang chủ vào bài, mở từ vựng, rồi ôn bằng flashcard hoặc làm bài kiểm tra.">
+      <ve-node id="home" at="1 1">Trang chủ</ve-node>
+      <ve-node id="lesson" at="2 1" key>Bài học</ve-node>
+      <ve-node id="words" at="3 1">Từ vựng</ve-node>
+      <ve-node id="cards" at="4 1">Flashcard</ve-node>
+      <ve-node id="quiz" at="2 2">Bài kiểm tra</ve-node>
+      <ve-edge from="home" to="lesson" label="mở bài" />
+      <ve-edge from="lesson" to="words" label="xem từ" />
+      <ve-edge from="words" to="cards" label="ôn bằng thẻ" hot />
+      <ve-edge from="lesson" to="quiz" label="luyện câu" />
+    </ve-flow>
+  </div>
+  <figcaption><span class="fig-n"></span>Luồng bài học, flashcard và quiz chạy được; phần ví dụ theo từng từ chưa nối vào trải nghiệm này.</figcaption>
+</figure>
+
+<section id="tests">
+  <div class="sec-head"><p class="ve-label caps">Kiểm thử thao tác</p><h2>Chức năng chính hoạt động, nhưng độ sâu chưa đồng đều</h2></div>
+  <div class="ve-table audit-table">
+    <table>
+      <thead><tr><th>Khu vực</th><th>Đã kiểm tra</th><th>Trạng thái</th><th>Kết quả theo góc nhìn người học</th></tr></thead>
+      <tbody>
+        <tr><td>Trang chủ và điều hướng</td><td>Mở Trang chủ, Bài học, Phát âm, Ôn tập</td><td><span class="chip ok">Hoạt động</span></td><td>Flashcard có nút “Mở flashcard” trên trang chủ và nút “Ôn bằng thẻ” trong mục từ vựng.</td></tr>
+        <tr><td>Hội thoại</td><td>Bật/tắt Pinyin và Nghĩa Việt; nghe câu</td><td><span class="chip ok">Hoạt động</span></td><td>Người học có thể ẩn hiện hỗ trợ đọc và nghe câu bằng giọng zh-CN của thiết bị.</td></tr>
+        <tr><td>Từ vựng</td><td>Đối chiếu thẻ hiển thị với dữ liệu bài</td><td><span class="chip risk">Thiếu trên UI</span></td><td>Dữ liệu đã có câu ví dụ, pinyin và nghĩa; thẻ từ chỉ hiện chữ, pinyin, nghĩa và từ loại.</td></tr>
+        <tr><td>Ngữ pháp</td><td>Mở các điểm ngữ pháp và ví dụ</td><td><span class="chip ok">Hoạt động</span></td><td>Mẫu câu, giải thích, câu tiếng Trung, pinyin và nghĩa Việt được hiển thị.</td></tr>
+        <tr><td>Bài kiểm tra Bài 1</td><td>Chọn sai, thử lại, chọn đúng, tải lại trang</td><td><span class="chip warn">Quá ngắn</span></td><td>Phản hồi sai/đúng và trạng thái hoàn thành được lưu; Bài 1 chỉ có 1 câu.</td></tr>
+        <tr><td>Bài kiểm tra Bài 2</td><td>Đếm câu và xem bố cục</td><td><span class="chip ok">Hoạt động</span></td><td>Bài 2 có 5 câu. Các Bài 2–25 có 5 câu mỗi bài theo dữ liệu hiện tại.</td></tr>
+        <tr><td>Flashcard Bài 1</td><td>Lật thẻ, nghe, đánh dấu khó/đã nhớ, xem bộ đếm</td><td><span class="chip ok">Hoạt động</span></td><td>Thẻ lật đúng; bộ đếm “cần ôn/đã nhớ” cập nhật. Bộ thẻ đang theo bài, chưa có trộn cả khóa học.</td></tr>
+        <tr><td>Phát âm</td><td>Mở trang trên public và bản local</td><td><span class="chip warn">Hai phiên bản</span></td><td>Public hiện có 5 thẻ thanh điệu. Bản local có lộ trình 8 bài, quiz và lưu đáp án sau tải lại.</td></tr>
+        <tr><td>Build production</td><td><code>npm run build -- --base=/chinese-learning/</code></td><td><span class="chip ok">Thành công</span></td><td>TypeScript và Vite hoàn tất; chưa deploy các thay đổi local lên Pages.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Kiểm thử giao diện thực hiện trên desktop. Chưa kiểm tra trực tiếp viewport điện thoại/tablet, PWA ngoại tuyến hoặc đồng bộ giữa thiết bị.</p>
+</section>
+
+<section id="versions">
+  <div class="sec-head"><p class="ve-label caps">Phiên bản</p><h2>Trang public và bản local chưa đồng nhất</h2></div>
+  <div class="version-grid">
+    <section><p class="ve-label caps">GitHub Pages</p><h3>25 bài Tập 1, 5 mẫu thanh điệu</h3><p>Trang public có điều hướng ôn tập, quiz và bài học. Phần sách phát âm đầy đủ chưa lên web.</p><p><a href="https://tamokiloi.github.io/chinese-learning/">Mở Chinese Learning trên GitHub Pages</a></p></section>
+    <section><p class="ve-label caps">Bản local</p><h3>Đang có thêm 8 bài phát âm</h3><p>Bản local chứa 8 bài theo sách, mỗi bài có ví dụ nghe và 3 câu tự kiểm tra. Bài 8 đã được kiểm tra chọn sai, sửa đúng và giữ câu trả lời sau tải lại.</p></section>
+  </div>
+</section>
+
+<section id="priorities">
+  <div class="sec-head"><p class="ve-label caps">Việc nên làm tiếp</p><h2>Ưu tiên những thay đổi giúp người học dùng được kiến thức</h2></div>
+  <ol class="priority-list">
+    <li class="priority"><strong>P1 · Từ</strong><span>Hiển thị câu ví dụ ngay dưới từ vựng, kèm pinyin, nghĩa Việt và nút nghe. Đây là dữ liệu đã có, chỉ thiếu cách trình bày.</span></li>
+    <li class="priority"><strong>P1 · Luyện</strong><span>Tăng Bài 1 lên khoảng 5 câu như các bài sau; thêm lối tắt “Bài tập” ở đầu bài để người học tìm thấy ngay, nhất là trên điện thoại.</span></li>
+    <li class="priority"><strong>P1 · Ôn</strong><span>Thêm chọn phạm vi flashcard: bài đang học hoặc toàn bộ Tập 1. Giai đoạn sau có thể xếp lịch ôn lặp lại theo lần nhớ/quên.</span></li>
+    <li class="priority"><strong>P1 · Phát âm</strong><span>Rà soát nội dung 8 bài local rồi mới xuất bản; hiện public vẫn là màn 5 thanh điệu.</span></li>
+    <li class="priority"><strong>P2 · Dễ dùng</strong><span>Giữ nhãn hoặc thêm tên trợ năng cho điều hướng ở tablet; kiểm thử bố cục mobile trước khi phát hành tiếp.</span></li>
+  </ol>
+</section>
+
+<section class="sources" aria-label="Nguồn đối chiếu">
+  <p class="ve-label caps">Nguồn và giới hạn</p>
+  <p><code>src/App.tsx:415–520</code> màn bài học, từ vựng, ngữ pháp và quiz · <code>src/App.tsx:633–695</code> flashcard · <code>src/data.ts:5–14</code> các trường câu ví dụ · <code>src/App.tsx:463–473</code> phần từ vựng chưa render câu ví dụ · <code>src/pronunciationCourse.ts</code> lộ trình phát âm local.</p>
+  <p>Đây là rà soát tính năng học tập và UI, không phải đánh giá độ chính xác HSK. Nội dung vẫn cần đối chiếu giáo trình trước khi gắn nhãn HSK hoặc mở rộng bài tập theo sách.</p>
+</section>
+</main>
+</body>
+</html>

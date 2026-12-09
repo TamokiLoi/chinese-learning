@@ -3,3 +3,4 @@ dist/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+/src/assets/books/AUDIO-Tieng Trung Cam Xu/AUDIO/
