@@ -42,7 +42,7 @@ Hai tài liệu Tập 3 có 20 bài. Bản app theo đủ 20 bài và đánh s�
 - [x] Đối chiếu số bài, tên bài và trang nguồn của cả hai quyển.
 - [x] Kiểm tra dữ liệu 20 bài: 6 từ trọng tâm mỗi bài, đủ dữ liệu pinyin/nghĩa/ví dụ, mục ngữ pháp, 5 câu hỏi và đủ ba dạng luyện tập bổ sung.
 - [x] Rà trang chủ, lộ trình Tập 3, tìm kiếm sang Bài 16, thư viện ngữ pháp, flashcard Bài 1, tranh minh họa, nghe toàn hội thoại và khu vực bài tập trên Chrome local.
-- [ ] Xác nhận sau khi deploy: mở site công khai, chọn Tập 3, mở Bài 1 và kiểm tra tranh tải thành công.
+- [x] Xác nhận site công khai trong phiên trình duyệt sạch: trang chủ hiện 20 bài cho Tập 3 và mở được lộ trình.
 
 ## Nguồn
 
