@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import {
   ArrowRight,
   AudioLines,
@@ -15,8 +15,11 @@ import {
   Headphones,
   House,
   Layers3,
+  Monitor,
+  Moon,
   Search,
   RotateCcw,
+  Sun,
   Upload,
   Volume2,
   Wrench
@@ -26,6 +29,7 @@ import { pronunciationLessons, type PronunciationLesson } from "./pronunciationC
 import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
+const nihongoBrandMark = `${import.meta.env.BASE_URL}nihongo-mark.png`;
 
 const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh}-*.jpg", {
   eager: true,
@@ -56,6 +60,8 @@ const REVIEW_SESSION_KEY = "chinese-learning.review-session.v1";
 const SEARCH_HISTORY_KEY = "chinese-learning.search-history.v1";
 const STUDY_DATES_KEY = "chinese-learning.study-dates.v1";
 const SIDEBAR_COLLAPSED_KEY = "chinese-learning.sidebar-collapsed.v1";
+const THEME_MODE_STORAGE_KEY = "chinese-learning.theme-mode.v1";
+type ThemeMode = "system" | "light" | "dark";
 const lessonSteps: Array<{ id: LessonStep; label: string }> = [
   { id: "vocabulary", label: "Từ vựng" },
   { id: "grammar", label: "Ngữ pháp" },
@@ -207,6 +213,19 @@ function loadSidebarCollapsed() {
   }
 }
 
+function isThemeMode(value: unknown): value is ThemeMode {
+  return value === "system" || value === "light" || value === "dark";
+}
+
+function loadThemeMode(): ThemeMode {
+  try {
+    const stored = localStorage.getItem(THEME_MODE_STORAGE_KEY);
+    return isThemeMode(stored) ? stored : "system";
+  } catch {
+    return "system";
+  }
+}
+
 function getCurrentStreak(studyDates: string[], today: string) {
   const dateSet = new Set(studyDates);
   let cursor = dateSet.has(today) ? today : offsetDateKey(today, -1);
@@ -291,6 +310,50 @@ function IconButton({
   );
 }
 
+function ThemeModeMenu({ value, onChange }: { value: ThemeMode; onChange: (mode: ThemeMode) => void }) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const options: Array<{ value: ThemeMode; label: string; Icon: typeof Monitor }> = [
+    { value: "system", label: "Theo hệ thống", Icon: Monitor },
+    { value: "light", label: "Sáng", Icon: Sun },
+    { value: "dark", label: "Tối", Icon: Moon }
+  ];
+  const selected = options.find((option) => option.value === value) ?? options[0];
+  const SelectedIcon = selected.Icon;
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div className="theme-mode-menu" ref={menuRef}>
+      <button className="theme-mode-trigger" type="button" aria-label={`Giao diện: ${selected.label}`} title={`Giao diện: ${selected.label}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <SelectedIcon size={17} />
+      </button>
+      {open && <div className="theme-mode-popover" role="group" aria-label="Chọn giao diện">
+        <span className="theme-mode-title">Giao diện</span>
+        {options.map(({ value: optionValue, label, Icon }) => (
+          <button className={classNames("theme-mode-option", value === optionValue && "selected")} type="button" key={optionValue} aria-pressed={value === optionValue} onClick={() => { onChange(optionValue); setOpen(false); }}>
+            <Icon size={15} /><span>{label}</span>{value === optionValue && <Check size={14} />}
+          </button>
+        ))}
+      </div>}
+    </div>
+  );
+}
+
 function NavItem({
   active,
   label,
@@ -336,6 +399,7 @@ export default function App() {
   const [lessonStep, setLessonStep] = useState<LessonStep>("vocabulary");
   const [focusExercise, setFocusExercise] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarCollapsed);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [studyDates, setStudyDates] = useState<string[]>(loadStudyDates);
   const [initialReviewSession] = useState(loadReviewSession);
@@ -397,6 +461,45 @@ export default function App() {
       // Keep the chosen width for the current session if storage is blocked.
     }
   }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_MODE_STORAGE_KEY, themeMode);
+    } catch {
+      // Keep the selected appearance for this session when storage is unavailable.
+    }
+  }, [themeMode]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const applyTheme = () => {
+      const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+      const isDark = themeMode === "dark" || (themeMode === "system" && prefersDark);
+      root.classList.toggle("dark", isDark);
+      root.dataset.themeMode = themeMode;
+      root.style.colorScheme = isDark ? "dark" : "light";
+      const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = isDark ? "#15131c" : "#5b3abd";
+    };
+    applyTheme();
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return;
+    const onSystemThemeChange = () => { if (themeMode === "system") applyTheme(); };
+    if (typeof media.addEventListener === "function") media.addEventListener("change", onSystemThemeChange);
+    else media.addListener(onSystemThemeChange);
+    return () => {
+      if (typeof media.removeEventListener === "function") media.removeEventListener("change", onSystemThemeChange);
+      else media.removeListener(onSystemThemeChange);
+    };
+  }, [themeMode]);
+
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key === THEME_MODE_STORAGE_KEY) setThemeMode(isThemeMode(event.newValue) ? event.newValue : "system");
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   useEffect(() => {
     if (page !== "exercise" || !focusExercise) return;
@@ -604,7 +707,7 @@ export default function App() {
     <div className={classNames("app-shell", sidebarCollapsed && "sidebar-collapsed")}>
       <aside className="sidebar">
         <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
-          <span className="brand-mark"><BookOpenText size={23} strokeWidth={2.1} /></span>
+          <span className="brand-mark"><img src={nihongoBrandMark} alt="" /></span>
           <span><strong>Chinese Learning</strong><small>Tiếng Trung mỗi ngày</small></span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
@@ -634,7 +737,7 @@ export default function App() {
       <div className="main-frame">
         <header className="topbar">
           <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>Emotional Chinese · {bookTitle(selectedBookId).split(" · ")[0]}</strong></div>
-          <div className="topbar-meta"><span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span><span className="avatar">安</span></div>
+          <div className="topbar-meta"><ThemeModeMenu value={themeMode} onChange={setThemeMode} /><span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span><span className="avatar">安</span></div>
         </header>
 
         <main className="content">

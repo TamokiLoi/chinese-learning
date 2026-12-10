@@ -1,9 +1,10 @@
 :root {
   font-family: "Segoe UI", Arial, sans-serif;
   color: #282336;
-  background: #f7f6f9;
+  background: var(--app-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  color-scheme: light;
   --ink: #282336;
   --muted: #777286;
   --line: #eceaf0;
@@ -11,6 +12,8 @@
   --purple-dark: #5135b0;
   --purple-soft: #f1edff;
   --paper: #fff;
+  --paper-alt: #fcfbfd;
+  --app-bg: #f7f6f9;
   --coral: #ee8e76;
   --green: #247454;
   --green-soft: #e9f5ee;
@@ -18,13 +21,13 @@
 }
 
 * { box-sizing: border-box; }
-body { min-width: 320px; min-height: 100vh; margin: 0; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--app-bg); color: var(--ink); }
 button, a { font: inherit; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 3px solid #ad9ae9; outline-offset: 3px; }
 button:disabled { cursor: default; }
 .hanzi { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
-.app-shell { min-height: 100vh; }
+.app-shell { min-height: 100vh; background: var(--app-bg); color: var(--ink); }
 .sidebar {
   position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; width: 236px; flex-direction: column;
   padding: 27px 16px 20px; background: #fff; border-right: 1px solid var(--line);
@@ -32,7 +35,8 @@ button:disabled { cursor: default; }
 .brand { display: flex; min-width: 0; align-items: center; gap: 11px; padding: 0 7px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 750; }
 .brand > span:last-child { min-width: 0; }
 .brand strong { display: block; font-size: 13px; line-height: 1.2; white-space: nowrap; }
-.brand-mark { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 13px; background: linear-gradient(145deg,#7057d2,#563abd); color: #fff; }
+.brand-mark { display: block; width: 42px; height: 42px; flex: 0 0 42px; overflow: hidden; border: 1px solid var(--purple); border-radius: 12px; background: #121116; box-shadow: 0 2px 8px rgba(43,34,69,.14); }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; filter: hue-rotate(250deg) saturate(1.2); }
 .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
 .main-nav { display: grid; gap: 8px; overflow-y: auto; margin-top: 25px; padding-right: 3px; scrollbar-width: thin; }
 .nav-group { display: grid; gap: 2px; }
@@ -68,6 +72,14 @@ button:disabled { cursor: default; }
 .breadcrumbs, .topbar-meta { display: flex; align-items: center; gap: 10px; color: #827d8d; font-size: 12px; }
 .breadcrumbs strong { color: #3f3a4c; font-weight: 700; }
 .topbar-meta { gap: 13px; }
+.theme-mode-menu { position: relative; display: flex; align-items: center; }
+.theme-mode-trigger { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--purple); cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.theme-mode-trigger:hover { border-color: #d3c8f1; background: var(--purple-soft); }
+.theme-mode-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; display: grid; width: 180px; gap: 3px; border: 1px solid var(--line); border-radius: 11px; padding: 7px; background: var(--paper); box-shadow: 0 12px 32px rgba(27,22,43,.16); }
+.theme-mode-title { padding: 5px 8px 4px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.theme-mode-option { display: flex; min-height: 34px; align-items: center; gap: 9px; border: 0; border-radius: 7px; padding: 6px 8px; background: transparent; color: var(--muted); text-align: left; cursor: pointer; font-size: 10px; font-weight: 650; }
+.theme-mode-option > span { flex: 1; }
+.theme-mode-option:hover, .theme-mode-option.selected { background: var(--purple-soft); color: var(--purple); }
 .level-pill { padding: 5px 8px; border-radius: 5px; background: #f5f2ff; color: var(--purple); font-size: 9px; font-weight: 800; letter-spacing: .06em; }
 .avatar { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-family: "Microsoft YaHei", sans-serif; font-size: 14px; }
 .content { width: min(100%, 1152px); margin: 0 auto; padding: 34px 32px 54px; }
@@ -552,6 +564,208 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .review-tip p:last-child { margin: 0; color: #886f69; font-size: 10px; line-height: 1.55; }
 .center-message { text-align: center; }
 .mobile-nav { display: none; }
+
+html.dark {
+  color-scheme: dark;
+  --ink: #f0edf7;
+  --muted: #aaa4b7;
+  --line: #393544;
+  --purple: #a995ff;
+  --purple-dark: #9078ee;
+  --purple-soft: #302a45;
+  --paper: #1d1a26;
+  --paper-alt: #262330;
+  --app-bg: #121018;
+  --coral: #eda08a;
+  --green: #83cba4;
+  --green-soft: #203a2e;
+  --shadow: 0 10px 32px rgba(0,0,0,.23);
+}
+
+html.dark body, html.dark .app-shell { background: var(--app-bg); color: var(--ink); }
+html.dark .sidebar, html.dark .topbar, html.dark .book-card, html.dark .panel,
+html.dark .catalog-result-card, html.dark .lesson-search-results, html.dark .tool-stat-card,
+html.dark .tools-action-card, html.dark .grammar-review-point, html.dark .lesson-step-tab,
+html.dark .catalog-search-form input, html.dark .search-filter-chip, html.dark .recent-search-chip,
+html.dark .answer-option, html.dark .tone-card, html.dark .pronunciation-lesson-tab,
+html.dark .pronunciation-example-card, html.dark .pronunciation-quiz-question,
+html.dark .flashcard, html.dark .secondary-button, html.dark .review-mode-button,
+html.dark .sentence-token, html.dark .icon-button, html.dark .course-book-tab,
+html.dark .grammar-search, html.dark .streak-calendar-icon, html.dark .streak-day strong,
+html.dark .theme-mode-trigger, html.dark .theme-mode-popover {
+  border-color: var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+html.dark .book-card-coming, html.dark .lesson-step-number, html.dark .grammar-lesson-number,
+html.dark .grammar-lesson-option:hover, html.dark .course-book-tab:hover,
+html.dark .lesson-step-tab:hover, html.dark .tone-card:hover,
+html.dark .pronunciation-example-card:hover, html.dark .catalog-result-card:hover,
+html.dark .tools-action-card:hover, html.dark .recent-search-chip:hover,
+html.dark .suggestion-chip:hover, html.dark .exercise-question,
+html.dark .empty-step-note, html.dark .reading-illustration, html.dark .sound-group,
+html.dark .pronunciation-rule-card, html.dark .grammar-lesson-option.selected .grammar-lesson-number {
+  background-color: var(--paper-alt);
+}
+html.dark .eyebrow, html.dark .nav-group-label, html.dark .nav-group-chevron,
+html.dark .nav-item, html.dark .sidebar-collapse-button, html.dark .sidebar-copyright,
+html.dark .breadcrumbs, html.dark .topbar-meta, html.dark .page-description,
+html.dark .book-shelf-heading > div > p:last-child, html.dark .book-shelf-count,
+html.dark .book-card-content > p:not(.eyebrow), html.dark .book-progress-label,
+html.dark .book-state-note, html.dark .welcome-copy p, html.dark .welcome-footer,
+html.dark .muted-count, html.dark .dialogue-badge, html.dark .tone-helper,
+html.dark .lesson-copy small, html.dark .lesson-status, html.dark .progress-caption,
+html.dark .stats-row strong small, html.dark .stats-row > span:not(.stat-divider),
+html.dark .streak-card > p, html.dark .streak-day, html.dark .streak-best,
+html.dark .search-results-summary, html.dark .catalog-result-meaning small,
+html.dark .catalog-result-example, html.dark .catalog-result-example small,
+html.dark .grammar-result-card > p, html.dark .search-empty-state,
+html.dark .tools-action-copy small, html.dark .study-guide-panel li span,
+html.dark .backup-panel > p:not(.eyebrow), html.dark .reading-illustration figcaption,
+html.dark .reading-controls-label, html.dark .grammar-lesson-option,
+html.dark .grammar-lesson-copy small, html.dark .grammar-no-results,
+html.dark .grammar-detail-heading > span, html.dark .grammar-review-label,
+html.dark .grammar-review-example, html.dark .translation, html.dark .voice-message,
+html.dark .part-of-speech, html.dark .word-example-label, html.dark .word-example-pinyin,
+html.dark .word-example-meaning, html.dark .pattern-translation,
+html.dark .grammar-explanation, html.dark .example-line, html.dark .step-hint,
+html.dark .completion-label, html.dark .exercise-intro, html.dark .exercise-question small,
+html.dark .answer-feedback, html.dark .pinyin-answer-form > small,
+html.dark .sentence-order-placeholder, html.dark .tone-name, html.dark .tone-meaning,
+html.dark .tone-note > p:not(.eyebrow), html.dark .note-example small,
+html.dark .roadmap-progress, html.dark .source-page-label,
+html.dark .pronunciation-tab-copy small, html.dark .pronunciation-summary,
+html.dark .sound-group p, html.dark .pronunciation-rule-card p,
+html.dark .pronunciation-example-meaning, html.dark .pronunciation-quiz-question > p:first-child small,
+html.dark .pronunciation-progress-panel > p:not(.eyebrow), html.dark .card-counter,
+html.dark .tap-hint, html.dark .flashcard-answer small,
+html.dark .flashcard-example > small, html.dark .flashcard-example-meaning,
+html.dark .empty-review p, html.dark .review-stat-row,
+html.dark .review-stat-row strong small, html.dark .review-tip p:last-child {
+  color: var(--muted);
+}
+html.dark .page-heading .eyebrow, html.dark .book-volume-label, html.dark .search-suggestions .eyebrow,
+html.dark .study-guide-panel > .eyebrow, html.dark .backup-panel > .eyebrow,
+html.dark .grammar-detail-heading .eyebrow, html.dark .pronunciation-progress-panel > .eyebrow,
+html.dark .flashcard-top .eyebrow, html.dark .review-stat-card > .eyebrow,
+html.dark .welcome-tag, html.dark .practice-card .eyebrow,
+html.dark .tone-note .eyebrow, html.dark .theme-mode-option.selected { color: var(--purple); }
+html.dark h1, html.dark h2, html.dark h3, html.dark h4,
+html.dark .breadcrumbs strong, html.dark .book-card-content h3, html.dark .book-progress-label strong,
+html.dark .welcome-copy h2, html.dark .section-heading h2, html.dark .panel h2,
+html.dark .lesson-copy strong, html.dark .stats-row strong, html.dark .progress-caption strong,
+html.dark .streak-card-heading, html.dark .streak-count, html.dark .streak-best strong,
+html.dark .practice-card h2, html.dark .search-suggestions h2,
+html.dark .search-section-heading h2, html.dark .catalog-result-hanzi,
+html.dark .catalog-result-meaning, html.dark .catalog-result-example .hanzi,
+html.dark .grammar-result-title, html.dark .tool-stat-card strong,
+html.dark .tools-action-copy strong, html.dark .study-guide-panel h2,
+html.dark .backup-panel h2, html.dark .study-guide-panel li strong,
+html.dark .grammar-review-title h3, html.dark .grammar-review-example .hanzi,
+html.dark .dialogue-hanzi, html.dark .word-hanzi, html.dark .word-meaning,
+html.dark .word-example-hanzi, html.dark .grammar-pattern .hanzi,
+html.dark .example-line .hanzi, html.dark .lesson-check ul,
+html.dark .tone-hanzi, html.dark .tone-note h2,
+html.dark .pronunciation-tab-copy strong, html.dark .lesson-tone-section h3,
+html.dark .pronunciation-rule-section h3, html.dark .pronunciation-examples-section h3,
+html.dark .pronunciation-quiz-section h3, html.dark .pronunciation-rule-card h4,
+html.dark .pronunciation-example-hanzi, html.dark .pronunciation-quiz-question > p:first-child,
+html.dark .flashcard-answer strong, html.dark .flashcard-example-hanzi,
+html.dark .empty-review h2, html.dark .review-stat-row strong,
+html.dark .review-tip h2 {
+  color: var(--ink);
+}
+html.dark .level-pill, html.dark .nav-item.active, html.dark .book-status-pending,
+html.dark .lesson-index, html.dark .lesson-status.current, html.dark .search-filter-chip.selected,
+html.dark .suggestion-chip .hanzi, html.dark .search-section-heading > span,
+html.dark .grammar-result-pattern, html.dark .tools-action-icon,
+html.dark .study-guide-panel li::before, html.dark .reading-image-fallback,
+html.dark .grammar-lesson-option.selected, html.dark .grammar-lesson-number,
+html.dark .grammar-review-title > span, html.dark .grammar-review-pattern,
+html.dark .speaker-b, html.dark .word-color-0, html.dark .word-color-1,
+html.dark .word-color-2, html.dark .word-color-3, html.dark .grammar-pattern,
+html.dark .exercise-count, html.dark .sentence-token.selected,
+html.dark .tone-play, html.dark .pronunciation-lesson-number,
+html.dark .pronunciation-rule-card > span, html.dark .pronunciation-rule-card small,
+html.dark .review-mode-button.selected, html.dark .theme-mode-option.selected {
+  background-color: var(--purple-soft);
+  color: var(--purple);
+}
+html.dark .welcome-card { background: linear-gradient(125deg,#29243e 0%,#211e30 74%,#2b2540 100%); }
+html.dark .welcome-copy h2, html.dark .welcome-copy p, html.dark .welcome-tag,
+html.dark .welcome-footer, html.dark .art-card small { color: #ede8ff; }
+html.dark .art-sun { background: #55447f; }
+html.dark .art-card { border-color: #595071; background: #211e2b; box-shadow: 10px 11px 0 #51447a; }
+html.dark .art-card .hanzi { color: #b6a4ff; }
+html.dark .art-flower, html.dark .flower-two { color: #b6a4ff; }
+html.dark .welcome-progress { background: #49405e; }
+html.dark .practice-card, html.dark .tone-note { background: #29243e; }
+html.dark .practice-card h2, html.dark .practice-card > p:not(.eyebrow), html.dark .tone-note h2,
+html.dark .tone-note > p:not(.eyebrow), html.dark .tone-note .eyebrow { color: #e7e1fb; }
+html.dark .practice-icon, html.dark .tone-note-icon { background: #37304e; color: var(--purple); }
+html.dark .practice-hanzi { color: #4b416d; }
+html.dark .streak-card { border-color: var(--line); background: linear-gradient(135deg,#272238 0%,var(--paper) 82%); }
+html.dark .streak-calendar-icon { background: #302a45; color: var(--purple); }
+html.dark .streak-day.studied strong { border-color: #7563ba; background: #342b52; color: #c2b2ff; }
+html.dark .streak-day.today > span, html.dark .streak-day.today strong { color: #c2b2ff; }
+html.dark .streak-best { border-color: var(--line); }
+html.dark .home-slogan-card { border-color: var(--line); background: linear-gradient(135deg,#28223c,#211d30); }
+html.dark .home-slogan-card .slogan-mark, html.dark .home-slogan-card > p { color: #c6b8ff; }
+html.dark .home-slogan-card > span:not(.slogan-mark) { color: #b3a9cc; }
+html.dark .book-card-current { border-color: #51456f; }
+html.dark .book-card-content h3, html.dark .book-progress-label strong { color: var(--ink); }
+html.dark .book-cover-wrap img { box-shadow: 0 3px 9px rgba(0,0,0,.42); }
+html.dark .secondary-button, html.dark .theme-mode-option { color: var(--ink); }
+html.dark .theme-mode-option:hover, html.dark .theme-mode-option.selected,
+html.dark .search-filter-chip.selected, html.dark .review-mode-button.selected,
+html.dark .sentence-token.selected, html.dark .grammar-lesson-option.selected { border-color: #5c4d89; background: #302a45; color: #c5b7ff; }
+html.dark .toggle-chip { border-color: var(--line); background: var(--paper); color: var(--muted); }
+html.dark .toggle-chip.selected { border-color: #5c4d89; background: var(--purple-soft); color: var(--purple); }
+html.dark .word-card { border-color: var(--line); background: var(--paper); }
+html.dark .word-color-1 { background: #3a2b27; color: #efaa8e; }
+html.dark .word-color-2 { background: #203a2e; color: #8ad0a9; }
+html.dark .word-color-3 { background: #222e40; color: #a8c0e8; }
+html.dark .speaker-a { background: #3a2b27; color: #efaa8e; }
+html.dark .lesson-step-tab.active, html.dark .pronunciation-lesson-tab.active { border-color: #5c4d89; background: #302a45; color: #c5b7ff; }
+html.dark .lesson-step-number, html.dark .pronunciation-lesson-number { background: #302a45; color: #b9a8ff; }
+html.dark .lesson-step-tab.passed:not(.active), html.dark .lesson-step-tab.passed .lesson-step-number { color: #89d0a9; }
+html.dark .lesson-step-tab.passed .lesson-step-number { background: #203a2e; }
+html.dark .grammar-lesson-option.selected .grammar-lesson-copy strong { color: #c5b7ff; }
+html.dark .grammar-lesson-number { background: #302a45; color: #b9a8ff; }
+html.dark .grammar-review-pattern, html.dark .grammar-pattern { background: #2a2440; }
+html.dark .grammar-review-pattern .hanzi, html.dark .grammar-pattern .hanzi { color: #c5b7ff; }
+html.dark .grammar-review-example, html.dark .example-line { border-color: #675695; }
+html.dark .exercise-question { color: var(--ink); }
+html.dark .answer-option.correct { border-color: #3d7757; background: #203a2e; color: #91d6ae; }
+html.dark .answer-option.incorrect { border-color: #855346; background: #3c2927; color: #efaa8e; }
+html.dark .answer-feedback.retry, html.dark .review-stat-row .hard-count { color: #efaa8e; }
+html.dark .sentence-answer-zone { border-color: #554b65; background: #211e2c; }
+html.dark .sentence-token:hover { border-color: #7462ac; background: #302a45; }
+html.dark .lesson-mini-progress, html.dark .progress-track { background: #34303e; }
+html.dark .progress-caption strong, html.dark .review-stat-row strong { color: var(--ink); }
+html.dark .lesson-index.done, html.dark .pronunciation-lesson-tab.done .pronunciation-lesson-number,
+html.dark .completed-pill, html.dark .practice-complete, html.dark .answer-feedback.success,
+html.dark .backup-status, html.dark .empty-review-icon { color: #8bd0aa; }
+html.dark .lesson-index.done, html.dark .empty-review-icon { background: #203a2e; }
+html.dark .backup-icon { background: #222e40; color: #a8c0e8; }
+html.dark .reading-illustration img { background: #211e2b; }
+html.dark .flashcard { border-color: #454052; background: linear-gradient(135deg,#28243a,#24212a); }
+html.dark .flashcard-hanzi { color: #c5b7ff; }
+html.dark .review-tip { background: #302522; }
+html.dark .review-tip .eyebrow { color: #e7a78e; }
+html.dark .review-tip h2 { color: #f0ded7; }
+html.dark .review-tip p:last-child { color: #cbb1a7; }
+html.dark .streak-card-heading, html.dark .streak-count, html.dark .streak-best strong { color: var(--ink); }
+html.dark .theme-mode-title { color: var(--muted); }
+html.dark input::placeholder { color: #898293; }
+html.dark .mobile-nav { background: rgba(29,26,38,.97); box-shadow: 0 -4px 18px rgba(0,0,0,.25); }
+html.dark button:focus-visible, html.dark a:focus-visible { outline-color: #a995ff; }
+html.dark .lesson-check-icon { background: #203a2e; color: #8bd0aa; }
+html.dark .tool-stat-icon.lavender { background: #302a45; color: #b9a8ff; }
+html.dark .tool-stat-icon.mint { background: #203a2e; color: #8bd0aa; }
+html.dark .tool-stat-icon.peach { background: #3a2b27; color: #efaa8e; }
+html.dark .note-example { background: rgba(0,0,0,.18); }
+html.dark .note-example .hanzi { color: #e5dcff; }
 
 @media (min-width: 1450px) {
   .content { padding-top: 42px; }
