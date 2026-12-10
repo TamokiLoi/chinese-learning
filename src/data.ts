@@ -3,6 +3,7 @@ import { lessonContents11to15 } from "./lessonContent11to15";
 import { lessonContents16to25 } from "./lessonContent16to25";
 import { lessonContentsVolume2Part1 } from "./lessonContentVolume2Part1";
 import { lessonContentsVolume2Part2 } from "./lessonContentVolume2Part2";
+import { lessonContentsVolume3 } from "./lessonContentVolume3";
 
 export type VocabularyItem = {
   id: string;
@@ -46,7 +47,7 @@ export type QuizQuestion = {
 
 export type LessonContent = {
   id: string;
-  bookId?: "volume-1" | "volume-2";
+  bookId?: "volume-1" | "volume-2" | "volume-3";
   bookNumber?: number;
   theoryPageRange?: string;
   workbookPageRange?: string;
@@ -395,8 +396,11 @@ export const lessonContent: Record<number, LessonContent> = {
 const lessonContentsVolume2 = Object.fromEntries(
   [...lessonContentsVolume2Part1, ...lessonContentsVolume2Part2].map((lesson) => [lesson.number, lesson])
 ) as Record<number, LessonContent>;
+const lessonContentsVolume3ByNumber = Object.fromEntries(
+  lessonContentsVolume3.map((lesson) => [lesson.number, lesson])
+) as Record<number, LessonContent>;
 
-Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2);
+Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2, lessonContentsVolume3ByNumber);
 
 function cleanSentence(text: string) {
   return text.replace(/[，。！？、；：“”‘’（）,.!?;:'"()\s]/g, "");

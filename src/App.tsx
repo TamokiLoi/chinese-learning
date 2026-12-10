@@ -27,13 +27,13 @@ import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
 
-const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc}-*.jpg", {
+const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh}-*.jpg", {
   eager: true,
   import: "default"
 }) as Record<string, string>;
 
 type Page = "home" | "search" | "course" | "lesson" | "exercise" | "grammar" | "pronunciation" | "review" | "tools";
-type BookId = "volume-1" | "volume-2";
+type BookId = "volume-1" | "volume-2" | "volume-3";
 type LessonStep = "vocabulary" | "grammar" | "reading" | "exercise";
 type ReviewMode = "due" | "new" | "hard" | "all";
 type SavedReviewSession = {
@@ -243,7 +243,17 @@ function lessonBookNumber(lesson: LessonContent) {
 }
 
 function bookTitle(bookId: BookId) {
-  return bookId === "volume-2" ? "Tăng tốc · Tập 2" : "Khởi động · Tập 1";
+  if (bookId === "volume-2") return "Tăng tốc · Tập 2";
+  if (bookId === "volume-3") return "Cất cánh · Tập 3";
+  return "Khởi động · Tập 1";
+}
+
+function bookVolumeLabel(bookId: BookId) {
+  return bookId === "volume-1" ? "Tập 1 · Khởi động" : bookId === "volume-2" ? "Tập 2 · Tăng tốc" : "Tập 3 · Cất cánh";
+}
+
+function bookNumberLabel(bookId: BookId) {
+  return bookId === "volume-3" ? "3" : bookId === "volume-2" ? "2" : "1";
 }
 
 function speakChinese(text: string): boolean {
@@ -347,17 +357,19 @@ export default function App() {
   const courseLessons = availableLessonNumbers.map((lessonNumber) => lessonContent[lessonNumber]);
   const volumeOneLessons = courseLessons.filter((lesson) => lessonBookId(lesson) === "volume-1");
   const volumeTwoLessons = courseLessons.filter((lesson) => lessonBookId(lesson) === "volume-2");
+  const volumeThreeLessons = courseLessons.filter((lesson) => lessonBookId(lesson) === "volume-3");
   const totalVocabularyCount = courseLessons.reduce((sum, lesson) => sum + lesson.vocabulary.length, 0);
   const completedLessonCount = courseLessons.filter((lesson) => progress.completedLessonIds.includes(lesson.id)).length;
   const volumeOneCompletedCount = volumeOneLessons.filter((lesson) => progress.completedLessonIds.includes(lesson.id)).length;
   const volumeTwoCompletedCount = volumeTwoLessons.filter((lesson) => progress.completedLessonIds.includes(lesson.id)).length;
+  const volumeThreeCompletedCount = volumeThreeLessons.filter((lesson) => progress.completedLessonIds.includes(lesson.id)).length;
   const nextLessonNumber = availableLessonNumbers.find((lessonNumber) =>
     !progress.completedLessonIds.includes(lessonContent[lessonNumber].id)
   ) ?? availableLessonNumbers[availableLessonNumbers.length - 1] ?? 1;
   const nextLesson = lessonContent[nextLessonNumber];
   const nextBookId = lessonBookId(nextLesson);
-  const nextBookLessons = nextBookId === "volume-2" ? volumeTwoLessons : volumeOneLessons;
-  const nextBookCompletedCount = nextBookId === "volume-2" ? volumeTwoCompletedCount : volumeOneCompletedCount;
+  const nextBookLessons = nextBookId === "volume-3" ? volumeThreeLessons : nextBookId === "volume-2" ? volumeTwoLessons : volumeOneLessons;
+  const nextBookCompletedCount = nextBookId === "volume-3" ? volumeThreeCompletedCount : nextBookId === "volume-2" ? volumeTwoCompletedCount : volumeOneCompletedCount;
   const today = localDateKey(new Date());
   const currentStreak = getCurrentStreak(studyDates, today);
   const bestStreak = getBestStreak(studyDates);
@@ -612,7 +624,7 @@ export default function App() {
           </NavGroup>
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-route"><span className="sidebar-kicker">LỘ TRÌNH</span><div className="book-label"><span className="book-dot" />Emotional Chinese · {selectedBookId === "volume-2" ? "Tập 2" : "Tập 1"}</div></div>
+          <div className="sidebar-route"><span className="sidebar-kicker">LỘ TRÌNH</span><div className="book-label"><span className="book-dot" />Emotional Chinese · Tập {bookNumberLabel(selectedBookId)}</div></div>
           <button className="sidebar-collapse-button" type="button" aria-label={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} title={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((current) => !current)}>
             <ChevronRight className={classNames("sidebar-collapse-icon", !sidebarCollapsed && "expanded" )} size={16} /><span>{sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}</span>
           </button>
@@ -622,8 +634,8 @@ export default function App() {
 
       <div className="main-frame">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>Emotional Chinese · {selectedBookId === "volume-2" ? "Tăng tốc" : "Khởi động"}</strong></div>
-          <div className="topbar-meta"><span className="level-pill">SƠ CẤP</span><span className="avatar">安</span></div>
+          <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>Emotional Chinese · {bookTitle(selectedBookId).split(" · ")[0]}</strong></div>
+          <div className="topbar-meta"><span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span><span className="avatar">安</span></div>
         </header>
 
         <main className="content">
@@ -635,6 +647,8 @@ export default function App() {
               volumeOneCompleted={volumeOneCompletedCount}
               volumeTwoCount={volumeTwoLessons.length}
               volumeTwoCompleted={volumeTwoCompletedCount}
+              volumeThreeCount={volumeThreeLessons.length}
+              volumeThreeCompleted={volumeThreeCompletedCount}
               nextLesson={nextLesson}
               nextBookCompletedCount={nextBookCompletedCount}
               nextBookTotal={nextBookLessons.length}
@@ -661,7 +675,7 @@ export default function App() {
           )}
           {page === "course" && (
             <CoursePage
-              courseLessons={selectedBookId === "volume-2" ? volumeTwoLessons : volumeOneLessons}
+              courseLessons={selectedBookId === "volume-3" ? volumeThreeLessons : selectedBookId === "volume-2" ? volumeTwoLessons : volumeOneLessons}
               completedLessonIds={progress.completedLessonIds}
               selectedBookId={selectedBookId}
               onSelectBook={setSelectedBookId}
@@ -700,9 +714,7 @@ export default function App() {
               showPinyin={showPinyin}
               showMeaning={showMeaning}
               voiceMessage={voiceMessage}
-              illustration={readingIllustrations[lessonBookId(activeLesson) === "volume-2"
-                ? `./assets/readings/tang-toc-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`
-                : `./assets/readings/lesson-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]}
+              illustration={readingIllustrations[`./assets/readings/${lessonBookId(activeLesson) === "volume-3" ? "cat-canh" : lessonBookId(activeLesson) === "volume-2" ? "tang-toc" : "lesson"}-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]}
               onTogglePinyin={() => setShowPinyin((current) => !current)}
               onToggleMeaning={() => setShowMeaning((current) => !current)}
               onAnswer={answerQuestion}
@@ -756,6 +768,8 @@ function HomePage({
   volumeOneCompleted,
   volumeTwoCount,
   volumeTwoCompleted,
+  volumeThreeCount,
+  volumeThreeCompleted,
   nextLesson,
   nextBookCompletedCount,
   nextBookTotal,
@@ -778,6 +792,8 @@ function HomePage({
   volumeOneCompleted: number;
   volumeTwoCount: number;
   volumeTwoCompleted: number;
+  volumeThreeCount: number;
+  volumeThreeCompleted: number;
   nextLesson: LessonContent;
   nextBookCompletedCount: number;
   nextBookTotal: number;
@@ -840,13 +856,15 @@ function HomePage({
               <button className="book-open-button" type="button" onClick={() => onOpenCourse("volume-2")}>Mở lộ trình <ArrowRight size={15} /></button>
             </div>
           </article>
-          <article className="book-card book-card-coming">
-            <div className="book-cover-wrap"><img src={volumeThreeCover} alt="Bìa Emotional Chinese Tập 3: Cất cánh" /><span className="book-status-pill book-status-pending">CHƯA LÊN APP</span></div>
+          <article className="book-card book-card-current book-card-ready">
+            <div className="book-cover-wrap"><img src={volumeThreeCover} alt="Bìa Emotional Chinese Tập 3: Cất cánh" /><span className="book-status-pill">SẴN SÀNG</span></div>
             <div className="book-card-content">
               <p className="eyebrow book-volume-label">TẬP 3 · CẤT CÁNH</p>
               <h3>Cất cánh</h3>
               <p>Phát triển cách diễn đạt để xử lý các chủ đề rộng và phức tạp hơn.</p>
-              <span className="book-state-note">Có tài liệu gốc · Chưa có bài tương tác</span>
+              <div className="book-progress-label"><span>{volumeThreeCount} bài tương tác</span><strong>{volumeThreeCompleted}/{volumeThreeCount}</strong></div>
+              <div className="progress-track book-progress"><span style={{ width: `${volumeThreeCount ? Math.min(volumeThreeCompleted / volumeThreeCount * 100, 100) : 0}%` }} /></div>
+              <button className="book-open-button" type="button" onClick={() => onOpenCourse("volume-3")}>Mở lộ trình <ArrowRight size={15} /></button>
             </div>
           </article>
         </div>
@@ -864,7 +882,7 @@ function HomePage({
               <div className="art-sun" /><div className="art-card"><span className="hanzi" lang="zh-Hans">你好</span><small>Nǐ hǎo</small></div>
               <span className="art-flower flower-one">✳</span><span className="art-flower flower-two">✳</span>
             </div>
-            <div className="welcome-footer"><span>{String(lessonBookNumber(nextLesson)).padStart(2, "0")} / {nextBookTotal}</span><div className="welcome-progress"><span style={{ width: `${nextBookTotal ? Math.min(nextBookCompletedCount / nextBookTotal * 100, 100) : 0}%` }} /></div><span>{lessonBookId(nextLesson) === "volume-2" ? "TẬP 2" : "TẬP 1"}</span></div>
+            <div className="welcome-footer"><span>{String(lessonBookNumber(nextLesson)).padStart(2, "0")} / {nextBookTotal}</span><div className="welcome-progress"><span style={{ width: `${nextBookTotal ? Math.min(nextBookCompletedCount / nextBookTotal * 100, 100) : 0}%` }} /></div><span>TẬP {bookNumberLabel(lessonBookId(nextLesson))}</span></div>
           </section>
 
         </div>
@@ -887,7 +905,7 @@ function HomePage({
             <div className="section-heading"><div><p className="eyebrow">TIẾN ĐỘ TOÀN LỘ TRÌNH</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
             <div className="stats-row"><strong>{completedCount}<small>/{totalLessons}</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
             <div className="progress-track"><span style={{ width: `${totalLessons ? Math.min(completedCount / totalLessons * 100, 100) : 0}%` }} /></div>
-            <div className="progress-caption"><span>Tập 1 + Tập 2</span><strong>{completedCount}/{totalLessons} bài</strong></div>
+            <div className="progress-caption"><span>Tập 1 + Tập 2 + Tập 3</span><strong>{completedCount}/{totalLessons} bài</strong></div>
           </section>
 
           <section className="practice-card">
@@ -900,7 +918,7 @@ function HomePage({
           </section>
 
           <section className="panel exercise-summary">
-            <div className="section-heading"><div><p className="eyebrow">LUYỆN TẬP TIẾP THEO</p><h2>{lessonBookId(nextLesson) === "volume-2" ? "Tập 2 · " : "Tập 1 · "}Bài {lessonBookNumber(nextLesson)} · {nextLesson.questions.length} câu</h2></div><ClipboardCheck size={19} className="purple-icon" /></div>
+            <div className="section-heading"><div><p className="eyebrow">LUYỆN TẬP TIẾP THEO</p><h2>{bookVolumeLabel(lessonBookId(nextLesson))} · Bài {lessonBookNumber(nextLesson)} · {nextLesson.questions.length} câu</h2></div><ClipboardCheck size={19} className="purple-icon" /></div>
             <p>Bài tập nằm cùng bài học; câu trả lời sẽ được lưu để bạn tiếp tục sau.</p>
             <button className="secondary-button full-button" type="button" onClick={onOpenPractice}>Luyện tập bài này <ArrowRight size={16} /></button>
           </section>
@@ -935,11 +953,12 @@ function CoursePage({
 
   return (
     <>
-      <PageHeading eyebrow={`LỘ TRÌNH · EMOTIONAL CHINESE · ${selectedBookId === "volume-2" ? "TẬP 2 · TĂNG TỐC" : "TẬP 1 · KHỞI ĐỘNG"}`} title="Chọn bài học" description="Mỗi bài gồm từ vựng, ngữ pháp, bài khóa minh hoạ, flashcard và bài tập." />
+      <PageHeading eyebrow={`LỘ TRÌNH · EMOTIONAL CHINESE · ${bookTitle(selectedBookId).toLocaleUpperCase("vi")}`} title="Chọn bài học" description="Mỗi bài gồm từ vựng, ngữ pháp, bài khóa minh hoạ, flashcard và bài tập." />
       <section className="panel course-panel practice-course">
         <div className="course-book-tabs" role="group" aria-label="Chọn tập giáo trình">
           <button className={classNames("course-book-tab", selectedBookId === "volume-1" && "selected")} type="button" onClick={() => onSelectBook("volume-1")} aria-pressed={selectedBookId === "volume-1"}>Tập 1 · Khởi động</button>
           <button className={classNames("course-book-tab", selectedBookId === "volume-2" && "selected")} type="button" onClick={() => onSelectBook("volume-2")} aria-pressed={selectedBookId === "volume-2"}>Tập 2 · Tăng tốc</button>
+          <button className={classNames("course-book-tab", selectedBookId === "volume-3" && "selected")} type="button" onClick={() => onSelectBook("volume-3")} aria-pressed={selectedBookId === "volume-3"}>Tập 3 · Cất cánh</button>
         </div>
         <div className="section-heading"><div><p className="eyebrow">DANH SÁCH BÀI</p><h2>{courseLessons.length} bài học</h2></div><span className="muted-count">{completedCount}/{courseLessons.length} hoàn tất</span></div>
         <div className="lesson-list">
@@ -1009,7 +1028,7 @@ function SearchPage({ courseLessons, onOpenLesson, onOpenGrammar }: {
 
   return (
     <>
-      <PageHeading eyebrow="TRA CỨU · TẬP 1 + TẬP 2" title="Tìm từ, bài học, ngữ pháp." description="Tìm bằng chữ Hán, pinyin hoặc nghĩa tiếng Việt trong toàn bộ nội dung đã có." />
+      <PageHeading eyebrow="TRA CỨU · TẬP 1 + TẬP 2 + TẬP 3" title="Tìm từ, bài học, ngữ pháp." description="Tìm bằng chữ Hán, pinyin hoặc nghĩa tiếng Việt trong toàn bộ nội dung đã có." />
       <section className="panel catalog-search-panel" aria-label="Tìm kiếm nội dung học">
         <form className="catalog-search-form" onSubmit={submitSearch}>
           <label className="visually-hidden" htmlFor="catalog-search">Từ khóa cần tìm</label>
@@ -1035,18 +1054,18 @@ function SearchPage({ courseLessons, onOpenLesson, onOpenGrammar }: {
 
         {visibleWords && vocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Từ vựng</h2><span>{vocabularyResults.length}</span></div><div className="catalog-result-grid">
           {vocabularyResults.slice(0, 30).map(({ lesson, word }) => <button className="catalog-result-card vocabulary-result-card" type="button" key={word.id} onClick={() => { saveRecent(query); onOpenLesson(lesson.number); }}>
-            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}<small>{word.partOfSpeech}</small></p><div className="catalog-result-example"><span className="hanzi" lang="zh-Hans">{word.example}</span><small>{word.examplePinyin}</small><small>{word.exampleMeaning}</small></div><span className="catalog-result-source">Tập {lessonBookId(lesson) === "volume-2" ? "2" : "1"} · Bài {lessonBookNumber(lesson)} · {lesson.topic}<ArrowRight size={14} /></span>
+            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}<small>{word.partOfSpeech}</small></p><div className="catalog-result-example"><span className="hanzi" lang="zh-Hans">{word.example}</span><small>{word.examplePinyin}</small><small>{word.exampleMeaning}</small></div><span className="catalog-result-source">{bookVolumeLabel(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)} · {lesson.topic}<ArrowRight size={14} /></span>
           </button>)}
         </div>{vocabularyResults.length > 30 && <p className="search-more-note">Đang hiển thị 30 trong {vocabularyResults.length} từ. Hãy thu hẹp từ khóa để xem nhanh hơn.</p>}</section>}
 
         {visibleGrammar && grammarResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Ngữ pháp</h2><span>{grammarResults.length}</span></div><div className="catalog-result-grid">
           {grammarResults.slice(0, 24).map(({ lesson, point }, index) => <button className="catalog-result-card grammar-result-card" type="button" key={`${lesson.id}-${point.title}-${index}`} onClick={() => { saveRecent(query); onOpenGrammar(lesson.number); }}>
-            <span className="grammar-result-title">{point.title}</span><span className="hanzi grammar-result-pattern" lang="zh-Hans">{point.pattern}</span><p>{point.explanation}</p><div className="catalog-result-example"><span className="hanzi" lang="zh-Hans">{point.example}</span><small>{point.examplePinyin}</small><small>{point.exampleMeaning}</small></div><span className="catalog-result-source">Tập {lessonBookId(lesson) === "volume-2" ? "2" : "1"} · Bài {lessonBookNumber(lesson)} · {lesson.topic}<ArrowRight size={14} /></span>
+            <span className="grammar-result-title">{point.title}</span><span className="hanzi grammar-result-pattern" lang="zh-Hans">{point.pattern}</span><p>{point.explanation}</p><div className="catalog-result-example"><span className="hanzi" lang="zh-Hans">{point.example}</span><small>{point.examplePinyin}</small><small>{point.exampleMeaning}</small></div><span className="catalog-result-source">{bookVolumeLabel(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)} · {lesson.topic}<ArrowRight size={14} /></span>
           </button>)}
         </div></section>}
 
         {visibleLessons && lessonResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Bài học</h2><span>{lessonResults.length}</span></div><div className="lesson-search-results">
-          {lessonResults.map((lesson) => <button className="lesson-search-result" type="button" key={lesson.id} onClick={() => { saveRecent(query); onOpenLesson(lesson.number); }}><span className="lesson-index">{String(lessonBookNumber(lesson)).padStart(2, "0")}</span><span className="lesson-copy"><strong>{lesson.title}</strong><small>Tập {lessonBookId(lesson) === "volume-2" ? "2 · Tăng tốc" : "1 · Khởi động"} · {lesson.topic} · {lesson.titleChinese}</small></span><ChevronRight className="row-arrow" size={17} /></button>)}
+          {lessonResults.map((lesson) => <button className="lesson-search-result" type="button" key={lesson.id} onClick={() => { saveRecent(query); onOpenLesson(lesson.number); }}><span className="lesson-index">{String(lessonBookNumber(lesson)).padStart(2, "0")}</span><span className="lesson-copy"><strong>{lesson.title}</strong><small>{bookVolumeLabel(lessonBookId(lesson))} · {lesson.topic} · {lesson.titleChinese}</small></span><ChevronRight className="row-arrow" size={17} /></button>)}
         </div></section>}
       </div>}
     </>
@@ -1167,7 +1186,7 @@ function GrammarPage({
             {filteredLessons.map((lesson) => (
               <button className={classNames("grammar-lesson-option", selectedLesson.number === lesson.number && "selected")} type="button" key={lesson.id} onClick={() => onSelectLesson(lesson.number)} aria-pressed={selectedLesson.number === lesson.number}>
                 <span className="grammar-lesson-number">{String(lessonBookNumber(lesson)).padStart(2, "0")}</span>
-                <span className="grammar-lesson-copy"><strong>{lesson.title}</strong><small>Tập {lessonBookId(lesson) === "volume-2" ? "2" : "1"} · {lesson.grammar.length} điểm ngữ pháp</small></span>
+                <span className="grammar-lesson-copy"><strong>{lesson.title}</strong><small>{bookVolumeLabel(lessonBookId(lesson))} · {lesson.grammar.length} điểm ngữ pháp</small></span>
                 <ChevronRight size={16} />
               </button>
             ))}
@@ -1237,7 +1256,7 @@ function LessonPage({
 
   const vocabularyContent = (
     <>
-      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 1 · TỪ VỰNG</p><h2>{lesson.vocabulary.length} từ trong bài</h2><p>Học nghĩa và câu ví dụ, rồi đánh dấu từ cần ôn.</p></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng flashcard <ArrowRight size={15} /></button></div>
+      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 1 · TỪ VỰNG</p><h2>{lesson.vocabulary.length} từ trọng tâm</h2><p>Học nghĩa và câu ví dụ, rồi đánh dấu từ cần ôn.</p></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng flashcard <ArrowRight size={15} /></button></div>
       <div className="vocabulary-grid">
         {lesson.vocabulary.map((word, index) => (
           <article className="word-card" key={word.id}>
@@ -1562,7 +1581,7 @@ function ReviewPage({
           )}
         </section>
         <aside className="review-side-column">
-          <section className="panel review-stat-card"><p className="eyebrow">TẬP {lessonBookId(lesson) === "volume-2" ? "2" : "1"} · BÀI {lessonBookNumber(lesson)}</p><h2>Từ vựng của bạn</h2><div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {lesson.vocabulary.length}</small></strong></div><div className="review-stat-row"><span>Cần ôn</span><strong className="hard-count">{hardCount}<small> từ</small></strong></div><div className="progress-track"><span style={{ width: Math.min(knownCount / lesson.vocabulary.length * 100, 100) + "%" }} /></div><p className="review-mode-label">Đang ôn: {modeOptions.find((option) => option.id === mode)?.label.toLowerCase()}</p></section>
+          <section className="panel review-stat-card"><p className="eyebrow">{bookTitle(lessonBookId(lesson)).toLocaleUpperCase("vi")} · BÀI {lessonBookNumber(lesson)}</p><h2>Từ vựng của bạn</h2><div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {lesson.vocabulary.length}</small></strong></div><div className="review-stat-row"><span>Cần ôn</span><strong className="hard-count">{hardCount}<small> từ</small></strong></div><div className="progress-track"><span style={{ width: Math.min(knownCount / lesson.vocabulary.length * 100, 100) + "%" }} /></div><p className="review-mode-label">Đang ôn: {modeOptions.find((option) => option.id === mode)?.label.toLowerCase()}</p></section>
           <section className="review-tip"><span className="tip-icon">✳</span><p className="eyebrow">GỢI Ý</p><h2>Hãy đọc thành tiếng.</h2><p>Nói pinyin trước khi lật thẻ để luyện nhớ âm và dấu thanh.</p></section>
         </aside>
       </div>
