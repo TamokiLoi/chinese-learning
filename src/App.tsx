@@ -604,8 +604,8 @@ export default function App() {
     <div className={classNames("app-shell", sidebarCollapsed && "sidebar-collapsed")}>
       <aside className="sidebar">
         <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
-          <span className="brand-mark hanzi" lang="zh-Hans">汉</span>
-          <span>Chinese Learning<small>每天进步一点点 · Tiến bộ mỗi ngày</small></span>
+          <span className="brand-mark"><BookOpenText size={23} strokeWidth={2.1} /></span>
+          <span><strong>Chinese Learning</strong><small>Tiếng Trung mỗi ngày</small></span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
           <NavItem active={page === "home"} label="Trang chủ" onClick={() => changePage("home")}><House /></NavItem>
@@ -624,7 +624,6 @@ export default function App() {
           </NavGroup>
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-route"><span className="sidebar-kicker">LỘ TRÌNH</span><div className="book-label"><span className="book-dot" />Emotional Chinese · Tập {bookNumberLabel(selectedBookId)}</div></div>
           <button className="sidebar-collapse-button" type="button" aria-label={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} title={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((current) => !current)}>
             <ChevronRight className={classNames("sidebar-collapse-icon", !sidebarCollapsed && "expanded" )} size={16} /><span>{sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}</span>
           </button>
@@ -885,6 +884,22 @@ function HomePage({
             <div className="welcome-footer"><span>{String(lessonBookNumber(nextLesson)).padStart(2, "0")} / {nextBookTotal}</span><div className="welcome-progress"><span style={{ width: `${nextBookTotal ? Math.min(nextBookCompletedCount / nextBookTotal * 100, 100) : 0}%` }} /></div><span>TẬP {bookNumberLabel(lessonBookId(nextLesson))}</span></div>
           </section>
 
+          <div className="home-main-panels">
+            <section className="panel stat-panel">
+              <div className="section-heading"><div><p className="eyebrow">TIẾN ĐỘ TOÀN LỘ TRÌNH</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
+              <div className="stats-row"><strong>{completedCount}<small>/{totalLessons}</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
+              <div className="progress-track"><span style={{ width: Math.min(completedCount / totalLessons * 100, 100) + "%" }} /></div>
+              <div className="progress-caption"><span>Tập 1 + Tập 2 + Tập 3</span><strong>{completedCount}/{totalLessons} bài</strong></div>
+            </section>
+            <section className="practice-card">
+              <span className="practice-icon"><Headphones size={19} /></span>
+              <p className="eyebrow">KHỞI ĐỘNG</p>
+              <h2>Làm quen với<br />4 thanh điệu</h2>
+              <p>Nghe sự khác nhau của mā, má, mǎ và mà.</p>
+              <button className="text-button" type="button" onClick={onOpenPronunciation}>Luyện phát âm <ArrowRight size={16} /></button>
+              <span className="practice-hanzi hanzi" aria-hidden="true">声</span>
+            </section>
+          </div>
         </div>
 
         <aside className="home-side-column">
@@ -901,21 +916,7 @@ function HomePage({
             <div className="streak-best">Kỷ lục cá nhân <strong>{bestStreak} ngày</strong></div>
           </section>
 
-          <section className="panel stat-panel">
-            <div className="section-heading"><div><p className="eyebrow">TIẾN ĐỘ TOÀN LỘ TRÌNH</p><h2>Tiến độ của bạn</h2></div><span className="stat-icon"><Flame size={17} /></span></div>
-            <div className="stats-row"><strong>{completedCount}<small>/{totalLessons}</small></strong><span>bài học đã<br />hoàn thành</span><span className="stat-divider" /><strong>{reviewed}<small> từ</small></strong><span>đã đánh dấu<br />đã nhớ</span></div>
-            <div className="progress-track"><span style={{ width: `${totalLessons ? Math.min(completedCount / totalLessons * 100, 100) : 0}%` }} /></div>
-            <div className="progress-caption"><span>Tập 1 + Tập 2 + Tập 3</span><strong>{completedCount}/{totalLessons} bài</strong></div>
-          </section>
 
-          <section className="practice-card">
-            <span className="practice-icon"><Headphones size={19} /></span>
-            <p className="eyebrow">KHỞI ĐỘNG</p>
-            <h2>Làm quen với<br />4 thanh điệu</h2>
-            <p>Nghe sự khác nhau của mā, má, mǎ và mà.</p>
-            <button className="text-button" type="button" onClick={onOpenPronunciation}>Luyện phát âm <ArrowRight size={16} /></button>
-            <span className="practice-hanzi hanzi" aria-hidden="true">声</span>
-          </section>
 
           <section className="panel exercise-summary">
             <div className="section-heading"><div><p className="eyebrow">LUYỆN TẬP TIẾP THEO</p><h2>{bookVolumeLabel(lessonBookId(nextLesson))} · Bài {lessonBookNumber(nextLesson)} · {nextLesson.questions.length} câu</h2></div><ClipboardCheck size={19} className="purple-icon" /></div>
