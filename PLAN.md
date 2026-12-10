@@ -13,8 +13,8 @@ Bộ tài liệu tiếng Trung có 10 PDF, trong đó ba cặp là tệp trùng 
 | Phạm vi | Nội dung |
 | --- | --- |
 | Thử nghiệm dọc | Giới thiệu phát âm ngắn và Tập 1, Bài 1 |
-| Bản hiện tại | Đủ 25 bài Tập 1, flashcard theo bài và 8 bài cốt lõi của sách phát âm |
-| Giai đoạn kế tiếp | Hoàn thiện rà soát phát âm, lập bảng đối chiếu HSK, sau đó nhập Tập 2 và Tập 3 |
+| Bản hiện tại | Đủ 25 bài Tập 1, 25 bài Tập 2, flashcard theo bài và 8 bài cốt lõi của sách phát âm |
+| Giai đoạn kế tiếp | Rà soát phát âm, lập bảng đối chiếu HSK theo phiên bản chuẩn đã chọn, sau đó nhập Tập 3 |
 
 Mục **Phát âm** hiện có 8 bài cốt lõi theo sách: thanh mẫu, vận mẫu đơn/ghép, thanh điệu, thanh nhẹ, biến điệu thanh 3 và 不/一, âm cuốn lưỡi 儿, số đếm và quy tắc ghi pinyin. Bài có ví dụ nghe bằng TTS zh-CN trên thiết bị và câu tự kiểm tra; chưa dùng bản thu sách hoặc chấm phát âm. Phần giới thiệu trang 5–18, đáp án, bài tập bổ trợ, bài hát và thơ chưa nhập. Xem [tiêu chí nghiệm thu phát âm](docs/pronunciation-acceptance.md).
 
@@ -102,10 +102,16 @@ Trường HSK cần tách khỏi thứ tự sách. Khi xác minh xong, thêm phi
 
 **Hoàn tất khi** năm bài có đủ dữ liệu đã duyệt, liên kết nguồn, đáp án, phản hồi và đường ôn tập.
 
-### Giai đoạn 3 — đối chiếu HSK và mở rộng học liệu
+### Giai đoạn 3 — nhập Tập 2
+
+- Nhập đủ 25 bài Tập 2 vào lộ trình, bài học, thư viện ngữ pháp, tìm kiếm, flashcard và bài tập. **Đã hoàn thành trong bản hiện tại.**
+- Đối chiếu mục lục, lý thuyết và workbook; giữ trang nguồn cho từng bài. **Đã hoàn thành.**
+- Dùng ảnh minh họa riêng theo bài; không đưa nguyên trang scan hoặc audio gốc vào repository.
+
+### Giai đoạn 4 — đối chiếu HSK và mở rộng học liệu
 
 - Hoàn thành bảng đối chiếu HSK theo phiên bản đã chọn.
-- Hoàn thiện sách phát âm và nhập Tập 2, sau đó Tập 3.
+- Rà soát sách phát âm và nhập Tập 3.
 - Cân nhắc đồng bộ tài khoản, nhắc ôn, luyện viết chữ và bài kiểm tra tổng hợp.
 - Theo dõi phản hồi học viên trước khi mở rộng chức năng.
 

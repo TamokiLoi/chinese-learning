@@ -1,6 +1,8 @@
 import { lessonContents06to10 } from "./lessonContent06to10";
 import { lessonContents11to15 } from "./lessonContent11to15";
 import { lessonContents16to25 } from "./lessonContent16to25";
+import { lessonContentsVolume2Part1 } from "./lessonContentVolume2Part1";
+import { lessonContentsVolume2Part2 } from "./lessonContentVolume2Part2";
 
 export type VocabularyItem = {
   id: string;
@@ -40,6 +42,10 @@ export type QuizQuestion = {
 
 export type LessonContent = {
   id: string;
+  bookId?: "volume-1" | "volume-2";
+  bookNumber?: number;
+  theoryPageRange?: string;
+  workbookPageRange?: string;
   number: number;
   title: string;
   titleChinese: string;
@@ -347,12 +353,18 @@ export const lessonContent: Record<number, LessonContent> = {
   }
 };
 
-Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25);
+const lessonContentsVolume2 = Object.fromEntries(
+  [...lessonContentsVolume2Part1, ...lessonContentsVolume2Part2].map((lesson) => [lesson.number, lesson])
+) as Record<number, LessonContent>;
+
+Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2);
 
 export const lessons = Object.values(lessonContent)
   .sort((a, b) => a.number - b.number)
-  .map(({ number, title, titleChinese, topic, grammar }) => ({
+  .map(({ number, bookId, bookNumber, title, titleChinese, topic, grammar }) => ({
     number,
+    bookId: bookId ?? "volume-1",
+    bookNumber: bookNumber ?? number,
     title,
     titleChinese,
     topic,
