@@ -36,7 +36,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("13.1 Gần như với 几乎","几乎 + động từ / cụm thời gian","几乎 diễn tả mức độ gần đạt đến hoặc gần như xảy ra.","他几乎每天都来。","Tā jīhū měitiān dōu lái.","Anh ấy gần như ngày nào cũng đến."),
       g("13.2 Kể tiếp với 后来","后来 + câu","后来 đặt ở đầu câu để kể sự việc xảy ra sau một mốc trước đó.","后来我去了图书馆。","Hòulái wǒ qù le túshūguǎn.","Sau đó tôi đã đến thư viện."),
-      g("13.3 Chắc chắn với 肯定","肯定 + vị ngữ","肯定 đứng trước vị ngữ để khẳng định chắc chắn.","这样做肯定有好处。","Zhèyàng zuò kěndìng yǒu hǎochu.","Làm như vậy chắc chắn có ích.")
+      g("13.3 Kết thúc trình tự với 最后","最后 + câu / hành động","最后 nêu sự việc xảy ra ở cuối một trình tự.","最后他找到了那本书。","Zuìhòu tā zhǎodào le nà běn shū.","Cuối cùng anh ấy tìm thấy quyển sách đó."),
+      g("13.4 Chắc chắn với 肯定","肯定 + vị ngữ","肯定 đứng trước vị ngữ để khẳng định chắc chắn.","这样做肯定有好处。","Zhèyàng zuò kěndìng yǒu hǎochu.","Làm như vậy chắc chắn có ích.")
     ],
     questions: [
       q(13,"quiet","教室没有图书馆 ___。","Jiàoshì méiyǒu túshūguǎn ___.",["安静","比赛","笔记本"],"安静","没有……安静 dùng để nói nơi này không yên tĩnh bằng nơi kia."),
@@ -107,7 +108,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("15.1 Về mặt… với 在……上","在 + lĩnh vực + 上","在……上 giới hạn phương diện đang được nhận xét hoặc bàn đến.","在工作经验上，她很有优势。","Zài gōngzuò jīngyàn shàng, tā hěn yǒu yōushì.","Về kinh nghiệm làm việc, cô ấy có lợi thế."),
       g("15.2 Nêu tình trạng vốn có với 本来","本来 + câu","本来 nêu tình trạng hoặc ý định ban đầu, có thể đối chiếu với tình hình hiện tại.","我本来在银行工作。","Wǒ běnlái zài yínháng gōngzuò.","Trước đây tôi làm ở ngân hàng."),
-      g("15.3 Dẫn chủ đề với 关于","关于 + danh từ / cụm danh từ","关于 đưa ra chủ đề sẽ bàn đến, thường ở đầu câu.","关于这份工作，我有几个问题。","Guānyú zhè fèn gōngzuò, wǒ yǒu jǐ ge wèntí.","Về công việc này, tôi có vài câu hỏi.")
+      g("15.3 Dẫn chủ đề với 关于","关于 + danh từ / cụm danh từ","关于 đưa ra chủ đề sẽ bàn đến, thường ở đầu câu.","关于这份工作，我有几个问题。","Guānyú zhè fèn gōngzuò, wǒ yǒu jǐ ge wèntí.","Về công việc này, tôi có vài câu hỏi."),
+      g("15.4 Nêu điều kiện với 要是……就……","要是 + điều kiện，(就) + kết quả","要是 nêu một giả định; 就 thường mở đầu kết quả nếu điều kiện được đáp ứng.","要是你有时间，就给我打电话。","Yàoshi nǐ yǒu shíjiān, jiù gěi wǒ dǎ diànhuà.","Nếu bạn có thời gian thì gọi cho tôi nhé.")
     ],
     questions: [
       q(15,"interview","欢迎参加今天的 ___。","Huānyíng cānjiā jīntiān de ___.",["面试","市场","结果"],"面试","面试 là buổi phỏng vấn."),
@@ -142,7 +144,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("16.1 Hóa ra với 原来","原来 + câu","原来 có thể nêu sự thật vừa nhận ra hoặc trạng thái vốn có.","原来新同事住在我家附近。","Yuánlái xīn tóngshì zhù zài wǒ jiā fùjìn.","Hóa ra đồng nghiệp mới sống gần nhà tôi."),
       g("16.2 Nêu suy nghĩ với 认为","认为 + nhận định","认为 dẫn vào nhận định hoặc ý kiến của người nói.","我认为第一天上班很重要。","Wǒ rènwéi dì-yī tiān shàngbān hěn zhòngyào.","Tôi cho rằng ngày đầu đi làm rất quan trọng."),
-      g("16.3 Trình tự 首先…其次…","首先 + ý 1；其次 + ý 2","Dùng 首先 và 其次 để sắp xếp các lý do hoặc bước theo thứ tự.","首先要准时，其次要认真。","Shǒuxiān yào zhǔnshí, qícì yào rènzhēn.","Đầu tiên cần đúng giờ, tiếp theo cần chăm chỉ.")
+      g("16.3 Trình tự 首先…其次…","首先 + ý 1；其次 + ý 2","Dùng 首先 và 其次 để sắp xếp các lý do hoặc bước theo thứ tự.","首先要准时，其次要认真。","Shǒuxiān yào zhǔnshí, qícì yào rènzhēn.","Đầu tiên cần đúng giờ, tiếp theo cần chăm chỉ."),
+      g("16.4 Muộn hơn / chỉ đến khi với 才","Mốc thời gian / điều kiện + 才 + động từ","才 nhấn mạnh việc xảy ra muộn hoặc chỉ xảy ra sau khi đủ điều kiện.","他今天才开始工作。","Tā jīntiān cái kāishǐ gōngzuò.","Hôm nay anh ấy mới bắt đầu làm việc.")
     ],
     questions: [
       q(16,"first-day","他今天第一天 ___。","Tā jīntiān dì-yī tiān ___.",["上班","市场","出差"],"上班","上班 nghĩa là đi làm; cụm 第一天下班 nói về ngày đầu làm việc."),
@@ -177,7 +180,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("17.1 Bất ngờ với 竟然","竟然 + động từ / tính từ","竟然 nhấn mạnh kết quả khác với điều người nói dự đoán.","他竟然这么快就谈成了。","Tā jìngrán zhème kuài jiù tánchéng le.","Không ngờ anh ấy đàm phán xong nhanh như vậy."),
       g("17.2 Dù… nhưng… với 尽管…但是…","尽管 A，但是 B","尽管 nêu tình huống nhượng bộ; 但是 giới thiệu điều vẫn xảy ra.","尽管过程很难，但是大家没有放弃。","Jǐnguǎn guòchéng hěn nán, dànshì dàjiā méiyǒu fàngqì.","Dù quá trình khó khăn nhưng mọi người không bỏ cuộc."),
-      g("17.3 Chỉ cần… thì…","只要 A，就 B","只要 nêu điều kiện đủ; 就 nêu kết quả khi điều kiện ấy được đáp ứng.","只要按时准备，就来得及。","Zhǐyào ànshí zhǔnbèi, jiù láidejí.","Chỉ cần chuẩn bị đúng giờ thì sẽ kịp.")
+      g("17.3 Chỉ cần… thì…","只要 A，就 B","只要 nêu điều kiện đủ; 就 nêu kết quả khi điều kiện ấy được đáp ứng.","只要按时准备，就来得及。","Zhǐyào ànshí zhǔnbèi, jiù láidejí.","Chỉ cần chuẩn bị đúng giờ thì sẽ kịp."),
+      g("17.4 Không kịp với 来不及","来不及 + động từ / cụm hành động","来不及 diễn tả không còn đủ thời gian để làm một việc.","快走吧，我们来不及了。","Kuài zǒu ba, wǒmen lái bu jí le.","Đi nhanh thôi, chúng ta không kịp nữa.")
     ],
     questions: [
       q(17,"business","他们的 ___终于谈成了。","Tāmen de ___ zhōngyú tánchéng le.",["生意","态度","树叶"],"生意","生意 nói về việc kinh doanh được đàm phán."),
@@ -249,7 +253,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("19.1 Nhìn từ… với 从……来看","从 + phương diện + 来看","Cụm này nêu góc độ dùng để đưa ra đánh giá.","从价格来看，这个手机不贵。","Cóng jiàgé lái kàn, zhège shǒujī bú guì.","Xét về giá thì chiếc điện thoại này không đắt."),
       g("19.2 Nêu thêm ý với 此外","此外 + câu","此外 đưa thêm một thông tin hoặc ý kiến bên cạnh điều vừa nói.","这家店很近，此外，服务也很好。","Zhè jiā diàn hěn jìn, cǐwài, fúwù yě hěn hǎo.","Cửa hàng này gần, ngoài ra dịch vụ cũng tốt."),
-      g("19.3 Hỏi có hay không với 是否","是否 + vị ngữ","是否 dùng trong câu hỏi hoặc câu gián tiếp với nghĩa “có… hay không”.","我不知道这把椅子是否舒服。","Wǒ bù zhīdào zhè bǎ yǐzi shìfǒu shūfu.","Tôi không biết chiếc ghế này có thoải mái hay không.")
+      g("19.3 Hỏi có hay không với 是否","是否 + vị ngữ","是否 dùng trong câu hỏi hoặc câu gián tiếp với nghĩa “có… hay không”.","我不知道这把椅子是否舒服。","Wǒ bù zhīdào zhè bǎ yǐzi shìfǒu shūfu.","Tôi không biết chiếc ghế này có thoải mái hay không."),
+      g("19.4 Nối ý tương phản với 却","Chủ ngữ + 却 + vị ngữ","却 nêu điều trái với điều vừa nói; thường đứng trước vị ngữ của vế sau.","这件衣服不贵，质量却很好。","Zhè jiàn yīfu bú guì, zhìliàng què hěn hǎo.","Bộ quần áo này không đắt, nhưng chất lượng lại rất tốt.")
     ],
     questions: [
       q(19,"quality","从 ___来看，这台电脑值得买。","Cóng ___ lái kàn, zhè tái diànnǎo zhídé mǎi.",["质量","修理","浪费"],"质量","质量 là phương diện thường dùng để cân nhắc món hàng."),
@@ -319,7 +324,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("21.1 Buộc phải với 不得不","不得不 + động từ","不得不 diễn tả việc phải làm do hoàn cảnh hoặc yêu cầu.","为了准备演出，她不得不早点儿睡。","Wèile zhǔnbèi yǎnchū, tā bùdébù zǎodiǎnr shuì.","Để chuẩn bị biểu diễn, cô ấy buộc phải ngủ sớm."),
       g("21.2 Vì… mà… với 为……而……","为 + mục đích + 而 + hành động","Cấu trúc này liên kết mục đích với hành động được thực hiện vì mục đích đó.","他为理想而努力。","Tā wèi lǐxiǎng ér nǔlì.","Anh ấy nỗ lực vì lý tưởng."),
-      g("21.3 Diễn đạt tỷ lệ phần trăm","百分之 + số","Trong tiếng Trung, 百分之 đứng trước con số phần trăm.","百分之八十的学生喜欢这部电视剧。","Bǎifēnzhī bāshí de xuésheng xǐhuan zhè bù diànshìjù.","Tám mươi phần trăm học sinh thích bộ phim này.")
+      g("21.3 Diễn đạt tỷ lệ phần trăm","百分之 + số","Trong tiếng Trung, 百分之 đứng trước con số phần trăm.","百分之八十的学生喜欢这部电视剧。","Bǎifēnzhī bāshí de xuésheng xǐhuan zhè bù diànshìjù.","Tám mươi phần trăm học sinh thích bộ phim này."),
+      g("21.4 Khẳng định với 确实","确实 + vị ngữ","确实 nhấn mạnh rằng thông tin hoặc nhận xét là đúng với thực tế.","她确实很努力。","Tā quèshí hěn nǔlì.","Cô ấy quả thực rất chăm chỉ.")
     ],
     questions: [
       q(21,"actor","她是一位很有名的 ___。","Tā shì yí wèi hěn yǒumíng de ___.",["演员","父母","纸"],"演员","演员 là người diễn xuất trong phim hoặc sân khấu."),
@@ -424,7 +430,9 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("24.1 Cùng với… với 随着","随着 + danh từ / sự thay đổi, + kết quả","随着 nêu sự việc hoặc thay đổi đi cùng với kết quả ở vế sau.","随着城市发展，交通越来越方便。","Suízhe chéngshì fāzhǎn, jiāotōng yuèláiyuè fāngbiàn.","Cùng với sự phát triển của thành phố, giao thông ngày càng tiện lợi."),
       g("24.2 Lấy… làm ví dụ với 拿……来说","拿 + đối tượng + 来说，……","Cụm này đưa một đối tượng cụ thể ra để làm ví dụ minh họa.","拿我来说，我每天都坐地铁上班。","Ná wǒ lái shuō, wǒ měitiān dōu zuò dìtiě shàngbān.","Lấy tôi làm ví dụ, ngày nào tôi cũng đi tàu điện ngầm làm."),
-      g("24.3 Một trong… với 之一","danh từ + 之一","之一 theo sau danh từ để chỉ một thành viên trong một nhóm.","运动是减轻压力的方法之一。","Yùndòng shì jiǎnqīng yālì de fāngfǎ zhī yī.","Vận động là một trong những cách giảm áp lực.")
+      g("24.3 Một trong… với 之一","danh từ + 之一","之一 theo sau danh từ để chỉ một thành viên trong một nhóm.","运动是减轻压力的方法之一。","Yùndòng shì jiǎnqīng yālì de fāngfǎ zhī yī.","Vận động là một trong những cách giảm áp lực."),
+      g("24.4 Nêu tác nhân hoặc đơn vị thực hiện với 由","由 + người / tổ chức + động từ","由 nêu người hoặc đơn vị đảm nhận hành động; thường dùng trong câu bị động hoặc thông báo.","这次活动由学生会组织。","Zhè cì huódòng yóu xuéshēnghuì zǔzhī.","Hoạt động lần này do hội sinh viên tổ chức."),
+      g("24.5 Bao quát toàn bộ với 所有","所有 + danh từ (+ 都 + vị ngữ)","所有 đứng trước danh từ để chỉ toàn bộ thành viên hoặc sự vật trong phạm vi đó.","所有学生都参加了活动。","Suǒyǒu xuésheng dōu cānjiā le huódòng.","Tất cả học sinh đều tham gia hoạt động.")
     ],
     questions: [
       q(24,"pressure","现代社会的 ___挺大的。","Xiàndài shèhuì de ___ tǐng dà de.",["压力","巧克力","原因"],"压力","压力 là áp lực, được nêu trong tiêu đề bài."),
@@ -460,7 +468,8 @@ export const lessonContentsVolume2Part2: LessonContent[] = [
     grammar: [
       g("25.1 Đã… thì… với 既然…就…","既然 A，就 B","既然 nêu một tình huống đã được thừa nhận; 就 dẫn đến kết luận hoặc quyết định.","既然你已经决定了，就好好准备吧。","Jìrán nǐ yǐjīng juédìng le, jiù hǎohāo zhǔnbèi ba.","Đã quyết định rồi thì hãy chuẩn bị cho tốt nhé."),
       g("25.2 Ngày càng với 一天比一天","一天比一天 + tính từ","Cụm này mô tả mức độ thay đổi tăng dần qua từng ngày.","天气一天比一天冷。","Tiānqì yì tiān bǐ yì tiān lěng.","Thời tiết ngày càng lạnh."),
-      g("25.3 Trong đó với 其中","câu / nhóm + 其中 + thành phần","其中 chỉ một phần nằm trong nhóm vừa nhắc đến.","他们有五个孩子，其中两个已经工作了。","Tāmen yǒu wǔ ge háizi, qízhōng liǎng ge yǐjīng gōngzuò le.","Họ có năm người con, trong đó hai người đã đi làm.")
+      g("25.3 Trong đó với 其中","câu / nhóm + 其中 + thành phần","其中 chỉ một phần nằm trong nhóm vừa nhắc đến.","他们有五个孩子，其中两个已经工作了。","Tāmen yǒu wǔ ge háizi, qízhōng liǎng ge yǐjīng gōngzuò le.","Họ có năm người con, trong đó hai người đã đi làm."),
+      g("25.4 Vẫn tiếp tục với 仍然","仍然 + động từ / tính từ","仍然 cho biết trạng thái hoặc hành động vẫn tiếp diễn dù tình huống đã thay đổi.","他搬到乡下以后，仍然每天写日记。","Tā bān dào xiāngxià yǐhòu, réngrán měitiān xiě rìjì.","Sau khi chuyển về quê, anh ấy vẫn viết nhật ký mỗi ngày.")
     ],
     questions: [
       q(25,"leave","他决定 ___这座城市。","Tā juédìng ___ zhè zuò chéngshì.",["离开","降落","仍然"],"离开","离开 là rời khỏi một nơi."),

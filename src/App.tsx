@@ -21,7 +21,7 @@ import {
   Volume2,
   Wrench
 } from "lucide-react";
-import { lessonContent, lessons, tones, type LessonContent, type VocabularyItem } from "./data";
+import { isQuizAnswerCorrect, lessonContent, lessons, tones, type LessonContent, type VocabularyItem } from "./data";
 import { pronunciationLessons, type PronunciationLesson } from "./pronunciationCourse";
 import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
@@ -80,7 +80,7 @@ function loadProgress(): Progress {
     const storedCompletedLessonIds = Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [];
     const completedLessonIds = storedCompletedLessonIds.filter((lessonId) => {
       const lesson = Object.values(lessonContent).find((candidate) => candidate.id === lessonId);
-      return !lesson || lesson.questions.every((question) => answersByLesson[lessonId]?.[question.id] === question.answer);
+      return !lesson || lesson.questions.every((question) => isQuizAnswerCorrect(question, answersByLesson[lessonId]?.[question.id]));
     });
     return {
       completedLessonIds,
@@ -131,13 +131,16 @@ function sanitizeProgress(value: unknown): Progress | null {
     const cleaned: Record<string, string> = {};
     for (const question of lesson.questions) {
       const answer = selectedAnswers[question.id];
-      if (typeof answer === "string" && question.options.includes(answer)) cleaned[question.id] = answer;
+      if (typeof answer !== "string") continue;
+      if (question.kind === "pinyin" && answer.length <= 100) cleaned[question.id] = answer;
+      else if (question.kind === "ordering" && answer.length <= 200 && answer.split("|").every((id) => question.orderTokens?.some((token) => token.id === id))) cleaned[question.id] = answer;
+      else if (question.options.includes(answer)) cleaned[question.id] = answer;
     }
     if (Object.keys(cleaned).length) answersByLesson[lesson.id] = cleaned;
   }
 
   const actuallyCompleted = allLessons
-    .filter((lesson) => lesson.questions.every((question) => answersByLesson[lesson.id]?.[question.id] === question.answer))
+    .filter((lesson) => lesson.questions.every((question) => isQuizAnswerCorrect(question, answersByLesson[lesson.id]?.[question.id])))
     .map((lesson) => lesson.id);
   return {
     completedLessonIds: [...new Set([...completedLessonIds.filter((id) => actuallyCompleted.includes(id)), ...actuallyCompleted])],
@@ -155,7 +158,7 @@ function mergeProgress(current: Progress, incoming: Progress): Progress {
   const knownWordIds = [...new Set([...current.knownWordIds, ...incoming.knownWordIds])];
   const hardWordIds = [...new Set([...current.hardWordIds, ...incoming.hardWordIds])].filter((id) => !knownWordIds.includes(id));
   const completedLessonIds = Object.values(lessonContent)
-    .filter((lesson) => lesson.questions.every((question) => answersByLesson[lesson.id]?.[question.id] === question.answer))
+    .filter((lesson) => lesson.questions.every((question) => isQuizAnswerCorrect(question, answersByLesson[lesson.id]?.[question.id])))
     .map((lesson) => lesson.id);
   return { completedLessonIds, knownWordIds, hardWordIds, answersByLesson };
 }
@@ -556,9 +559,7 @@ export default function App() {
         ...(current.answersByLesson[activeLesson.id] ?? {}),
         [questionId]: choice
       };
-      const completed = activeLesson.questions.every(
-        (question) => updatedAnswers[question.id] === question.answer
-      );
+      const completed = activeLesson.questions.every((question) => isQuizAnswerCorrect(question, updatedAnswers[question.id]));
       return {
         ...current,
         answersByLesson: { ...current.answersByLesson, [activeLesson.id]: updatedAnswers },
@@ -1227,7 +1228,8 @@ function LessonPage({
   onSpeakDialogue: (lines: string[]) => void;
   onStepChange: (step: LessonStep) => void;
 }) {
-  const correctQuestionCount = lesson.questions.filter((question) => answers[question.id] === question.answer).length;
+  const [exerciseDrafts, setExerciseDrafts] = useState<Record<string, string>>({});
+  const correctQuestionCount = lesson.questions.filter((question) => isQuizAnswerCorrect(question, answers[question.id])).length;
   const currentStepIndex = lessonSteps.findIndex((item) => item.id === step);
   const currentStep = lessonSteps[currentStepIndex] ?? lessonSteps[0];
   const previousStep = lessonSteps[currentStepIndex - 1];
@@ -1287,18 +1289,35 @@ function LessonPage({
   const exerciseContent = (
     <>
       <div className="exercise-heading"><div><p className="eyebrow">BƯỚC 4 · BÀI TẬP</p><h2 id="lesson-exercises-title" tabIndex={-1}>Kiểm tra nhanh</h2></div><span className="exercise-count">{correctQuestionCount}/{lesson.questions.length} đúng</span></div>
-      <p className="exercise-intro">Chọn đáp án cho từng câu. Bài học hoàn thành khi bạn trả lời đúng tất cả câu hỏi.</p>
+      <p className="exercise-intro">Luyện nghe, nhập pinyin, sắp xếp câu và chọn đáp án. Bài học hoàn thành khi bạn làm đúng tất cả câu.</p>
       {lesson.questions.map((question, questionIndex) => {
         const answer = answers[question.id];
-        const correct = answer === question.answer;
+        const correct = isQuizAnswerCorrect(question, answer);
         return (
           <div className="quiz-question" key={question.id}>
-            <p className="exercise-question"><small>Câu {questionIndex + 1}</small><span className="hanzi" lang="zh-Hans">{question.prompt}</span>{question.pinyin && <small>{question.pinyin}</small>}</p>
-            <div className="answer-options">{question.options.map((choice) => {
+            <p className="exercise-question"><small>Câu {questionIndex + 1} · {question.kind === "listening" ? "NGHE" : question.kind === "pinyin" ? "NHẬP PINYIN" : question.kind === "ordering" ? "SẮP XẾP CÂU" : "CHỌN ĐÁP ÁN"}</small><span className="hanzi" lang="zh-Hans">{question.kind === "pinyin" ? question.targetHanzi : question.prompt}</span>{question.pinyin && <small>{question.pinyin}</small>}</p>
+            {question.kind === "listening" && <div className="listening-prompt"><button className="secondary-button" type="button" onClick={() => onSpeak(question.audioText ?? "")}><Volume2 size={16} />Nghe câu tiếng Trung</button>{voiceMessage && <small className="voice-message" role="status">{voiceMessage}</small>}</div>}
+            {question.kind === "pinyin" ? <form className="pinyin-answer-form" onSubmit={(event) => { event.preventDefault(); onAnswer(question.id, (exerciseDrafts[question.id] ?? answer ?? "").trim()); }}>
+              <label className="visually-hidden" htmlFor={`pinyin-${question.id}`}>Nhập pinyin cho {question.targetHanzi}</label>
+              <input id={`pinyin-${question.id}`} autoComplete="off" autoCapitalize="none" spellCheck={false} value={exerciseDrafts[question.id] ?? answer ?? ""} placeholder="Ví dụ: ni3 hao3" onChange={(event) => { setExerciseDrafts((current) => ({ ...current, [question.id]: event.target.value })); if (answer) onAnswer(question.id, ""); }} />
+              <button className="secondary-button" type="submit">Kiểm tra</button>
+              <small>Có thể gõ dấu thanh (nǐ) hoặc số thanh (ni3). Nếu chưa tiện, có thể bỏ dấu.</small>
+            </form> : question.kind === "ordering" && question.orderTokens ? (() => {
+              const selectedIds = (exerciseDrafts[question.id] ?? answer ?? "").split("|").filter((id) => question.orderTokens?.some((token) => token.id === id));
+              const selectedTokens = selectedIds.map((id) => question.orderTokens?.find((token) => token.id === id)).filter((token): token is { id: string; text: string } => Boolean(token));
+              const availableTokens = question.orderTokens.filter((token) => !selectedIds.includes(token.id));
+              const updateOrder = (nextIds: string[]) => { setExerciseDrafts((current) => ({ ...current, [question.id]: nextIds.join("|") })); if (answer) onAnswer(question.id, ""); };
+              return <div className="sentence-ordering">
+                <div className="sentence-answer-zone" aria-label="Câu bạn đang sắp xếp">{selectedTokens.length ? selectedTokens.map((token) => <button type="button" className="sentence-token selected" key={token.id} onClick={() => updateOrder(selectedIds.filter((id) => id !== token.id))} aria-label={`Bỏ ${token.text} khỏi câu`}>{token.text}</button>) : <span className="sentence-order-placeholder">Chạm các cụm từ bên dưới theo đúng thứ tự</span>}</div>
+                <div className="sentence-token-bank" aria-label="Các cụm từ có thể chọn">{availableTokens.map((token) => <button type="button" className="sentence-token" key={token.id} onClick={() => updateOrder([...selectedIds, token.id])}>{token.text}</button>)}</div>
+                <button className="secondary-button" type="button" onClick={() => onAnswer(question.id, selectedIds.join("|"))}>Kiểm tra câu</button>
+              </div>;
+            })() : null}
+            {(question.kind === undefined || question.kind === "choice" || question.kind === "listening") && <div className="answer-options">{question.options.map((choice) => {
               const selected = answer === choice;
               return <button className={classNames("answer-option", selected && (correct ? "correct" : "incorrect"))} type="button" key={choice} onClick={() => onAnswer(question.id, choice)}><span className="hanzi" lang="zh-Hans">{choice}</span>{selected && (correct ? <Check size={16} /> : <RotateCcw size={15} />)}</button>;
-            })}</div>
-            <p className={classNames("answer-feedback", correct && "success", Boolean(answer && !correct) && "retry")} aria-live="polite">{correct ? question.feedback : answer ? "Chưa đúng. Hãy thử đáp án khác." : "Chọn một đáp án để kiểm tra."}</p>
+            })}</div>}
+            <p className={classNames("answer-feedback", correct && "success", Boolean(answer && !correct) && "retry")} aria-live="polite">{correct ? question.feedback : answer ? question.kind === "pinyin" ? "Chưa đúng. Kiểm tra âm tiết và thanh điệu rồi thử lại." : question.kind === "ordering" ? "Chưa đúng. Chạm các cụm từ để đổi thứ tự rồi thử lại." : "Chưa đúng. Hãy thử đáp án khác." : question.kind === "pinyin" ? "Nhập pinyin rồi kiểm tra." : question.kind === "ordering" ? "Chọn các cụm từ bên dưới để bắt đầu." : question.kind === "listening" ? "Nghe câu rồi chọn đáp án." : "Chọn một đáp án để kiểm tra."}</p>
           </div>
         );
       })}

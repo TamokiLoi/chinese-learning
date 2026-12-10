@@ -82,7 +82,7 @@ const l9Words: VocabularyItem[] = [
   { id: "ec1-lesson9-jin", hanzi: "近", pinyin: "jìn", meaning: "gần", partOfSpeech: "tính từ", example: "银行离这儿很近。", examplePinyin: "Yínháng lí zhèr hěn jìn.", exampleMeaning: "Ngân hàng cách đây rất gần." },
   { id: "ec1-lesson9-yinhang", hanzi: "银行", pinyin: "yínháng", meaning: "ngân hàng", partOfSpeech: "danh từ", example: "医院在银行旁边。", examplePinyin: "Yīyuàn zài yínháng pángbiān.", exampleMeaning: "Bệnh viện ở cạnh ngân hàng." },
   { id: "ec1-lesson9-pangbian", hanzi: "旁边", pinyin: "pángbiān", meaning: "bên cạnh", partOfSpeech: "danh từ phương vị", example: "医院在银行旁边。", examplePinyin: "Yīyuàn zài yínháng pángbiān.", exampleMeaning: "Bệnh viện ở cạnh ngân hàng." },
-  { id: "ec1-lesson9-li", hanzi: "离", pinyin: "lí", meaning: "cách (khoảng cách)", partOfSpeech: "giới từ", example: "我家离医院不远。", examplePinyin: "Wǒ jiā lí yīyuàn bù yuǎn.", exampleMeaning: "Nhà tôi cách bệnh viện không xa." },
+  { id: "ec1-lesson9-li", hanzi: "离", pinyin: "lí", meaning: "cách (dùng để nói khoảng cách)", partOfSpeech: "động từ chỉ khoảng cách", example: "我家离医院不远。", examplePinyin: "Wǒ jiā lí yīyuàn bù yuǎn.", exampleMeaning: "Nhà tôi cách bệnh viện không xa." },
   { id: "ec1-lesson9-duoyuan", hanzi: "多远", pinyin: "duōyuǎn", meaning: "bao xa", partOfSpeech: "cụm nghi vấn", example: "医院离这儿多远？", examplePinyin: "Yīyuàn lí zhèr duōyuǎn?", exampleMeaning: "Bệnh viện cách đây bao xa?" },
   { id: "ec1-lesson9-gongli", hanzi: "公里", pinyin: "gōnglǐ", meaning: "ki-lô-mét", partOfSpeech: "lượng từ khoảng cách", example: "医院离这儿两公里。", examplePinyin: "Yīyuàn lí zhèr liǎng gōnglǐ.", exampleMeaning: "Bệnh viện cách đây hai ki-lô-mét." },
   { id: "ec1-lesson9-yihou", hanzi: "以后", pinyin: "yǐhòu", meaning: "sau, sau này", partOfSpeech: "danh từ chỉ thời gian", example: "过银行以后往左拐。", examplePinyin: "Guò yínháng yǐhòu wǎng zuǒ guǎi.", exampleMeaning: "Đi qua ngân hàng rồi rẽ trái." },
@@ -129,7 +129,7 @@ export const lessonContents06to10: Record<number, LessonContent> = {
     ],
     vocabulary: l6Words,
     grammar: [
-      { title: "Nói giờ", pattern: "时 + 分 (+ 秒)", explanation: "Dùng 点 để nói giờ; giờ rưỡi là 点半. Có thể thêm 早上、上午、中午、下午、晚上 để xác định buổi.", example: "现在七点半。", examplePinyin: "Xiànzài qī diǎn bàn.", exampleMeaning: "Bây giờ là bảy giờ rưỡi." },
+      { title: "Nói giờ", pattern: "Số + 点 (+ 分 / 秒)；半 = rưỡi", explanation: "Dùng 点 để nói giờ; 点半 là giờ rưỡi. Có thể thêm 早上、上午、中午、下午、晚上 để xác định buổi.", example: "现在七点半。", examplePinyin: "Xiànzài qī diǎn bàn.", exampleMeaning: "Bây giờ là bảy giờ rưỡi." },
       { title: "Cụm thời gian trong câu", pattern: "Thời gian + chủ ngữ + vị ngữ / Chủ ngữ + thời gian + vị ngữ", explanation: "Cụm chỉ thời gian thường đứng đầu câu hoặc sau chủ ngữ, trước hành động.", example: "我早上六点起床。", examplePinyin: "Wǒ zǎoshang liù diǎn qǐchuáng.", exampleMeaning: "Buổi sáng tôi thức dậy lúc sáu giờ." },
       { title: "Khoảng thời gian với 从…到…", pattern: "从 + mốc đầu + 到 + mốc cuối", explanation: "从…到… nêu điểm bắt đầu và kết thúc của khoảng thời gian hoặc địa điểm.", example: "我从上午八点到下午五点工作。", examplePinyin: "Wǒ cóng shàngwǔ bā diǎn dào xiàwǔ wǔ diǎn gōngzuò.", exampleMeaning: "Tôi làm việc từ tám giờ sáng đến năm giờ chiều." }
     ],
@@ -240,6 +240,7 @@ export const lessonContents06to10: Record<number, LessonContent> = {
     ],
     vocabulary: l10Words,
     grammar: [
+      { title: "喂 dùng để bắt đầu lời thoại qua điện thoại", pattern: "喂，+ lời hỏi / lời chào", explanation: "喂 là thán từ thường dùng khi nghe hoặc bắt đầu cuộc gọi điện thoại.", example: "喂，你在做什么呢？", examplePinyin: "Wèi, nǐ zài zuò shénme ne?", exampleMeaning: "A lô, bạn đang làm gì vậy?" },
       { title: "Hành động đang diễn ra", pattern: "在 + động từ + 呢", explanation: "在 đứng trước động từ và 呢 ở cuối câu nhấn mạnh hành động đang tiếp diễn. Phủ định thường dùng 没在 + động từ.", example: "我在看电视呢。", examplePinyin: "Wǒ zài kàn diànshì ne.", exampleMeaning: "Tôi đang xem ti-vi." },
       { title: "Nêu thứ tự với 先…然后…", pattern: "先 + hành động 1，然后 + hành động 2", explanation: "先…然后… trình bày việc làm trước rồi đến việc làm sau.", example: "先吃饭，然后去看电影。", examplePinyin: "Xiān chī fàn, ránhòu qù kàn diànyǐng.", exampleMeaning: "Ăn cơm trước, sau đó đi xem phim." },
       { title: "Nói dự định với 想", pattern: "想 + động từ", explanation: "想 đứng trước động từ để nói muốn hoặc dự định làm việc gì.", example: "我想看新电影。", examplePinyin: "Wǒ xiǎng kàn xīn diànyǐng.", exampleMeaning: "Tôi muốn xem phim mới." },

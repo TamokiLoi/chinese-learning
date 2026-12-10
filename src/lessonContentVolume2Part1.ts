@@ -104,7 +104,7 @@ export const lessonContentsVolume2Part1: LessonContent[] = [
     grammar: grammar([
       ["凭什么 hỏi lý do hoặc cơ sở", "凭什么 + động từ / mệnh đề？", "Dùng để hỏi người nói dựa vào đâu hoặc vì sao có quyền làm việc gì; sắc thái có thể thể hiện sự thắc mắc hoặc phản đối.", "你凭什么说这套房子不好？", "Nǐ píng shénme shuō zhè tào fángzi bù hǎo?", "Dựa vào đâu bạn nói căn nhà này không tốt?"],
       ["Liên kết ý tăng tiến", "不但 + ý 1，而且 + ý 2", "不但 giới thiệu đặc điểm thứ nhất; 而且 đưa thêm đặc điểm thứ hai, thường dịch là ‘không những…mà còn…’.", "房间不但明亮，而且很安静。", "Fángjiān búdàn míngliàng, érqiě hěn ānjìng.", "Căn phòng không những sáng mà còn rất yên tĩnh."],
-      ["Nêu điều kiện với 如果……就……", "如果 + điều kiện，(就) + kết quả", "如果 nêu giả định; 就 thường đứng trước kết quả để nối hai vế điều kiện – kết quả.", "如果你喜欢，我就把地址发给你。", "Rúguǒ nǐ xǐhuan, wǒ jiù bǎ dìzhǐ fā gěi nǐ.", "Nếu bạn thích, tôi sẽ gửi địa chỉ cho bạn."],
+      ["Nêu điều kiện với 如果……(的话)……", "如果 + điều kiện (+ 的话)，(就) + kết quả", "如果 nêu giả định; 的话 có thể khép vế điều kiện, còn 就 thường đứng trước kết quả.", "如果你喜欢的话，我就把地址发给你。", "Rúguǒ nǐ xǐhuan de huà, wǒ jiù bǎ dìzhǐ fā gěi nǐ.", "Nếu bạn thích thì tôi sẽ gửi địa chỉ cho bạn."],
       ["Bổ ngữ xu hướng kép", "Động từ + 上来 / 下去 / 进来 / 出去…", "Bổ ngữ xu hướng kép kết hợp hướng đi với 来 hoặc 去 để nói hướng chuyển động so với vị trí người nói.", "请把行李搬上来。", "Qǐng bǎ xíngli bān shànglái.", "Xin mang hành lý lên đây."]
     ]),
     questions: [
@@ -185,7 +185,7 @@ export const lessonContentsVolume2Part1: LessonContent[] = [
     ]),
     grammar: grammar([
       ["Nhận xét với tính từ lặp cấu trúc", "Tính từ + 是 + tính từ，nhưng / 可是……", "Lặp lại tính từ để thừa nhận một đặc điểm, rồi nêu thêm nhận xét hoặc điều kiện khác.", "裙子漂亮是漂亮，就是有点儿贵。", "Qúnzi piàoliang shì piàoliang, jiùshì yǒudiǎnr guì.", "Váy đẹp thì đẹp, chỉ là hơi đắt."],
-      ["So sánh tương đồng với 像……一样", "A + 像 + B + 一样 + tính từ / động từ tâm lý", "Diễn tả A và B giống nhau ở đặc điểm hoặc trạng thái được nêu.", "这条裙子像那条一样合适。", "Zhè tiáo qúnzi xiàng nà tiáo yíyàng héshì.", "Chiếc váy này vừa giống chiếc kia."],
+      ["So sánh tương đồng với 像……一样", "A + 像 + B + 一样 + tính từ / động từ tâm lý", "Diễn tả A và B giống nhau ở đặc điểm hoặc trạng thái được nêu.", "这条裙子像那条一样合适。", "Zhè tiáo qúnzi xiàng nà tiáo yíyàng héshì.", "Chiếc váy này cũng phù hợp như chiếc kia."],
       ["又 + động từ nói hành động lặp lại", "Chủ ngữ + 又 + động từ", "又 đứng trước động từ để nói hành động đã lặp lại hoặc lặp lại trong một tình huống được nói đến; phân biệt với 再 thường dùng cho lần lặp trong tương lai.", "我又忘记带钥匙了。", "Wǒ yòu wàngjì dài yàoshi le.", "Tôi lại quên mang chìa khóa rồi."]
     ]),
     questions: [

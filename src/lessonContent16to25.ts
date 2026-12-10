@@ -318,7 +318,7 @@ export const lessonContents16to25: Record<number, LessonContent> = {
       v(22,'dianti','电梯','diàntī','thang máy','danh từ','电梯在前面。','Diàntī zài qiánmiàn.','Thang máy ở phía trước.')
     ],
     grammar: [
-      { title: '22.1 Phủ định toàn phần với 一…也/都不…', pattern: '一 + lượng từ + danh từ + 也/都 + 不 + động từ', explanation: 'Cấu trúc nhấn mạnh hoàn toàn không có hoặc không làm việc gì.', example: '今天一间空房也没有。', examplePinyin: 'Jīntiān yì jiān kōng fáng yě méiyǒu.', exampleMeaning: 'Hôm nay không còn một phòng trống nào.' },
+      { title: '22.1 Phủ định toàn phần với 一…也/都不/没…', pattern: '一 + lượng từ + danh từ + 也/都 + 不 / 没(有) + động từ', explanation: 'Cấu trúc nhấn mạnh hoàn toàn không có hoặc không làm việc gì; 没有 thường dùng khi nói không có sự vật nào.', example: '今天一间空房也没有。', examplePinyin: 'Jīntiān yì jiān kōng fáng yě méiyǒu.', exampleMeaning: 'Hôm nay không còn một phòng trống nào.' },
       { title: '22.2 Mốc bắt đầu với 从…起', pattern: '从 + mốc thời gian + 起', explanation: '从…起 diễn tả “kể từ” một mốc thời gian hoặc địa điểm.', example: '从今天起，我住三天。', examplePinyin: 'Cóng jīntiān qǐ, wǒ zhù sān tiān.', exampleMeaning: 'Kể từ hôm nay, tôi ở ba ngày.' },
       { title: '22.3 Bổ ngữ xu hướng đơn', pattern: 'Động từ + 来 / 去', explanation: '来 và 去 đứng sau động từ để chỉ hướng về phía người nói hoặc đi xa người nói.', example: '请把护照拿出来。', examplePinyin: 'Qǐng bǎ hùzhào ná chūlái.', exampleMeaning: 'Xin lấy hộ chiếu ra.' },
       { title: '22.4 吧 để đề nghị nhẹ nhàng', pattern: 'Câu đề nghị + 吧', explanation: '吧 ở cuối câu làm lời gợi ý hoặc đề nghị nhẹ hơn.', example: '我们先入住吧。', examplePinyin: 'Wǒmen xiān rùzhù ba.', exampleMeaning: 'Chúng ta nhận phòng trước nhé.' }

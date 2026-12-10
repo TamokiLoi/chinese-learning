@@ -33,11 +33,15 @@ export type GrammarPoint = {
 
 export type QuizQuestion = {
   id: string;
+  kind?: "choice" | "listening" | "pinyin" | "ordering";
   prompt: string;
   pinyin: string;
   options: string[];
   answer: string;
   feedback: string;
+  audioText?: string;
+  targetHanzi?: string;
+  orderTokens?: Array<{ id: string; text: string }>;
 };
 
 export type LessonContent = {
@@ -74,7 +78,7 @@ const lessonTwoVocabulary: VocabularyItem[] = [
   { id: "ec1-lesson2-bu", hanzi: "不", pinyin: "bù", meaning: "không", partOfSpeech: "phó từ phủ định", example: "我不做老师。", examplePinyin: "Wǒ bú zuò lǎoshī.", exampleMeaning: "Tôi không làm giáo viên." },
   { id: "ec1-lesson2-gongzuo", hanzi: "工作", pinyin: "gōngzuò", meaning: "công việc; làm việc", partOfSpeech: "danh từ, động từ", example: "你做什么工作？", examplePinyin: "Nǐ zuò shénme gōngzuò?", exampleMeaning: "Bạn làm nghề gì?" },
   { id: "ec1-lesson2-zhiyuan", hanzi: "职员", pinyin: "zhíyuán", meaning: "nhân viên văn phòng", partOfSpeech: "danh từ", example: "我是职员。", examplePinyin: "Wǒ shì zhíyuán.", exampleMeaning: "Tôi là nhân viên văn phòng." },
-  { id: "ec1-lesson2-duo", hanzi: "多", pinyin: "duō", meaning: "nhiều; bao nhiêu", partOfSpeech: "đại từ, phó từ", example: "你多大？", examplePinyin: "Nǐ duō dà?", exampleMeaning: "Bạn bao nhiêu tuổi?" },
+  { id: "ec1-lesson2-duo", hanzi: "多", pinyin: "duō", meaning: "chỉ mức độ; dùng trong câu hỏi tuổi 多大", partOfSpeech: "đại từ, phó từ", example: "你多大？", examplePinyin: "Nǐ duō dà?", exampleMeaning: "Bạn bao nhiêu tuổi?" },
   { id: "ec1-lesson2-da", hanzi: "大", pinyin: "dà", meaning: "to, lớn", partOfSpeech: "tính từ", example: "弟弟六岁，不大。", examplePinyin: "Dìdi liù suì, bú dà.", exampleMeaning: "Em trai sáu tuổi, còn nhỏ." },
   { id: "ec1-lesson2-sui", hanzi: "岁", pinyin: "suì", meaning: "tuổi", partOfSpeech: "danh từ", example: "爸爸五十四岁。", examplePinyin: "Bàba wǔshísì suì.", exampleMeaning: "Bố 54 tuổi." },
   { id: "ec1-lesson2-jia", hanzi: "家", pinyin: "jiā", meaning: "nhà, gia đình", partOfSpeech: "danh từ", example: "你家有几口人？", examplePinyin: "Nǐ jiā yǒu jǐ kǒu rén?", exampleMeaning: "Nhà bạn có mấy người?" },
@@ -158,7 +162,7 @@ export const lessonContent: Record<number, LessonContent> = {
     title: "Tên của bạn là gì?",
     titleChinese: "你叫什么名字？",
     topic: "Chào hỏi và giới thiệu",
-    objectives: ["Chào hỏi khi gặp lần đầu.", "Hỏi và nói tên của mình.", "Hỏi lại bằng 呢."],
+    objectives: ["Chào hỏi khi gặp lần đầu.", "Hỏi và nói tên của mình.", "Dùng 的 để nói sở hữu, 是 để giới thiệu và 呢 để hỏi lại."],
     dialogue: [
       { speaker: "A", hanzi: "你好！", pinyin: "Nǐ hǎo!", meaning: "Chào bạn!" },
       { speaker: "B", hanzi: "你好！你叫什么名字？", pinyin: "Nǐ hǎo! Nǐ jiào shénme míngzi?", meaning: "Chào bạn! Bạn tên gì?" },
@@ -166,14 +170,48 @@ export const lessonContent: Record<number, LessonContent> = {
       { speaker: "B", hanzi: "我叫美玲。很高兴认识你。", pinyin: "Wǒ jiào Měilíng. Hěn gāoxìng rènshi nǐ.", meaning: "Mình tên Mỹ Linh. Rất vui được làm quen với bạn." }
     ],
     vocabulary: lessonOneVocabulary,
-    grammar: [{
-      title: "Hỏi tên với 什么",
-      pattern: "你叫什么名字？",
-      explanation: "什么 dùng để hỏi thông tin chưa biết. Trong câu này, 什么 đứng trước 名字.",
-      example: "你叫什么名字？",
-      examplePinyin: "Nǐ jiào shénme míngzi?",
-      exampleMeaning: "Bạn tên gì?"
-    }],
+    grammar: [
+      {
+        title: "Hỏi tên với 什么",
+        pattern: "你 + 叫 + 什么 + 名字？",
+        explanation: "什么 hỏi thông tin chưa biết và đứng trước 名字 trong câu hỏi tên.",
+        example: "你叫什么名字？",
+        examplePinyin: "Nǐ jiào shénme míngzi?",
+        exampleMeaning: "Bạn tên gì?"
+      },
+      {
+        title: "Nói sở hữu với 的",
+        pattern: "Người sở hữu + 的 + danh từ",
+        explanation: "的 nối người sở hữu với vật hoặc thông tin thuộc về họ.",
+        example: "这是我朋友的书。",
+        examplePinyin: "Zhè shì wǒ péngyou de shū.",
+        exampleMeaning: "Đây là sách của bạn tôi."
+      },
+      {
+        title: "Dùng 呢 để hỏi lại",
+        pattern: "Danh từ / đại từ + 呢？",
+        explanation: "呢 đặt cuối câu hỏi ngắn để hỏi tiếp về người nghe, thường dịch là ‘còn… thì sao?’. ",
+        example: "你呢？",
+        examplePinyin: "Nǐ ne?",
+        exampleMeaning: "Còn bạn thì sao?"
+      },
+      {
+        title: "Giới thiệu bằng 是",
+        pattern: "Chủ ngữ + 是 + danh từ / cụm danh từ",
+        explanation: "是 nối người hoặc vật với thông tin nhận diện, như tên hoặc quốc tịch.",
+        example: "我是越南人。",
+        examplePinyin: "Wǒ shì Yuènán rén.",
+        exampleMeaning: "Tôi là người Việt Nam."
+      },
+      {
+        title: "Hỏi tuổi với 多大",
+        pattern: "Chủ ngữ + 多大？",
+        explanation: "多大 dùng để hỏi tuổi trong giao tiếp thông thường.",
+        example: "你多大？",
+        examplePinyin: "Nǐ duō dà?",
+        exampleMeaning: "Bạn bao nhiêu tuổi?"
+      }
+    ],
     questions: [{
       id: "name-word",
       prompt: "你叫 ___ 名字？",
@@ -275,7 +313,8 @@ export const lessonContent: Record<number, LessonContent> = {
       { title: "Lượng từ 本 và 个", pattern: "Số từ + lượng từ + danh từ", explanation: "本 dùng với sách; 个 là lượng từ phổ biến cho nhiều danh từ. 这/那 thường đi với lượng từ trước danh từ.", example: "这是一本书，那是一个包。", examplePinyin: "Zhè shì yì běn shū, nà shì yí ge bāo.", exampleMeaning: "Đây là một quyển sách, kia là một cái túi." },
       { title: "Nói vị trí với 在", pattern: "Chủ ngữ + 在 + nơi chốn", explanation: "在 nối người hoặc vật với vị trí của nó.", example: "包在桌子上。", examplePinyin: "Bāo zài zhuōzi shàng.", exampleMeaning: "Túi ở trên bàn." },
       { title: "Hỏi vị trí với 哪儿", pattern: "Danh từ + 在哪儿？", explanation: "哪儿 hỏi địa điểm; 在 đứng trước 哪儿 trong câu hỏi vị trí.", example: "你的包在哪儿？", examplePinyin: "Nǐ de bāo zài nǎr?", exampleMeaning: "Túi của bạn ở đâu?" },
-      { title: "Hỏi người và sở hữu với 谁", pattern: "谁？ / 谁的 + danh từ", explanation: "谁 hỏi người nào; 谁的 hỏi đồ vật thuộc về ai.", example: "这是谁的书？", examplePinyin: "Zhè shì shéi de shū?", exampleMeaning: "Đây là sách của ai?" }
+      { title: "Hỏi người và sở hữu với 谁", pattern: "谁？ / 谁的 + danh từ", explanation: "谁 hỏi người nào; 谁的 hỏi đồ vật thuộc về ai.", example: "这是谁的书？", examplePinyin: "Zhè shì shéi de shū?", exampleMeaning: "Đây là sách của ai?" },
+      { title: "Nhận diện bằng 是", pattern: "Chủ ngữ + 是 + danh từ", explanation: "是 nối chủ ngữ với danh từ dùng để nhận diện người hoặc vật.", example: "这是一本书。", examplePinyin: "Zhè shì yì běn shū.", exampleMeaning: "Đây là một quyển sách." }
     ],
     questions: [
       { id: "table-exists", prompt: "桌子上 ___ 一本书。", pinyin: "Zhuōzi shàng ___ yì běn shū.", options: ["有", "在", "谁"], answer: "有", feedback: "有 diễn tả trên bàn đang có một quyển sách." },
@@ -358,6 +397,130 @@ const lessonContentsVolume2 = Object.fromEntries(
 ) as Record<number, LessonContent>;
 
 Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2);
+
+function cleanSentence(text: string) {
+  return text.replace(/[，。！？、；：“”‘’（）,.!?;:'"()\s]/g, "");
+}
+
+function sentenceChunks(sentence: string, dictionary: string[]) {
+  const units: string[] = [];
+  const words = dictionary.filter((candidate) => candidate.length > 1);
+  const Segmenter = (Intl as unknown as {
+    Segmenter?: new (locale: string, options: { granularity: "word" }) => {
+      segment: (value: string) => Iterable<{ segment: string; index: number }>;
+    };
+  }).Segmenter;
+  const lexicalSegments = Segmenter
+    ? [...new Segmenter("zh-CN", { granularity: "word" }).segment(sentence)]
+    : [];
+  for (let index = 0; index < sentence.length;) {
+    const word = words.find((candidate) => sentence.startsWith(candidate, index));
+    if (word) {
+      units.push(word);
+      index += word.length;
+    } else {
+      const segment = lexicalSegments.find((candidate) => candidate.index === index)?.segment;
+      const unit = segment || sentence[index];
+      units.push(unit);
+      index += unit.length;
+    }
+  }
+  return units;
+}
+
+function createLessonPractice(lesson: LessonContent, allDialogueSentences: Array<{ hanzi: string; meaning: string }>): QuizQuestion[] {
+  const ownSentences = lesson.dialogue
+    .map((line) => ({ hanzi: line.hanzi, meaning: line.meaning }))
+    .filter((line) => cleanSentence(line.hanzi).length >= 4);
+  const listeningTarget = ownSentences[lesson.number % ownSentences.length] ?? allDialogueSentences[lesson.number % allDialogueSentences.length];
+  const listeningOptions = [listeningTarget.hanzi];
+  for (let offset = 1; listeningOptions.length < 3 && offset < allDialogueSentences.length; offset += 1) {
+    const candidate = allDialogueSentences[(lesson.number * 7 + offset) % allDialogueSentences.length]?.hanzi;
+    if (candidate && !listeningOptions.includes(candidate)) listeningOptions.push(candidate);
+  }
+  if (lesson.number % 2) listeningOptions.reverse();
+
+  const pinyinWord = lesson.vocabulary.find((word) => /^[\u3400-\u9fff]+$/u.test(word.hanzi)) ?? lesson.vocabulary[0];
+  const dictionary = [...new Set([
+    ...Object.values(lessonContent).flatMap((item) => item.vocabulary.map((word) => cleanSentence(word.hanzi))),
+    "我们", "他们", "你们", "美玲", "很高兴", "三口人", "什么名字", "多少钱", "一斤", "因为", "所以", "但是", "今天", "现在", "什么", "怎么", "可以", "喜欢", "觉得", "知道", "没有", "不是", "一起", "一下", "时候", "这个", "那个", "这里", "那里", "哪里", "多少", "请问", "谢谢", "再见", "不客气", "没关系", "一边", "如果", "然后", "已经", "正在"
+  ].filter((word) => word.length > 1))].sort((left, right) => right.length - left.length);
+  const orderingClauses = lesson.dialogue.flatMap((line) =>
+    line.hanzi.split(/[，。！？；,.!?;]+/u).map((clause) => ({ hanzi: cleanSentence(clause), meaning: line.meaning, sentence: cleanSentence(clause) }))
+  ).filter((line) => line.sentence.length >= 5 && line.sentence.length <= 18);
+  const orderingTarget = orderingClauses
+    .sort((left, right) => Math.abs(left.sentence.length - 9) - Math.abs(right.sentence.length - 9))[0]
+    ?? { hanzi: cleanSentence(listeningTarget.hanzi), meaning: listeningTarget.meaning, sentence: cleanSentence(listeningTarget.hanzi) };
+  const orderedChunks = sentenceChunks(orderingTarget.sentence, dictionary);
+  const orderTokens = orderedChunks.map((text, index) => ({ id: String(index), text }));
+  let scrambledTokens = [...orderTokens];
+  const shift = lesson.number % Math.max(scrambledTokens.length, 1);
+  scrambledTokens = [...scrambledTokens.slice(shift), ...scrambledTokens.slice(0, shift)];
+  if (lesson.number % 2) scrambledTokens.reverse();
+  if (scrambledTokens.every((token, index) => token.id === orderTokens[index]?.id)) scrambledTokens.reverse();
+
+  return [
+    {
+      id: `${lesson.id}-listen`, kind: "listening", prompt: "Nghe câu tiếng Trung rồi chọn câu bạn vừa nghe.", pinyin: "",
+      audioText: listeningTarget.hanzi, options: listeningOptions, answer: listeningTarget.hanzi,
+      feedback: `Nghe đúng: ${listeningTarget.hanzi} — ${listeningTarget.meaning}`
+    },
+    {
+      id: `${lesson.id}-pinyin`, kind: "pinyin", prompt: "Nhập pinyin của từ này. Có thể dùng dấu thanh hoặc số thanh.", pinyin: "",
+      targetHanzi: pinyinWord.hanzi, options: [], answer: pinyinWord.pinyin,
+      feedback: `Chính xác: ${pinyinWord.hanzi} đọc là ${pinyinWord.pinyin}.`
+    },
+    {
+      id: `${lesson.id}-order`, kind: "ordering", prompt: "Chạm các cụm từ theo đúng thứ tự để ghép thành câu.", pinyin: "",
+      orderTokens: scrambledTokens, options: [], answer: orderTokens.map((token) => token.id).join("|"),
+      feedback: `Đúng rồi: ${orderingTarget.hanzi} — ${orderingTarget.meaning}`
+    }
+  ];
+}
+
+function pinyinSignature(value: string, omitTones = false) {
+  const normalized = value.toLocaleLowerCase("vi").normalize("NFD");
+  const syllables: string[] = [];
+  let current = "";
+  let tone = "5";
+  const finishSyllable = () => {
+    if (current) syllables.push(current + (omitTones ? "" : tone));
+    current = "";
+    tone = "5";
+  };
+  for (const char of normalized) {
+    if (/[\u0304\u0301\u030c\u0300]/u.test(char)) {
+      tone = char === "\u0304" ? "1" : char === "\u0301" ? "2" : char === "\u030c" ? "3" : "4";
+    } else if (char === "\u0308") {
+      current = current.replace(/u$/u, "v");
+    } else if (/[a-zvü]/u.test(char)) {
+      current += char === "ü" ? "v" : char;
+    } else if (/[1-5]/u.test(char) && current) {
+      tone = char;
+      finishSyllable();
+    } else {
+      finishSyllable();
+    }
+  }
+  finishSyllable();
+  return syllables.join(" ");
+}
+
+export function isQuizAnswerCorrect(question: QuizQuestion, submitted: string | undefined) {
+  if (!submitted) return false;
+  if (question.kind === "pinyin") {
+    const actual = pinyinSignature(submitted);
+    return actual === pinyinSignature(question.answer) || pinyinSignature(submitted, true) === pinyinSignature(question.answer, true);
+  }
+  return submitted === question.answer;
+}
+
+const allDialogueSentences = Object.values(lessonContent).flatMap((lesson) =>
+  lesson.dialogue.map((line) => ({ hanzi: line.hanzi, meaning: line.meaning }))
+);
+for (const lesson of Object.values(lessonContent)) {
+  lesson.questions = [...lesson.questions, ...createLessonPractice(lesson, allDialogueSentences)];
+}
 
 export const lessons = Object.values(lessonContent)
   .sort((a, b) => a.number - b.number)
