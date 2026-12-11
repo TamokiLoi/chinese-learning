@@ -82,7 +82,6 @@ button:disabled { cursor: default; }
 .theme-mode-option > span { flex: 1; }
 .theme-mode-option:hover, .theme-mode-option.selected { background: var(--purple-soft); color: var(--purple); }
 .level-pill { padding: 5px 8px; border-radius: 5px; background: #f5f2ff; color: var(--purple); font-size: 9px; font-weight: 800; letter-spacing: .06em; }
-.avatar { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-family: "Microsoft YaHei", sans-serif; font-size: 14px; }
 .content { width: min(100%, 1152px); margin: 0 auto; padding: 34px 32px 54px; }
 .page-heading { margin-bottom: 24px; }
 .page-heading .eyebrow { margin: 0 0 7px; color: var(--purple); }
@@ -846,7 +845,6 @@ html.dark .note-example .hanzi { color: #e5dcff; }
   .topbar-meta { gap: 5px; }
   .theme-mode-trigger { width: 30px; height: 30px; }
   .level-pill { padding: 4px 6px; font-size: 8px; }
-  .avatar { width: 27px; height: 27px; }
   .content { padding: 21px 13px 25px; }
   .page-heading { margin-bottom: 17px; }
   h1 { font-size: 27px; }

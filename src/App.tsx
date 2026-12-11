@@ -746,7 +746,6 @@ export default function App() {
           <div className="topbar-meta">
             <ThemeModeMenu value={themeMode} onChange={setThemeMode} />
             {["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span>}
-            <span className="avatar">安</span>
           </div>
         </header>
 
