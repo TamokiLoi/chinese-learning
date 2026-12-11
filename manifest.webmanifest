@@ -1,7 +1,7 @@
 {
-  "name": "Hán Nhẫn · Học tiếng Trung",
-  "short_name": "Hán Nhẫn",
-  "description": "Hán Nhẫn · Học tiếng Trung mỗi ngày, dành cho người Việt.",
+  "name": "Hanyu Nin · Học tiếng Trung",
+  "short_name": "Hanyu Nin",
+  "description": "Hanyu Nin · Học tiếng Trung mỗi ngày, dành cho người Việt.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
