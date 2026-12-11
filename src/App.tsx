@@ -15,6 +15,7 @@ import {
   Headphones,
   House,
   Layers3,
+  Menu,
   Monitor,
   Moon,
   Search,
@@ -314,6 +315,9 @@ function IconButton({
 
 function ThemeModeMenu({ value, onChange }: { value: ThemeMode; onChange: (mode: ThemeMode) => void }) {
   const [open, setOpen] = useState(false);
+  const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+    typeof window !== "undefined" && (window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false)
+  );
   const menuRef = useRef<HTMLDivElement>(null);
   const options: Array<{ value: ThemeMode; label: string; Icon: typeof Monitor }> = [
     { value: "system", label: "Theo hệ thống", Icon: Monitor },
@@ -321,7 +325,20 @@ function ThemeModeMenu({ value, onChange }: { value: ThemeMode; onChange: (mode:
     { value: "dark", label: "Tối", Icon: Moon }
   ];
   const selected = options.find((option) => option.value === value) ?? options[0];
-  const SelectedIcon = selected.Icon;
+  const isDark = value === "dark" || (value === "system" && systemPrefersDark);
+  const ThemeIcon = isDark ? Moon : Sun;
+
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return;
+    const onChangeSystemTheme = (event: MediaQueryListEvent) => setSystemPrefersDark(event.matches);
+    if (typeof media.addEventListener === "function") media.addEventListener("change", onChangeSystemTheme);
+    else media.addListener(onChangeSystemTheme);
+    return () => {
+      if (typeof media.removeEventListener === "function") media.removeEventListener("change", onChangeSystemTheme);
+      else media.removeListener(onChangeSystemTheme);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -342,7 +359,7 @@ function ThemeModeMenu({ value, onChange }: { value: ThemeMode; onChange: (mode:
   return (
     <div className="theme-mode-menu" ref={menuRef}>
       <button className="theme-mode-trigger" type="button" aria-label={`Giao diện: ${selected.label}`} title={`Giao diện: ${selected.label}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
-        <SelectedIcon size={17} />
+        <ThemeIcon size={17} />
       </button>
       {open && <div className="theme-mode-popover" role="group" aria-label="Chọn giao diện">
         <span className="theme-mode-title">Giao diện</span>
@@ -400,6 +417,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [lessonStep, setLessonStep] = useState<LessonStep>("vocabulary");
   const [focusExercise, setFocusExercise] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarCollapsed);
   const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
   const [progress, setProgress] = useState<Progress>(loadProgress);
@@ -471,6 +489,20 @@ export default function App() {
       // Keep the selected appearance for this session when storage is unavailable.
     }
   }, [themeMode]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -550,6 +582,7 @@ export default function App() {
 
   function changePage(nextPage: Page) {
     if (nextPage === "grammar" || nextPage === "pronunciation") recordStudyActivity();
+    setMobileNavOpen(false);
     setPage(nextPage);
     setVoiceMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -707,7 +740,8 @@ export default function App() {
 
   return (
     <div className={classNames("app-shell", sidebarCollapsed && "sidebar-collapsed")}>
-      <aside className="sidebar">
+      {mobileNavOpen && <button className="mobile-nav-backdrop" type="button" aria-label="Đóng menu" onClick={() => setMobileNavOpen(false)} />}
+      <aside className={classNames("sidebar", mobileNavOpen && "mobile-open")}>
         <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
           <span className="brand-mark"><img src={appBrandMark} alt="" /></span>
           <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
@@ -738,6 +772,7 @@ export default function App() {
 
       <div className="main-frame">
         <header className="topbar">
+          <button className="mobile-menu-trigger" type="button" aria-label={mobileNavOpen ? "Đóng menu" : "Mở menu"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((current) => !current)}><Menu size={22} /></button>
           <a className="brand mobile-brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
             <span className="brand-mark"><img src={appBrandMark} alt="" /></span>
             <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
@@ -746,6 +781,7 @@ export default function App() {
           <div className="topbar-meta">
             <ThemeModeMenu value={themeMode} onChange={setThemeMode} />
             {["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span>}
+            <a className="mobile-home-icon" href="#home" aria-label={`${APP_NAME} · Trang chủ`} onClick={(event) => { event.preventDefault(); changePage("home"); }}><img src={appBrandMark} alt="" /></a>
           </div>
         </header>
 
