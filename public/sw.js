@@ -1,11 +1,12 @@
-const CACHE_NAME = "chinese-learning-shell-v4";
+const CACHE_NAME = "chinese-learning-shell-v5";
 const BASE_PATH = new URL("./", self.location.href).pathname;
 const SHELL_FILES = [
   BASE_PATH,
   `${BASE_PATH}index.html`,
   `${BASE_PATH}manifest.webmanifest`,
-  `${BASE_PATH}favicon.svg`,
-  `${BASE_PATH}nihongo-mark.png`,
+  `${BASE_PATH}pwa-icon-192.png`,
+  `${BASE_PATH}pwa-icon-512.png`,
+  `${BASE_PATH}pwa-icon-512-maskable.png`,
 ];
 
 self.addEventListener("install", (event) => {

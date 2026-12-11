@@ -29,7 +29,7 @@ import { pronunciationLessons, type PronunciationLesson } from "./pronunciationC
 import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
-const nihongoBrandMark = `${import.meta.env.BASE_URL}nihongo-mark.png`;
+const appBrandMark = `${import.meta.env.BASE_URL}pwa-icon-192.png`;
 
 const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh}-*.jpg", {
   eager: true,
@@ -62,6 +62,8 @@ const STUDY_DATES_KEY = "chinese-learning.study-dates.v1";
 const SIDEBAR_COLLAPSED_KEY = "chinese-learning.sidebar-collapsed.v1";
 const THEME_MODE_STORAGE_KEY = "chinese-learning.theme-mode.v1";
 type ThemeMode = "system" | "light" | "dark";
+const APP_NAME = "Hán Nhẫn";
+const APP_TAGLINE = "Học tiếng Trung mỗi ngày";
 const lessonSteps: Array<{ id: LessonStep; label: string }> = [
   { id: "vocabulary", label: "Từ vựng" },
   { id: "grammar", label: "Ngữ pháp" },
@@ -707,8 +709,8 @@ export default function App() {
     <div className={classNames("app-shell", sidebarCollapsed && "sidebar-collapsed")}>
       <aside className="sidebar">
         <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
-          <span className="brand-mark"><img src={nihongoBrandMark} alt="" /></span>
-          <span><strong>Chinese Learning</strong><small>Tiếng Trung mỗi ngày</small></span>
+          <span className="brand-mark"><img src={appBrandMark} alt="" /></span>
+          <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
         </a>
         <nav className="main-nav" aria-label="Điều hướng chính">
           <NavItem active={page === "home"} label="Trang chủ" onClick={() => changePage("home")}><House /></NavItem>
@@ -730,12 +732,16 @@ export default function App() {
           <button className="sidebar-collapse-button" type="button" aria-label={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} title={sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((current) => !current)}>
             <ChevronRight className={classNames("sidebar-collapse-icon", !sidebarCollapsed && "expanded" )} size={16} /><span>{sidebarCollapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}</span>
           </button>
-          <p className="sidebar-copyright">© {new Date().getFullYear()} · Chinese Learning</p>
+          <p className="sidebar-copyright">© {new Date().getFullYear()} · {APP_NAME}</p>
         </div>
       </aside>
 
       <div className="main-frame">
         <header className="topbar">
+          <a className="brand mobile-brand" href="#home" onClick={(event) => { event.preventDefault(); changePage("home"); }}>
+            <span className="brand-mark"><img src={appBrandMark} alt="" /></span>
+            <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
+          </a>
           <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>Emotional Chinese · {bookTitle(selectedBookId).split(" · ")[0]}</strong></div>
           <div className="topbar-meta"><ThemeModeMenu value={themeMode} onChange={setThemeMode} /><span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span><span className="avatar">安</span></div>
         </header>
@@ -1218,7 +1224,7 @@ function ToolsPage({ progress, studyDates, totalLessons, totalVocabulary, onOpen
       if (payload.version === 2) onRestoreStudyDates(cleanStudyDates(payload.studyDates));
       setBackupMessage("Đã gộp tiến độ hợp lệ từ bản sao lưu vào dữ liệu hiện tại.");
     } catch {
-      setBackupMessage("Tệp không đúng định dạng bản sao lưu của Chinese Learning.");
+      setBackupMessage(`Tệp không đúng định dạng bản sao lưu của ${APP_NAME}.`);
     }
     event.target.value = "";
   }
