@@ -29,7 +29,7 @@ import { pronunciationLessons, type PronunciationLesson } from "./pronunciationC
 import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
-const appBrandMark = `${import.meta.env.BASE_URL}pwa-icon-192.png`;
+const appBrandMark = `${import.meta.env.BASE_URL}hanyu-nin-icon-192.png`;
 
 const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh}-*.jpg", {
   eager: true,

@@ -1,8 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <filter id="purple-logo" color-interpolation-filters="sRGB">
-      <feColorMatrix type="hueRotate" values="250" />
-    </filter>
-  </defs>
-  <image href="./nihongo-mark.png" width="128" height="128" filter="url(#purple-logo)" />
+  <image href="./hanyu-nin-icon-192.png" width="128" height="128" />
 </svg>
