@@ -62,7 +62,7 @@ const STUDY_DATES_KEY = "chinese-learning.study-dates.v1";
 const SIDEBAR_COLLAPSED_KEY = "chinese-learning.sidebar-collapsed.v1";
 const THEME_MODE_STORAGE_KEY = "chinese-learning.theme-mode.v1";
 type ThemeMode = "system" | "light" | "dark";
-const APP_NAME = "Hanzi Ren";
+const APP_NAME = "Hanyu Nin";
 const APP_TAGLINE = "Học tiếng Trung mỗi ngày";
 const lessonSteps: Array<{ id: LessonStep; label: string }> = [
   { id: "vocabulary", label: "Từ vựng" },
