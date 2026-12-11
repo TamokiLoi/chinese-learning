@@ -975,6 +975,22 @@ function HomePage({
   return (
     <>
       <PageHeading eyebrow="CHÀO BẠN, AN" title="Mỗi ngày một chút." description="Bắt đầu với những câu tiếng Trung đầu tiên của bạn." />
+      <section className="streak-card home-streak-card" aria-label="Chuỗi học liên tiếp">
+        <div className="streak-overview">
+          <div className="streak-card-heading"><span><Flame size={17} /> Chuỗi học liên tiếp</span><span className="streak-calendar-icon"><CalendarDays size={15} /></span></div>
+          <div className="streak-count"><strong>{currentStreak}</strong><span>ngày</span></div>
+          <p>{currentStreak ? "Tuyệt! Hãy giữ nhịp học hôm nay." : "Học một chút hôm nay để bắt đầu chuỗi."}</p>
+        </div>
+        <div className="streak-details">
+          <div className="streak-week" aria-label="Hoạt động trong tuần">
+            {weekDays.map((day) => <div className={classNames("streak-day", studyDateSet.has(day.key) && "studied", day.key === today && "today")} key={day.key}>
+              <span>{day.label}</span><strong>{studyDateSet.has(day.key) ? <Check size={13} /> : day.number}</strong>
+            </div>)}
+          </div>
+          <button className="primary-button streak-start-button" type="button" onClick={onOpenLesson}>{currentStreak ? "Học tiếp" : "Bắt đầu ngay"}<ArrowRight size={16} /></button>
+          <div className="streak-best">Kỷ lục cá nhân <strong>{bestStreak} ngày</strong></div>
+        </div>
+      </section>
       <section className="book-shelf" aria-labelledby="book-shelf-title">
         <div className="section-heading book-shelf-heading">
           <div><p className="eyebrow">BỘ GIÁO TRÌNH</p><h2 id="book-shelf-title">Emotional Chinese</h2><p>Ba tập học từ chủ đề đời thường đến các chủ đề rộng hơn.</p></div>
@@ -1051,21 +1067,6 @@ function HomePage({
         </div>
 
         <aside className="home-side-column">
-          <section className="streak-card" aria-label="Chuỗi học liên tiếp">
-            <div className="streak-card-heading"><span><Flame size={17} /> Chuỗi học liên tiếp</span><span className="streak-calendar-icon"><CalendarDays size={15} /></span></div>
-            <div className="streak-count"><strong>{currentStreak}</strong><span>ngày</span></div>
-            <p>{currentStreak ? "Tuyệt! Hãy giữ nhịp học hôm nay." : "Học một chút hôm nay để bắt đầu chuỗi."}</p>
-            <div className="streak-week" aria-label="Hoạt động trong tuần">
-              {weekDays.map((day) => <div className={classNames("streak-day", studyDateSet.has(day.key) && "studied", day.key === today && "today")} key={day.key}>
-                <span>{day.label}</span><strong>{studyDateSet.has(day.key) ? <Check size={13} /> : day.number}</strong>
-              </div>)}
-            </div>
-            <button className="primary-button streak-start-button" type="button" onClick={onOpenLesson}>{currentStreak ? "Học tiếp" : "Bắt đầu ngay"}<ArrowRight size={16} /></button>
-            <div className="streak-best">Kỷ lục cá nhân <strong>{bestStreak} ngày</strong></div>
-          </section>
-
-
-
           <section className="panel exercise-summary">
             <div className="section-heading"><div><p className="eyebrow">LUYỆN TẬP TIẾP THEO</p><h2>{bookVolumeLabel(lessonBookId(nextLesson))} · Bài {lessonBookNumber(nextLesson)} · {nextLesson.questions.length} câu</h2></div><ClipboardCheck size={19} className="purple-icon" /></div>
             <p>Bài tập nằm cùng bài học; câu trả lời sẽ được lưu để bạn tiếp tục sau.</p>

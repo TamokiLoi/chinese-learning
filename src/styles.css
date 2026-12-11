@@ -165,7 +165,9 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .progress-caption { display: flex; justify-content: space-between; margin-top: 8px; color: #8a8593; font-size: 9px; }
 .progress-caption strong { color: #554d69; }
 .practice-card { position: relative; min-height: 191px; overflow: hidden; border-radius: 13px; padding: 17px 18px; background: #edebff; }
-.streak-card { display: grid; gap: 10px; border: 1px solid #e8e1f7; border-radius: 14px; padding: 16px; background: linear-gradient(135deg,#f5f2ff 0%,#fff 82%); box-shadow: var(--shadow); }
+.streak-card { display: grid; grid-template-columns: minmax(190px,.72fr) minmax(0,1.5fr); align-items: center; gap: 22px; border: 1px solid #e8e1f7; border-radius: 14px; padding: 18px 21px; background: linear-gradient(135deg,#f5f2ff 0%,#fff 82%); box-shadow: var(--shadow); }
+.streak-overview, .streak-details { display: grid; gap: 10px; min-width: 0; }
+.streak-overview { align-content: center; }
 .streak-card-heading { display: flex; align-items: center; justify-content: space-between; color: #43394a; font-size: 11px; font-weight: 750; }
 .streak-card-heading > span:first-child { display: flex; align-items: center; gap: 8px; }
 .streak-card-heading > span:first-child svg { color: var(--purple); }
@@ -173,15 +175,15 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .streak-count { display: flex; align-items: baseline; gap: 5px; color: #342f43; }
 .streak-count strong { font-size: 24px; letter-spacing: -.04em; }
 .streak-count span { font-size: 12px; font-weight: 700; }
-.streak-card > p { margin: -8px 0 0; color: #76688f; font-size: 10px; }
+.streak-overview > p { margin: -5px 0 0; color: #76688f; font-size: 10px; }
 .streak-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; }
 .streak-day { display: grid; justify-items: center; gap: 6px; color: #918994; font-size: 9px; }
 .streak-day strong { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #e8e3f0; border-radius: 50%; background: #fff; color: #807984; font-size: 10px; font-weight: 600; }
 .streak-day.studied strong { border-color: #cfc4ef; background: #eee9ff; color: var(--purple); }
 .streak-day.today > span { color: var(--purple); font-weight: 800; }
 .streak-day.today strong { outline: 1px solid #8e78dc; outline-offset: 2px; }
-.streak-start-button { width: 100%; min-height: 37px; justify-content: center; border-radius: 20px; font-size: 11px; }
-.streak-best { display: flex; justify-content: space-between; border-top: 1px solid #e8e2f2; padding-top: 8px; color: #8b8290; font-size: 9px; }
+.streak-start-button { width: min(100%,300px); min-height: 37px; justify-self: end; justify-content: center; border-radius: 20px; font-size: 11px; }
+.streak-best { display: flex; width: min(100%,300px); justify-self: end; justify-content: space-between; border-top: 1px solid #e8e2f2; padding-top: 8px; color: #8b8290; font-size: 9px; }
 .streak-best strong { color: #4d4454; }
 .home-slogan-card { position: relative; display: grid; min-height: 144px; align-content: center; justify-items: center; overflow: hidden; border: 1px solid #ece6fb; border-radius: 14px; padding: 20px 15px; background: linear-gradient(135deg,#f3efff,#e9e3ff); text-align: center; }
 .home-slogan-card .slogan-mark { position: absolute; top: 6px; left: 12px; color: #8b76d1; font-size: 33px; font-weight: 800; line-height: 1; }
@@ -617,7 +619,7 @@ html.dark .book-state-note, html.dark .welcome-copy p, html.dark .welcome-footer
 html.dark .muted-count, html.dark .dialogue-badge, html.dark .tone-helper,
 html.dark .lesson-copy small, html.dark .lesson-status, html.dark .progress-caption,
 html.dark .stats-row strong small, html.dark .stats-row > span:not(.stat-divider),
-html.dark .streak-card > p, html.dark .streak-day, html.dark .streak-best,
+html.dark .streak-overview > p, html.dark .streak-day, html.dark .streak-best,
 html.dark .search-results-summary, html.dark .catalog-result-meaning small,
 html.dark .catalog-result-example, html.dark .catalog-result-example small,
 html.dark .grammar-result-card > p, html.dark .search-empty-state,
@@ -863,6 +865,9 @@ html.dark .note-example .hanzi { color: #e5dcff; }
   .mobile-home-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .content { padding: 21px 13px 25px; }
   .page-heading { margin-bottom: 17px; }
+  .home-streak-card { grid-template-columns: minmax(0,1fr); gap: 12px; margin-bottom: 14px; padding: 14px; }
+  .home-streak-card .streak-overview, .home-streak-card .streak-details { gap: 9px; }
+  .home-streak-card .streak-start-button, .home-streak-card .streak-best { width: 100%; }
   h1 { font-size: 27px; }
   .page-description { font-size: 11px; }
   .home-main-column, .home-side-column, .lesson-content-column, .lesson-side-column, .review-side-column { gap: 11px; }
