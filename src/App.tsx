@@ -743,7 +743,11 @@ export default function App() {
             <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
           </a>
           <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>Emotional Chinese · {bookTitle(selectedBookId).split(" · ")[0]}</strong></div>
-          <div className="topbar-meta"><ThemeModeMenu value={themeMode} onChange={setThemeMode} /><span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span><span className="avatar">安</span></div>
+          <div className="topbar-meta">
+            <ThemeModeMenu value={themeMode} onChange={setThemeMode} />
+            {["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">TẬP {bookNumberLabel(selectedBookId)}</span>}
+            <span className="avatar">安</span>
+          </div>
         </header>
 
         <main className="content">
