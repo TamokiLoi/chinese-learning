@@ -1,7 +1,7 @@
 {
-  "name": "Hán Nhẫn · Học tiếng Trung",
-  "short_name": "Hán Nhẫn",
-  "description": "Hán Nhẫn · Học tiếng Trung mỗi ngày, dành cho người Việt.",
+  "name": "Hanzi Ren · Học tiếng Trung",
+  "short_name": "Hanzi Ren",
+  "description": "Hanzi Ren · Học tiếng Trung mỗi ngày, dành cho người Việt.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",

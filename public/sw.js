@@ -1,4 +1,4 @@
-const CACHE_NAME = "chinese-learning-shell-v5";
+const CACHE_NAME = "chinese-learning-shell-v6";
 const BASE_PATH = new URL("./", self.location.href).pathname;
 const SHELL_FILES = [
   BASE_PATH,
