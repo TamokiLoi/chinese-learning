@@ -4,3 +4,8 @@ dist/
 .DS_Store
 Thumbs.db
 /src/assets/books/AUDIO-Tieng Trung Cam Xu/AUDIO/
+
+# Local source libraries (original textbooks and vocabulary workbooks) stay out of the public app repository.
+/src/assets/books/1.GIÁO TRÌNH CHUẨN HSK/
+/src/assets/books/6. Sách Từ Vựng Tiếng Trung/
+/src/assets/books/8. File Từ Vựng Excel 3.0 (11.000 Từ)/

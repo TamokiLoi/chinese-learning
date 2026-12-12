@@ -4,6 +4,7 @@ import { lessonContents16to25 } from "./lessonContent16to25";
 import { lessonContentsVolume2Part1 } from "./lessonContentVolume2Part1";
 import { lessonContentsVolume2Part2 } from "./lessonContentVolume2Part2";
 import { lessonContentsVolume3 } from "./lessonContentVolume3";
+import { newHskCourseLessons } from "./newHskCourse";
 
 export type VocabularyItem = {
   id: string;
@@ -14,6 +15,11 @@ export type VocabularyItem = {
   example: string;
   examplePinyin: string;
   exampleMeaning: string;
+  examples?: Array<{ hanzi: string; pinyin: string; meaning: string }>;
+  sourceLevels?: string[];
+  sourceReferences?: Array<{ level: string; row: number }>;
+  hanviet?: string;
+  englishMeaning?: string;
 };
 
 export type DialogueLine = {
@@ -47,7 +53,7 @@ export type QuizQuestion = {
 
 export type LessonContent = {
   id: string;
-  bookId?: "volume-1" | "volume-2" | "volume-3";
+  bookId?: "volume-1" | "volume-2" | "volume-3" | "hsk-course-1" | "hsk-course-2" | "hsk-course-3";
   bookNumber?: number;
   theoryPageRange?: string;
   workbookPageRange?: string;
@@ -400,7 +406,9 @@ const lessonContentsVolume3ByNumber = Object.fromEntries(
   lessonContentsVolume3.map((lesson) => [lesson.number, lesson])
 ) as Record<number, LessonContent>;
 
-Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2, lessonContentsVolume3ByNumber);
+const newHskCourseByNumber = Object.fromEntries(newHskCourseLessons.map((lesson) => [lesson.number, lesson])) as Record<number, LessonContent>;
+
+Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2, lessonContentsVolume3ByNumber, newHskCourseByNumber);
 
 function cleanSentence(text: string) {
   return text.replace(/[，。！？、；：“”‘’（）,.!?;:'"()\s]/g, "");
@@ -522,8 +530,41 @@ export function isQuizAnswerCorrect(question: QuizQuestion, submitted: string | 
 const allDialogueSentences = Object.values(lessonContent).flatMap((lesson) =>
   lesson.dialogue.map((line) => ({ hanzi: line.hanzi, meaning: line.meaning }))
 );
+const allGrammarExamples = Object.values(lessonContent).flatMap((lesson) => lesson.grammar.map((point) => point.example));
+
+function createCourseKnowledgeChecks(lesson: LessonContent): QuizQuestion[] {
+  const vocabularyTargetIndex = lesson.number % lesson.vocabulary.length;
+  const vocabularyTarget = lesson.vocabulary[vocabularyTargetIndex];
+  const vocabularyOptions = [vocabularyTarget.hanzi];
+  for (let offset = 1; vocabularyOptions.length < 4 && offset < lesson.vocabulary.length; offset += 1) {
+    const candidate = lesson.vocabulary[(vocabularyTargetIndex + offset) % lesson.vocabulary.length]?.hanzi;
+    if (candidate && !vocabularyOptions.includes(candidate)) vocabularyOptions.push(candidate);
+  }
+  if (lesson.number % 2) vocabularyOptions.reverse();
+
+  const grammarPoint = lesson.grammar[lesson.number % lesson.grammar.length];
+  const grammarOptions = [grammarPoint.example];
+  for (let offset = 0; grammarOptions.length < 4 && offset < allGrammarExamples.length; offset += 1) {
+    const candidate = allGrammarExamples[(lesson.number * 11 + offset) % allGrammarExamples.length];
+    if (candidate && !grammarOptions.includes(candidate)) grammarOptions.push(candidate);
+  }
+  if (lesson.number % 2) grammarOptions.reverse();
+
+  return [
+    {
+      id: `${lesson.id}-vocabulary-check`, kind: "choice", prompt: `Chọn từ tiếng Trung có nghĩa là “${vocabularyTarget.meaning}”.`, pinyin: "",
+      options: vocabularyOptions, answer: vocabularyTarget.hanzi, feedback: `${vocabularyTarget.hanzi} (${vocabularyTarget.pinyin}) có nghĩa là “${vocabularyTarget.meaning}”.`
+    },
+    {
+      id: `${lesson.id}-grammar-check`, kind: "choice", prompt: `Câu nào minh hoạ đúng cho mẫu “${grammarPoint.pattern}” trong bài?`, pinyin: "",
+      options: grammarOptions, answer: grammarPoint.example, feedback: `${grammarPoint.example} — ${grammarPoint.exampleMeaning}`
+    }
+  ];
+}
+
 for (const lesson of Object.values(lessonContent)) {
-  lesson.questions = [...lesson.questions, ...createLessonPractice(lesson, allDialogueSentences)];
+  const courseChecks = lesson.bookId?.startsWith("hsk-course-") ? createCourseKnowledgeChecks(lesson) : [];
+  lesson.questions = [...lesson.questions, ...courseChecks, ...createLessonPractice(lesson, allDialogueSentences)];
 }
 
 export const lessons = Object.values(lessonContent)
