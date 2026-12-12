@@ -81,6 +81,14 @@ const lessonSteps: Array<{ id: LessonStep; label: string }> = [
   { id: "reading", label: "Bài khóa" },
   { id: "exercise", label: "Bài tập" }
 ];
+const standardHskLevels = [
+  { level: 1, vocabulary: 149 },
+  { level: 2, vocabulary: 150 },
+  { level: 3, vocabulary: 295 },
+  { level: 4, vocabulary: 600 },
+  { level: 5, vocabulary: 1295 },
+  { level: 6, vocabulary: 2513 }
+];
 const routeBookIds: BookId[] = ["volume-1", "volume-2", "volume-3", "hsk-course-1", "hsk-course-2", "hsk-course-3"];
 
 function routeFromHash(): AppRoute {
@@ -128,7 +136,7 @@ function routeFromHash(): AppRoute {
   }
 }
 
-function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: LessonStep, reviewMode: ReviewMode, hskWordId?: string) {
+function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: LessonStep, reviewMode: ReviewMode, hskWordId?: string, query = "") {
   if (page === "hsk3-review") return `#/flashcards/hsk3-level1?mode=${reviewMode}${hskWordId ? `&word=${encodeURIComponent(hskWordId)}` : ""}`;
   const lesson = lessonContent[lessonNumber];
   const localLesson = lessonBookNumber(lesson).toString().padStart(2, "0");
@@ -137,6 +145,7 @@ function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: Lesso
   if (page === "exercise") return `#/exercises/${bookId}/${localLesson}`;
   if (page === "grammar") return `#/grammar/${bookId}?lesson=${localLesson}`;
   if (page === "review") return `#/flashcards/${bookId}/${localLesson}?mode=${reviewMode}`;
+  if (page === "search") return `#/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`;
   return `#/${page === "home" ? "home" : page}`;
 }
 const emptyProgress: Progress = {
@@ -514,6 +523,7 @@ export default function App() {
   const [hskStartWordId, setHskStartWordId] = useState(initialRoute.hskWordId ?? "");
   const [searchQuery, setSearchQuery] = useState(initialRoute.query);
   const [hskWorkbookVocabulary, setHskWorkbookVocabulary] = useState<VocabularyItem[] | null>(null);
+  const [standardHskVocabulary, setStandardHskVocabulary] = useState<VocabularyItem[] | null>(null);
   const [lessonStep, setLessonStep] = useState<LessonStep>(initialRoute.step);
   const [focusExercise, setFocusExercise] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -585,17 +595,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (page !== "search" || hskWorkbookVocabulary !== null) return;
+    if (page !== "search" || (hskWorkbookVocabulary !== null && standardHskVocabulary !== null)) return;
     let cancelled = false;
-    import("./hskWorkbookVocabulary")
-      .then(({ hskWorkbookVocabulary: vocabulary }) => {
-        if (!cancelled) setHskWorkbookVocabulary(vocabulary);
+    Promise.all([import("./hskWorkbookVocabulary"), import("./standardHskVocabulary")])
+      .then(([workbook, standard]) => {
+        if (cancelled) return;
+        setHskWorkbookVocabulary(workbook.hskWorkbookVocabulary);
+        setStandardHskVocabulary(standard.standardHskVocabulary);
       })
       .catch(() => {
-        if (!cancelled) setHskWorkbookVocabulary([]);
+        if (cancelled) return;
+        setHskWorkbookVocabulary([]);
+        setStandardHskVocabulary([]);
       });
     return () => { cancelled = true; };
-  }, [page, hskWorkbookVocabulary]);
+  }, [page, hskWorkbookVocabulary, standardHskVocabulary]);
 
   useEffect(() => {
     try {
@@ -719,7 +733,7 @@ export default function App() {
   };
   const lessonCompleted = progress.completedLessonIds.includes(activeLesson.id);
 
-  function changePage(nextPage: Page, routeState: Partial<Pick<AppRoute, "bookId" | "lessonNumber" | "step" | "reviewMode" | "hskWordId">> = {}) {
+  function changePage(nextPage: Page, routeState: Partial<Pick<AppRoute, "bookId" | "lessonNumber" | "step" | "reviewMode" | "hskWordId" | "query">> = {}) {
     if (nextPage === "grammar" || nextPage === "pronunciation") recordStudyActivity();
     setMobileNavOpen(false);
     setPage(nextPage);
@@ -728,7 +742,7 @@ export default function App() {
     const routeLesson = routeState.lessonNumber ?? activeLessonNumber;
     const routeStep = routeState.step ?? lessonStep;
     const routeMode = routeState.reviewMode ?? reviewMode;
-    const nextHash = routeHash(nextPage, routeBook, routeLesson, routeStep, routeMode, routeState.hskWordId);
+    const nextHash = routeHash(nextPage, routeBook, routeLesson, routeStep, routeMode, routeState.hskWordId, routeState.query ?? (nextPage === "search" ? searchQuery : ""));
     if (window.location.hash !== nextHash) window.history.pushState({ page: nextPage }, "", nextHash);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -738,6 +752,11 @@ export default function App() {
     if (page !== "search") return;
     const suffix = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "";
     window.history.replaceState({ page: "search" }, "", `#/search${suffix}`);
+  }
+
+  function openSearch(query = "") {
+    setSearchQuery(query);
+    changePage("search", { query });
   }
 
   function recordStudyActivity() {
@@ -979,7 +998,7 @@ export default function App() {
               bestStreak={bestStreak}
               onOpenLesson={() => openLesson(nextLessonNumber)}
               onOpenCourse={openCourse}
-              onOpenSearch={() => changePage("search")}
+              onOpenSearch={openSearch}
               onOpenGrammar={() => openGrammar()}
               onOpenReview={openReview}
               onOpenPractice={() => openExercise(nextLessonNumber)}
@@ -991,6 +1010,7 @@ export default function App() {
               courseLessons={courseLessons}
               hskVocabulary={hsk3Level1Vocabulary}
               workbookVocabulary={hskWorkbookVocabulary}
+              standardVocabulary={standardHskVocabulary}
               initialQuery={searchQuery}
               onQueryChange={updateSearchQuery}
               onOpenLesson={openLesson}
@@ -1005,6 +1025,7 @@ export default function App() {
               selectedBookId={selectedBookId}
               onSelectBook={openCourse}
               onSelectLesson={openLesson}
+              onOpenSearch={openSearch}
             />
           )}
           {page === "grammar" && (
@@ -1149,7 +1170,7 @@ function HomePage({
   bestStreak: number;
   onOpenLesson: () => void;
   onOpenCourse: (bookId: BookId) => void;
-  onOpenSearch: () => void;
+  onOpenSearch: (query?: string) => void;
   onOpenGrammar: () => void;
   onOpenReview: () => void;
   onOpenPractice: () => void;
@@ -1174,16 +1195,17 @@ function HomePage({
   const greeting = hour < 11 ? "Chào buổi sáng!" : hour < 18 ? "Chào buổi chiều!" : "Chào buổi tối!";
   const ratio = (value: number, total: number) => total ? Math.min(value / total * 100, 100) : 0;
   const progressCards: Array<{ title: string; detail: string; metric: string; progress?: number; accent: string; icon: ReactNode; action: () => void }> = [
-    { title: "Bài học", detail: "Theo 2 lộ trình đang có", metric: String(completedCount) + "/" + totalLessons, progress: ratio(completedCount, totalLessons), accent: "lavender", icon: <BookOpenText size={20} />, action: onOpenLesson },
+    { title: "Bài học", detail: "Theo 2 bộ đã số hóa bài học", metric: String(completedCount) + "/" + totalLessons, progress: ratio(completedCount, totalLessons), accent: "lavender", icon: <BookOpenText size={20} />, action: onOpenLesson },
     { title: "Từ vựng", detail: "Từ đã đánh dấu ghi nhớ", metric: String(reviewed) + "/" + totalVocabulary, progress: ratio(reviewed, totalVocabulary), accent: "mint", icon: <Layers3 size={20} />, action: onOpenReview },
     { title: "Ngữ pháp", detail: "Có nội dung trong " + grammarLessonCount + " bài", metric: totalGrammarCount + " điểm", progress: ratio(grammarLessonCount, totalLessons), accent: "peach", icon: <BookMarked size={20} />, action: onOpenGrammar },
     { title: "Bài tập", detail: "Câu đã được trả lời", metric: String(answeredQuestionCount) + "/" + totalQuestionCount, progress: ratio(answeredQuestionCount, totalQuestionCount), accent: "blue", icon: <ClipboardCheck size={20} />, action: onOpenPractice },
     { title: "Phát âm", detail: "Thanh điệu và pinyin", metric: pronunciationLessons.length + " bài", accent: "pink", icon: <AudioLines size={20} />, action: onOpenPronunciation },
     { title: "Tra cứu", detail: "Từ · ngữ pháp · bài học", metric: "Mở thư viện", accent: "violet", icon: <Search size={20} />, action: onOpenSearch }
   ];
-  const courseTracks: Array<{ title: string; description: string; books: BookId[] }> = [
+  const courseTracks: Array<{ title: string; description: string; books?: BookId[]; standard?: boolean }> = [
     { title: "Emotional Chinese", description: "Giao tiếp đời thường qua 3 tập.", books: ["volume-1", "volume-2", "volume-3"] },
-    { title: "New HSK Course", description: "Lộ trình bổ sung gồm 48 bài từ ba sách Course.", books: ["hsk-course-1", "hsk-course-2", "hsk-course-3"] }
+    { title: "New HSK Course", description: "Lộ trình bổ sung gồm 48 bài từ ba sách Course.", books: ["hsk-course-1", "hsk-course-2", "hsk-course-3"] },
+    { title: "Giáo trình chuẩn HSK", description: "Danh sách từ HSK 1–6 đã nạp; bài học theo unit sẽ số hóa tiếp.", standard: true }
   ];
   const coverByBook: Partial<Record<BookId, string>> = { "volume-1": volumeOneCover, "volume-2": volumeTwoCover, "volume-3": volumeThreeCover };
 
@@ -1224,13 +1246,18 @@ function HomePage({
           </section>
 
           <section className="home-course-section" aria-labelledby="home-course-title">
-            <div className="home-section-heading"><div><p className="eyebrow">LỘ TRÌNH CỦA BẠN</p><h2 id="home-course-title">Bộ giáo trình</h2></div><span className="book-shelf-count">6 QUYỂN</span></div>
+            <div className="home-section-heading"><div><p className="eyebrow">LỘ TRÌNH CỦA BẠN</p><h2 id="home-course-title">Bộ giáo trình</h2></div><span className="book-shelf-count">3 LỘ TRÌNH</span></div>
             <div className="home-track-grid">{courseTracks.map((track) => {
-              const total = track.books.reduce((sum, id) => sum + bookProgress[id].total, 0);
-              const completed = track.books.reduce((sum, id) => sum + bookProgress[id].completed, 0);
+              if (track.standard) return <article className="panel home-track-card standard-hsk-home-card" key={track.title}>
+                <div className="home-track-heading"><div><h3>{track.title}</h3><p>{track.description}</p></div><span>5.002 mục</span></div>
+                <div className="standard-level-grid">{standardHskLevels.map(({ level, vocabulary }) => <button className="standard-level-button" type="button" key={level} onClick={() => onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)}><strong>HSK {level}</strong><small>{vocabulary.toLocaleString("vi-VN")} từ</small><ChevronRight size={14} /></button>)}</div>
+              </article>;
+              const books = track.books ?? [];
+              const total = books.reduce((sum, id) => sum + bookProgress[id].total, 0);
+              const completed = books.reduce((sum, id) => sum + bookProgress[id].completed, 0);
               return <article className="panel home-track-card" key={track.title}>
                 <div className="home-track-heading"><div><h3>{track.title}</h3><p>{track.description}</p></div><span>{completed}/{total}</span></div>
-                <div className="home-book-list">{track.books.map((bookId) => {
+                <div className="home-book-list">{books.map((bookId) => {
                   const stats = bookProgress[bookId];
                   const cover = coverByBook[bookId];
                   return <button className="home-book-row" type="button" key={bookId} onClick={() => onOpenCourse(bookId)}>
@@ -1277,13 +1304,15 @@ function CoursePage({
   completedLessonIds,
   selectedBookId,
   onSelectBook,
-  onSelectLesson
+  onSelectLesson,
+  onOpenSearch
 }: {
   courseLessons: LessonContent[];
   completedLessonIds: string[];
   selectedBookId: BookId;
   onSelectBook: (bookId: BookId) => void;
   onSelectLesson: (lessonNumber: number) => void;
+  onOpenSearch: (query?: string) => void;
 }) {
   const completedCount = courseLessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length;
   const bookOptions: Array<{ id: BookId; label: string }> = [
@@ -1312,6 +1341,13 @@ function CoursePage({
               {bookOptions.slice(3).map((book) => <button className={classNames("course-book-tab", selectedBookId === book.id && "selected")} type="button" key={book.id} onClick={() => onSelectBook(book.id)} aria-pressed={selectedBookId === book.id}>{book.label}</button>)}
             </div>
           </section>
+          <section className="course-track-group standard-hsk-track-group" aria-label="Giáo trình chuẩn HSK">
+            <p>GIÁO TRÌNH CHUẨN HSK · TRA TỪ THEO CẤP</p>
+            <div className="course-book-tabs" role="group" aria-label="Tra từ vựng theo cấp HSK chuẩn">
+              {standardHskLevels.map(({ level }) => <button className="course-book-tab" type="button" key={level} onClick={() => onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)}>HSK {level}</button>)}
+            </div>
+            <small className="standard-hsk-status">Đã nhập danh sách từ HSK 1–6. Bài học theo từng unit sẽ được số hóa tiếp từ sách scan.</small>
+          </section>
         </div>
         <div className="section-heading"><div><p className="eyebrow">DANH SÁCH BÀI</p><h2>{courseLessons.length} bài học</h2></div><span className="muted-count">{completedCount}/{courseLessons.length} hoàn tất</span></div>
         <div className="lesson-list">
@@ -1335,10 +1371,11 @@ function CoursePage({
 
 type SearchFilter = "all" | "vocabulary" | "grammar" | "lessons";
 
-function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQuery, onQueryChange, onOpenLesson, onOpenGrammar, onOpenHskReview }: {
+function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standardVocabulary, initialQuery, onQueryChange, onOpenLesson, onOpenGrammar, onOpenHskReview }: {
   courseLessons: LessonContent[];
   hskVocabulary: VocabularyItem[];
   workbookVocabulary: VocabularyItem[] | null;
+  standardVocabulary: VocabularyItem[] | null;
   initialQuery: string;
   onQueryChange: (query: string) => void;
   onOpenLesson: (lessonNumber: number) => void;
@@ -1379,6 +1416,10 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQ
       ...vocabularyExamples(word).flatMap((example) => [example.hanzi, example.pinyin, example.meaning])
     ].join(" ")).includes(term);
   }) : [];
+  const standardVocabularyResults = term && standardVocabulary ? standardVocabulary.filter((word) => normalizeSearch([
+    word.hanzi, word.pinyin, word.meaning, word.hanviet, "Giáo trình chuẩn HSK", ...(word.sourceLevels ?? []),
+    ...vocabularyExamples(word).flatMap((example) => [example.hanzi, example.pinyin, example.meaning])
+  ].join(" ")).includes(term)) : [];
   const grammarResults = term ? allGrammar.filter(({ lesson, point }) => normalizeSearch([
     point.title, point.pattern, point.explanation, point.example, point.examplePinyin, point.exampleMeaning, lesson.title, lesson.topic
   ].join(" ")).includes(term)) : [];
@@ -1386,8 +1427,8 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQ
     lesson.title, lesson.topic, lesson.titleChinese, ...lesson.dialogue.flatMap((line) => [line.hanzi, line.pinyin, line.meaning])
   ].join(" ")).includes(term)) : [];
   const resultCounts: Record<SearchFilter, number> = {
-    all: vocabularyResults.length + hskVocabularyResults.length + workbookVocabularyResults.length + grammarResults.length + lessonResults.length,
-    vocabulary: vocabularyResults.length + hskVocabularyResults.length + workbookVocabularyResults.length,
+    all: vocabularyResults.length + hskVocabularyResults.length + workbookVocabularyResults.length + standardVocabularyResults.length + grammarResults.length + lessonResults.length,
+    vocabulary: vocabularyResults.length + hskVocabularyResults.length + workbookVocabularyResults.length + standardVocabularyResults.length,
     grammar: grammarResults.length,
     lessons: lessonResults.length
   };
@@ -1408,10 +1449,11 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQ
   const visibleWords = filter === "all" || filter === "vocabulary";
   const visibleGrammar = filter === "all" || filter === "grammar";
   const visibleLessons = filter === "all" || filter === "lessons";
+  const isLoadingVocabulary = workbookVocabulary === null || standardVocabulary === null;
 
   return (
     <>
-      <PageHeading eyebrow="TRA CỨU · GIÁO TRÌNH VÀ HSK 3.0" title="Tìm từ, bài học, ngữ pháp." description="Tra cứu trong giáo trình, đề cương HSK cấp 1 và toàn bộ kho từ vựng Excel HSK 1–6+." />
+      <PageHeading eyebrow="TRA CỨU · 3 GIÁO TRÌNH · HSK" title="Tìm từ, bài học, ngữ pháp." description="Tra cứu từ vựng trong Emotional Chinese, New HSK Course, Giáo trình chuẩn HSK và đề cương HSK 3.0." />
       <section className="panel catalog-search-panel" aria-label="Tìm kiếm nội dung học">
         <form className="catalog-search-form" onSubmit={submitSearch}>
           <label className="visually-hidden" htmlFor="catalog-search">Từ khóa cần tìm</label>
@@ -1426,15 +1468,15 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQ
         </div>}
       </section>
 
-      {term && workbookVocabulary === null && <p className="workbook-loading-note" role="status">Đang nạp kho từ vựng HSK 1–6+ lần đầu…</p>}
+      {term && isLoadingVocabulary && <p className="workbook-loading-note" role="status">Đang nạp kho từ vựng HSK lần đầu…</p>}
       {!term && <div className="search-start-panel">
         {recentSearches.length > 0 && <section className="panel recent-search-panel"><div className="section-heading"><div><p className="eyebrow">TÌM GẦN ĐÂY</p><h2>Tra cứu tiếp</h2></div></div><div className="search-chip-list">{recentSearches.map((item) => <button className="recent-search-chip" type="button" key={item} onClick={() => setQuery(item)}>{item}</button>)}</div></section>}
-        <section className="panel search-suggestions"><p className="eyebrow">GỢI Ý TỪ KHÓA</p><h2>Bắt đầu từ những mẫu quen thuộc</h2><p>Tra cứu 6 quyển giáo trình, 300 từ HSK 3.0 cấp 1 và kho từ từ 7 sheet Excel HSK 1–6+.</p>{workbookVocabulary === null ? <p className="workbook-loading-note" role="status">Đang chuẩn bị kho từ vựng…</p> : <p className="workbook-ready-note">Đã nạp {workbookVocabulary.length.toLocaleString("vi-VN")} mục tra cứu từ file Excel.</p>}<div className="search-chip-list">{["你好", "什么", "吗", "家", "时间"].map((item) => <button className="recent-search-chip suggestion-chip" type="button" key={item} onClick={() => setQuery(item)}>{item}<span className="hanzi" lang="zh-Hans">{item}</span></button>)}</div><button className="secondary-button hsk-vocabulary-link" type="button" onClick={() => onOpenHskReview()}><Layers3 size={16} />Ôn bộ 300 từ HSK 3.0 cấp 1<ArrowRight size={15} /></button></section>
+        <section className="panel search-suggestions"><p className="eyebrow">GỢI Ý TỪ KHÓA</p><h2>Bắt đầu từ những mẫu quen thuộc</h2><p>Tra cứu giáo trình, đề cương HSK 3.0 và danh sách từ Giáo trình chuẩn HSK 1–6.</p>{isLoadingVocabulary ? <p className="workbook-loading-note" role="status">Đang chuẩn bị kho từ vựng…</p> : <p className="workbook-ready-note">Đã nạp {(workbookVocabulary.length + standardVocabulary.length).toLocaleString("vi-VN")} mục tra cứu từ các file Excel.</p>}<div className="search-chip-list">{["你好", "什么", "吗", "家", "时间"].map((item) => <button className="recent-search-chip suggestion-chip" type="button" key={item} onClick={() => setQuery(item)}>{item}<span className="hanzi" lang="zh-Hans">{item}</span></button>)}</div><button className="secondary-button hsk-vocabulary-link" type="button" onClick={() => onOpenHskReview()}><Layers3 size={16} />Ôn bộ 300 từ HSK 3.0 cấp 1<ArrowRight size={15} /></button></section>
       </div>}
 
       {term && <div className="catalog-search-results">
-        <div className="search-results-summary">{workbookVocabulary === null ? <span role="status">Đang nạp kho từ vựng…</span> : <><strong>{resultCounts[filter]}</strong> kết quả cho <span>“{query.trim()}”</span></>}</div>
-        {resultCounts[filter] === 0 && workbookVocabulary !== null && <section className="panel search-empty-state"><Search size={22} /><h2>Chưa tìm thấy nội dung phù hợp</h2><p>Thử chữ Hán, pinyin không dấu hoặc một từ tiếng Việt ngắn hơn.</p></section>}
+        <div className="search-results-summary">{isLoadingVocabulary ? <span role="status">Đang nạp kho từ vựng…</span> : <><strong>{resultCounts[filter]}</strong> kết quả cho <span>“{query.trim()}”</span></>}</div>
+        {resultCounts[filter] === 0 && !isLoadingVocabulary && <section className="panel search-empty-state"><Search size={22} /><h2>Chưa tìm thấy nội dung phù hợp</h2><p>Thử chữ Hán, pinyin không dấu hoặc một từ tiếng Việt ngắn hơn.</p></section>}
 
         {visibleWords && vocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Từ vựng trong bài học</h2><span>{vocabularyResults.length}</span></div><div className="catalog-result-grid">
           {vocabularyResults.slice(0, 30).map(({ lesson, word }) => <button className="catalog-result-card vocabulary-result-card" type="button" key={word.id} onClick={() => { saveRecent(query); onOpenLesson(lesson.number); }}>
@@ -1453,6 +1495,12 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, initialQ
             <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}{word.hanviet && <small>Hán Việt: {word.hanviet}</small>}</p>{word.englishMeaning && <p className="workbook-english-meaning">{word.englishMeaning}</p>}{vocabularyExamples(word).slice(0, 2).map((example, index) => <div className="catalog-result-example" key={`${word.id}-example-${index}`}><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <small>{example.meaning}</small>}</div>)}<span className="catalog-result-source">File Excel · {(word.sourceLevels ?? []).join(", ") || "HSK"}</span>
           </article>)}
         </div>{workbookVocabularyResults.length > 30 && <p className="search-more-note">Đang hiển thị 30 trong {workbookVocabularyResults.length} từ; hãy thu hẹp từ khóa để xem nhanh hơn.</p>}</section>}
+
+        {visibleWords && standardVocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Giáo trình chuẩn HSK · Từ vựng theo cấp</h2><span>{standardVocabularyResults.length}</span></div><div className="catalog-result-grid">
+          {standardVocabularyResults.slice(0, 30).map((word) => <article className="catalog-result-card workbook-vocabulary-card" key={word.id}>
+            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}{word.hanviet && <small>Hán Việt: {word.hanviet}</small>}</p><span className="catalog-result-source">Danh sách Excel · {(word.sourceLevels ?? []).join(", ")} · Giáo trình chuẩn HSK</span>
+          </article>)}
+        </div>{standardVocabularyResults.length > 30 && <p className="search-more-note">Đang hiển thị 30 trong {standardVocabularyResults.length} từ; hãy thu hẹp từ khóa để xem nhanh hơn.</p>}</section>}
 
         {visibleGrammar && grammarResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Ngữ pháp</h2><span>{grammarResults.length}</span></div><div className="catalog-result-grid">
           {grammarResults.slice(0, 24).map(({ lesson, point }, index) => <button className="catalog-result-card grammar-result-card" type="button" key={`${lesson.id}-${point.title}-${index}`} onClick={() => { saveRecent(query); onOpenGrammar(lesson.number); }}>
