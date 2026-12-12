@@ -1,0 +1,170 @@
+import type { VocabularyExample } from "./data";
+
+const usage = (hanzi: string, pinyin: string, meaning: string): VocabularyExample => ({
+  hanzi, pinyin, meaning, kind: "usage", sourceKind: "app-authored"
+});
+
+export const standardHskCourseLevel6Lessons24to25Examples: Record<number, Record<string, VocabularyExample[]>> = {
+  24: {
+    "离奇|lí qí": [
+      usage("警方正在调查一件离奇的失踪案，附近居民都提供了线索。", "Jǐngfāng zhèngzài diàochá yí jiàn líqí de shīzōng'àn, fùjìn jūmín dōu tígōng le xiànsuǒ.", "Cảnh sát đang điều tra một vụ mất tích kỳ lạ; cư dân gần đó đều cung cấp manh mối."),
+      usage("这部小说讲述了一段离奇经历，结局出乎所有人的意料。", "Zhè bù xiǎoshuō jiǎngshù le yí duàn líqí jīnglì, jiéjú chūhū suǒyǒu rén de yìliào.", "Cuốn tiểu thuyết kể về một trải nghiệm kỳ lạ, kết thúc nằm ngoài dự đoán của mọi người.")
+    ],
+    "崇拜|chóng bài": [usage("小时候我很崇拜那位运动员，希望有一天也能参加比赛。", "Xiǎoshíhou wǒ hěn chóngbài nà wèi yùndòngyuán, xīwàng yǒu yì tiān yě néng cānjiā bǐsài.", "Hồi nhỏ tôi rất ngưỡng mộ vận động viên ấy và hy vọng một ngày cũng được thi đấu.")],
+    "冲击|chōng jī": [usage("新技术给传统行业带来很大冲击，许多企业开始调整经营方式。", "Xīn jìshù gěi chuántǒng hángyè dài lái hěn dà chōngjī, xǔduō qǐyè kāishǐ tiáozhěng jīngyíng fāngshì.", "Công nghệ mới tạo tác động lớn đến ngành truyền thống, khiến nhiều doanh nghiệp bắt đầu điều chỉnh cách kinh doanh.")],
+    "拼搏|pīnbó": [usage("队员们在最后几分钟奋力拼搏，终于把比分追了上来。", "Duìyuánmen zài zuìhòu jǐ fēnzhōng fènlì pīnbó, zhōngyú bǎ bǐfēn zhuī le shànglái.", "Các thành viên nỗ lực hết mình trong những phút cuối và cuối cùng đã gỡ điểm.")],
+    "聚精会神|jù jīng huì shén": [usage("孩子聚精会神地观察显微镜里的细胞，连下课铃都没听见。", "Háizi jùjīng-huìshén de guānchá xiǎnwēijìng lǐ de xìbāo, lián xiàkèlíng dōu méi tīngjiàn.", "Đứa trẻ chăm chú quan sát tế bào dưới kính hiển vi, đến cả chuông tan học cũng không nghe thấy.")],
+    "防守|fáng shǒu": [usage("对方连续进攻时，后卫保持冷静，及时补位防守。", "Duìfāng liánxù jìngōng shí, hòuwèi bǎochí lěngjìng, jíshí bǔwèi fángshǒu.", "Khi đối phương liên tục tấn công, hậu vệ giữ bình tĩnh và kịp thời lùi về phòng thủ.")],
+    "火箭|huǒ jiàn": [usage("工程师检查完燃料系统后，火箭按计划从发射台升空。", "Gōngchéngshī jiǎnchá wán ránliào xìtǒng hòu, huǒjiàn àn jìhuà cóng fāshètái shēngkōng.", "Sau khi kỹ sư kiểm tra hệ thống nhiên liệu, tên lửa rời bệ phóng theo kế hoạch.")],
+    "横|héng": [
+      usage("一根粗树枝横在小路中间，骑车的人只好下车搬开。", "Yì gēn cū shùzhī héng zài xiǎolù zhōngjiān, qíchē de rén zhǐhǎo xiàchē bān kāi.", "Một cành cây lớn chắn ngang lối nhỏ, người đi xe đạp đành xuống xe dời nó đi."),
+      usage("请把这张桌子横着放，给门口留出更宽的通道。", "Qǐng bǎ zhè zhāng zhuōzi héng zhe fàng, gěi ménkǒu liú chū gèng kuān de tōngdào.", "Hãy đặt chiếc bàn nằm ngang để chừa lối đi rộng hơn ở cửa.")
+    ],
+    "进攻|jìn gōng": [usage("下半场开始后，主队加强进攻，连续创造了几次机会。", "Xià bànchǎng kāishǐ hòu, zhǔduì jiāqiáng jìngōng, liánxù chuàngzào le jǐ cì jīhuì.", "Sau khi hiệp hai bắt đầu, đội chủ nhà tăng cường tấn công và liên tiếp tạo ra vài cơ hội.")],
+    "阴谋|yīnmóu": [usage("调查人员发现有人暗中策划阴谋，企图破坏两家公司的合作。", "Diàochá rényuán fāxiàn yǒurén ànzhōng cèhuà yīnmóu, qǐtú pòhuài liǎng jiā gōngsī de hézuò.", "Điều tra viên phát hiện có người âm thầm lập mưu nhằm phá hoại sự hợp tác giữa hai công ty.")],
+    "事件|shìjiàn": [usage("校方公布了事件的调查结果，并说明了后续处理办法。", "Xiàofāng gōngbù le shìjiàn de diàochá jiéguǒ, bìng shuōmíng le hòuxù chǔlǐ bànfǎ.", "Nhà trường công bố kết quả điều tra sự việc và giải thích cách xử lý tiếp theo.")],
+    "遮挡|zhēdǎng": [usage("新装的遮阳棚遮挡了午后的阳光，教室里凉快了不少。", "Xīn zhuāng de zhēyángpéng zhēdǎng le wǔhòu de yángguāng, jiàoshì lǐ liángkuai le bù shǎo.", "Mái che mới lắp chắn nắng buổi chiều, khiến lớp học mát hơn nhiều.")],
+    "裁判|cái pàn": [usage("裁判认真查看了录像，随后改判了那次犯规。", "Cáipàn rènzhēn chákàn le lùxiàng, suíhòu gǎipàn le nà cì fànguī.", "Trọng tài xem kỹ đoạn ghi hình rồi thay đổi quyết định về lỗi phạm quy đó.")],
+    "中断|zhōngduàn": [usage("暴雨导致山路封闭，救援队的行程因此中断了几个小时。", "Bàoyǔ dǎozhì shānlù fēngbì, jiùyuánduì de xíngchéng yīncǐ zhōngduàn le jǐ ge xiǎoshí.", "Mưa lớn khiến đường núi bị đóng, hành trình của đội cứu hộ vì vậy gián đoạn vài tiếng.")],
+    "防御|fáng yù": [usage("沿海城市修建堤坝，以增强应对风暴潮的防御能力。", "Yánhǎi chéngshì xiūjiàn dībà, yǐ zēngqiáng yìngduì fēngbàocháo de fángyù nénglì.", "Thành phố ven biển xây đê để tăng khả năng phòng chống nước dâng do bão.")],
+    "心态|xīntài": [usage("比赛中出现失误很正常，保持平稳的心态才能发挥真实水平。", "Bǐsài zhōng chūxiàn shīwù hěn zhèngcháng, bǎochí píngwěn de xīntài cái néng fāhuī zhēnshí shuǐpíng.", "Mắc lỗi trong thi đấu là bình thường; giữ tâm lý ổn định mới có thể thể hiện đúng trình độ.")],
+    "南辕北辙|nán yuán běi zhé": [
+      usage("如果目标是减少开支，却不断增加不必要的项目，做法就和目标南辕北辙。", "Rúguǒ mùbiāo shì jiǎnshǎo kāizhī, què búduàn zēngjiā bú bìyào de xiàngmù, zuòfǎ jiù hé mùbiāo nányuán-běizhé.", "Nếu mục tiêu là giảm chi tiêu mà lại liên tục thêm những hạng mục không cần thiết thì cách làm đi ngược mục tiêu."),
+      usage("他想靠熬夜提高效率，结果白天更疲倦，这种安排简直南辕北辙。", "Tā xiǎng kào áoyè tígāo xiàolǜ, jiéguǒ báitiān gèng píjuàn, zhè zhǒng ānpái jiǎnzhí nányuán-běizhé.", "Anh muốn thức khuya để tăng hiệu suất nhưng ban ngày lại mệt hơn; cách sắp xếp ấy thật trái ngược mục tiêu.")
+    ],
+    "注重|zhùzhòng": [usage("这家餐厅注重食材的新鲜度，每天清晨都会采购蔬菜。", "Zhè jiā cāntīng zhùzhòng shícái de xīnxiāndù, měitiān qīngchén dōu huì cǎigòu shūcài.", "Nhà hàng này chú trọng độ tươi của nguyên liệu và mua rau mỗi sáng sớm.")],
+    "胜负|shèngfù": [usage("两支队伍实力接近，比赛的胜负要到最后一刻才能确定。", "Liǎng zhī duìwǔ shílì jiējìn, bǐsài de shèngfù yào dào zuìhòu yí kè cái néng quèdìng.", "Hai đội có thực lực ngang nhau, thắng thua chỉ có thể xác định vào phút cuối.")],
+    "残酷|cán kù": [usage("这场选拔竞争十分残酷，只有准备充分的人才能进入决赛。", "Zhè chǎng xuǎnbá jìngzhēng shífēn cánkù, zhǐyǒu zhǔnbèi chōngfèn de rén cái néng jìnrù juésài.", "Cuộc tuyển chọn này cạnh tranh rất khốc liệt; chỉ người chuẩn bị đầy đủ mới vào được chung kết.")],
+    "争议|zhēngyì": [usage("新规则公布后引发不少争议，协会决定先听取各队意见。", "Xīn guīzé gōngbù hòu yǐnfā bù shǎo zhēngyì, xiéhuì juédìng xiān tīngqǔ gè duì yìjiàn.", "Quy tắc mới được công bố đã gây nhiều tranh cãi, hiệp hội quyết định lắng nghe ý kiến các đội trước.")],
+    "包庇|bāo bì": [usage("负责人没有包庇犯错的员工，而是按规定公开说明处理结果。", "Fùzérén méiyǒu bāobì fàncuò de yuángōng, ér shì àn guīdìng gōngkāi shuōmíng chǔlǐ jiéguǒ.", "Người phụ trách không bao che cho nhân viên mắc lỗi mà công khai giải thích kết quả xử lý theo quy định.")],
+    "弊病|bì bìng": [usage("这次评估指出了旧制度中的弊病，并提出了几项改进建议。", "Zhè cì pínggū zhǐchū le jiù zhìdù zhōng de bìbìng, bìng tíchū le jǐ xiàng gǎijìn jiànyì.", "Đợt đánh giá này chỉ ra những khuyết điểm trong chế độ cũ và đưa ra vài đề xuất cải thiện.")],
+    "补救|bǔ jiù": [usage("发现订单寄错后，客服马上联系顾客，尽力补救这次失误。", "Fāxiàn dìngdān jì cuò hòu, kèfú mǎshàng liánxì gùkè, jìnlì bǔjiù zhè cì shīwù.", "Phát hiện đơn hàng gửi nhầm, bộ phận chăm sóc khách hàng lập tức liên hệ để khắc phục sai sót.")],
+    "策略|cè lüè": [usage("球队根据对手的特点调整策略，加强了中场的控制。", "Qiúduì gēnjù duìshǒu de tèdiǎn tiáozhěng cèlüè, jiāqiáng le zhōngchǎng de kòngzhì.", "Đội bóng điều chỉnh chiến lược theo đặc điểm đối thủ và tăng cường kiểm soát khu vực giữa sân.")],
+    "乘务员|chéng wù yuán": [usage("乘务员耐心地帮助老人放好行李，并提醒乘客系好安全带。", "Chéngwùyuán nàixīn de bāngzhù lǎorén fàng hǎo xíngli, bìng tíxǐng chéngkè jì hǎo ānquándài.", "Tiếp viên kiên nhẫn giúp người cao tuổi cất hành lý và nhắc hành khách thắt dây an toàn.")],
+    "纯洁|chún jié": [usage("孩子们用纯洁的目光看着新来的老师，对每件事都充满好奇。", "Háizimen yòng chúnjié de mùguāng kàn zhe xīn lái de lǎoshī, duì měi jiàn shì dōu chōngmǎn hàoqí.", "Bọn trẻ nhìn giáo viên mới bằng ánh mắt trong sáng và tò mò về mọi thứ.")],
+    "捣乱|dǎo luàn": [usage("几名观众在看台上大声捣乱，工作人员很快请他们离开。", "Jǐ míng guānzhòng zài kàntái shàng dàshēng dǎoluàn, gōngzuò rényuán hěn kuài qǐng tāmen líkāi.", "Vài khán giả gây rối ồn ào trên khán đài, nhân viên nhanh chóng mời họ rời đi.")],
+    "动力|dòng lì": [usage("看到学生们不断进步，是老师继续改进课程的动力。", "Kàndào xuéshengmen búduàn jìnbù, shì lǎoshī jìxù gǎijìn kèchéng de dònglì.", "Thấy học sinh tiến bộ không ngừng là động lực để giáo viên tiếp tục cải tiến khóa học.")],
+    "发动|fā dòng": [usage("司机检查完车况后才发动汽车，准备驶上高速公路。", "Sījī jiǎnchá wán chēkuàng hòu cái fādòng qìchē, zhǔnbèi shǐ shàng gāosù gōnglù.", "Tài xế kiểm tra tình trạng xe xong mới khởi động ô tô để lên đường cao tốc.")],
+    "废除|fèi chú": [usage("经过多年讨论，议会决定废除这项已经不适用的旧规定。", "Jīngguò duō nián tǎolùn, yìhuì juédìng fèichú zhè xiàng yǐjīng bú shìyòng de jiù guīdìng.", "Sau nhiều năm thảo luận, nghị viện quyết định bãi bỏ quy định cũ không còn phù hợp.")],
+    "腐朽|fǔ xiǔ": [usage("仓库里的木梁长期受潮，已经腐朽，必须尽快更换。", "Cāngkù lǐ de mùliáng chángqī shòucháo, yǐjīng fǔxiǔ, bìxū jǐnkuài gēnghuàn.", "Dầm gỗ trong kho bị ẩm lâu ngày đã mục nát, cần thay thế sớm.")],
+    "格式|gé shì": [usage("请按邮件格式填写主题、收件人和正文，再发送给客户。", "Qǐng àn yóujiàn géshì tiánxiě zhǔtí, shōujiànrén hé zhèngwén, zài fāsòng gěi kèhù.", "Hãy điền tiêu đề, người nhận và nội dung theo định dạng email rồi gửi cho khách hàng.")],
+    "固执|gù zhí": [usage("他性格有些固执，即使大家解释了原因，他还是不肯改变主意。", "Tā xìnggé yǒuxiē gùzhí, jíshǐ dàjiā jiěshì le yuányīn, tā háishi bù kěn gǎibiàn zhǔyi.", "Anh ấy hơi cố chấp; dù mọi người giải thích lý do, anh vẫn không chịu đổi ý.")],
+    "呵|hē": [
+      usage("呵，原来你也报名参加了这次比赛！", "Hē, yuánlái nǐ yě bàomíng cānjiā le zhè cì bǐsài!", "Ồ, hóa ra bạn cũng đăng ký tham gia cuộc thi lần này!"),
+      usage("他看着满桌的奖牌，笑着说：“呵，没想到我们真的赢了。”", "Tā kàn zhe mǎn zhuō de jiǎngpái, xiào zhe shuō: “Hē, méi xiǎngdào wǒmen zhēn de yíng le.”", "Anh nhìn bàn đầy huy chương, cười nói: “Ồ, không ngờ chúng ta thật sự thắng rồi.”")
+    ],
+    "荒唐|huāng táng": [usage("把未经核实的传闻当成事实，实在是荒唐的做法。", "Bǎ wèi jīng héshí de chuánwén dàngchéng shìshí, shízài shì huāngtáng de zuòfǎ.", "Coi tin đồn chưa kiểm chứng là sự thật quả là cách làm phi lý.")],
+    "急于求成|jí yú qiú chéng": [usage("学习新技术需要时间，急于求成反而容易忽略基础。", "Xuéxí xīn jìshù xūyào shíjiān, jíyú-qiúchéng fǎn'ér róngyì hūlüè jīchǔ.", "Học kỹ thuật mới cần thời gian; nóng vội muốn thành công dễ khiến người ta bỏ qua nền tảng.")],
+    "鉴别|jiàn bié": [usage("专家仔细比较纸张和印章，帮助博物馆鉴别这封信的真伪。", "Zhuānjiā zǐxì bǐjiào zhǐzhāng hé yìnzhāng, bāngzhù bówùguǎn jiànbié zhè fēng xìn de zhēnwěi.", "Chuyên gia so sánh kỹ giấy và con dấu, giúp bảo tàng xác định thật giả của lá thư.")],
+    "津津有味|jīn jīn yǒu wèi": [usage("爷爷津津有味地讲着年轻时的旅行经历，孩子们听得入了迷。", "Yéye jīnjīn-yǒuwèi de jiǎng zhe niánqīng shí de lǚxíng jīnglì, háizimen tīng de rù le mí.", "Ông kể say sưa những chuyến đi thời trẻ, bọn trẻ nghe đến mê mẩn.")],
+    "局面|jú miàn": [usage("双方同意重新谈判，紧张的局面终于有所缓和。", "Shuāngfāng tóngyì chóngxīn tánpàn, jǐnzhāng de júmiàn zhōngyú yǒusuǒ huǎnhé.", "Hai bên đồng ý đàm phán lại, tình hình căng thẳng cuối cùng cũng dịu đi phần nào.")],
+    "雷达|léi dá": [usage("机场雷达发现跑道附近有异物，工作人员立刻暂停了起降。", "Jīchǎng léidá fāxiàn pǎodào fùjìn yǒu yìwù, gōngzuò rényuán lìkè zàntíng le qǐjiàng.", "Radar sân bay phát hiện vật lạ gần đường băng, nhân viên lập tức tạm dừng máy bay cất hạ cánh.")],
+    "流通|liútōng": [usage("道路恢复通行后，市场里的新鲜蔬菜很快又流通起来。", "Dàolù huīfù tōngxíng hòu, shìchǎng lǐ de xīnxiān shūcài hěn kuài yòu liútōng qǐlái.", "Sau khi đường thông trở lại, rau tươi lại được lưu thông nhanh chóng trong chợ.")],
+    "萌芽|méngyá": [usage("两所学校开始交换学生，合作的想法也在这次活动中萌芽。", "Liǎng suǒ xuéxiào kāishǐ jiāohuàn xuésheng, hézuò de xiǎngfǎ yě zài zhè cì huódòng zhōng méngyá.", "Hai trường bắt đầu trao đổi học sinh, và ý tưởng hợp tác cũng nảy mầm từ hoạt động này.")],
+    "能量|néngliàng": [usage("运动前适当吃些水果，可以为身体补充能量。", "Yùndòng qián shìdàng chī xiē shuǐguǒ, kěyǐ wèi shēntǐ bǔchōng néngliàng.", "Ăn một ít trái cây trước khi vận động có thể bổ sung năng lượng cho cơ thể.")],
+    "片段|piànduàn": [usage("纪录片选取了几段珍贵影像，展示这座城市早年的生活片段。", "Jìlùpiàn xuǎnqǔ le jǐ duàn zhēnguì yǐngxiàng, zhǎnshì zhè zuò chéngshì zǎonián de shēnghuó piànduàn.", "Phim tài liệu chọn vài đoạn phim quý để giới thiệu những lát cắt đời sống xưa của thành phố.")],
+    "气象|qìxiàng": [usage("气象部门提醒沿海居民，台风登陆前要准备好饮用水和药品。", "Qìxiàng bùmén tíxǐng yánhǎi jūmín, táifēng dēnglù qián yào zhǔnbèi hǎo yǐnyòngshuǐ hé yàopǐn.", "Cơ quan khí tượng nhắc cư dân ven biển chuẩn bị nước uống và thuốc men trước khi bão đổ bộ.")],
+    "请示|qǐngshì": [usage("预算超出了部门权限，项目经理先向负责人请示再作决定。", "Yùsuàn chāochū le bùmén quánxiàn, xiàngmù jīnglǐ xiān xiàng fùzérén qǐngshì zài zuò juédìng.", "Ngân sách vượt thẩm quyền của bộ phận, quản lý dự án xin chỉ thị người phụ trách trước khi quyết định.")],
+    "仍旧|réngjiù": [usage("虽然换了新的工作地点，他仍旧每天骑车上班。", "Suīrán huàn le xīn de gōngzuò dìdiǎn, tā réngjiù měitiān qí chē shàngbān.", "Dù đã đổi nơi làm việc mới, anh vẫn đi xe đạp đến chỗ làm mỗi ngày.")],
+    "神圣|shénshèng": [usage("对医生来说，守护病人的生命是一项神圣的职责。", "Duì yīshēng lái shuō, shǒuhù bìngrén de shēngmìng shì yí xiàng shénshèng de zhízé.", "Với bác sĩ, bảo vệ tính mạng bệnh nhân là một nhiệm vụ thiêng liêng.")],
+    "示范|shìfàn": [usage("教练先示范正确的投篮动作，再让队员分组练习。", "Jiàoliàn xiān shìfàn zhèngquè de tóulán dòngzuò, zài ràng duìyuán fēnzǔ liànxí.", "Huấn luyện viên làm mẫu động tác ném rổ đúng trước rồi cho các cầu thủ tập theo nhóm.")],
+    "水利|shuǐlì": [usage("这座水库改善了当地的水利条件，也帮助农田稳定灌溉。", "Zhè zuò shuǐkù gǎishàn le dāngdì de shuǐlì tiáojiàn, yě bāngzhù nóngtián wěndìng guàngài.", "Hồ chứa này cải thiện điều kiện thủy lợi địa phương và giúp ruộng đồng được tưới ổn định.")],
+    "叹气|tànqì": [usage("看完检查报告后，他叹气，决定按医生的建议休息几天。", "Kàn wán jiǎnchá bàogào hòu, tā tànqì, juédìng àn yīshēng de jiànyì xiūxi jǐ tiān.", "Đọc báo cáo kiểm tra xong, anh thở dài rồi quyết định nghỉ vài ngày theo lời khuyên của bác sĩ.")],
+    "投降|tóuxiáng": [usage("被围困多日后，对方部队终于放下武器投降。", "Bèi wéikùn duō rì hòu, duìfāng bùduì zhōngyú fàng xià wǔqì tóuxiáng.", "Sau nhiều ngày bị bao vây, lực lượng đối phương cuối cùng hạ vũ khí đầu hàng.")],
+    "威信|wēixìn": [usage("领导做事公正、说话算数，因此在员工中建立了威信。", "Lǐngdǎo zuòshì gōngzhèng, shuōhuà suànshù, yīncǐ zài yuángōng zhōng jiànlì le wēixìn.", "Người lãnh đạo công bằng và giữ lời nên gây dựng được uy tín trong nhân viên.")],
+    "膝盖|xīgài": [usage("长跑训练结束后，他做了拉伸，避免膝盖受伤。", "Chángpǎo xùnliàn jiéshù hòu, tā zuò le lāshēn, bìmiǎn xīgài shòushāng.", "Sau buổi tập chạy đường dài, anh giãn cơ để tránh chấn thương đầu gối.")],
+    "消耗|xiāohào": [usage("长时间开着空调会消耗很多电，离开房间时记得关掉。", "Cháng shíjiān kāi zhe kōngtiáo huì xiāohào hěn duō diàn, líkāi fángjiān shí jìde guān diào.", "Bật điều hòa lâu sẽ tiêu tốn nhiều điện; nhớ tắt khi rời khỏi phòng.")],
+    "雄厚|xiónghòu": [usage("这家基金会资金雄厚，长期支持偏远地区的教育项目。", "Zhè jiā jījīnhuì zījīn xiónghòu, chángqī zhīchí piānyuǎn dìqū de jiàoyù xiàngmù.", "Quỹ này có nguồn vốn dồi dào và hỗ trợ các dự án giáo dục ở vùng xa trong thời gian dài.")],
+    "严密|yánmì": [usage("研究团队采用严密的实验设计，尽量排除其他因素的影响。", "Yánjiū tuánduì cǎiyòng yánmì de shíyàn shèjì, jǐnliàng páichú qítā yīnsù de yǐngxiǎng.", "Nhóm nghiên cứu dùng thiết kế thí nghiệm chặt chẽ để loại trừ ảnh hưởng của các yếu tố khác.")],
+    "遗传|yíchuán": [usage("这种特征可能与遗传有关，但还需要更多研究来确认。", "Zhè zhǒng tèzhēng kěnéng yǔ yíchuán yǒuguān, dàn hái xūyào gèng duō yánjiū lái quèrèn.", "Đặc điểm này có thể liên quan đến di truyền, nhưng vẫn cần nghiên cứu thêm để xác nhận.")],
+    "在乎|zàihu": [usage("她很在乎朋友的感受，所以说话前总会先想一想。", "Tā hěn zàihu péngyou de gǎnshòu, suǒyǐ shuōhuà qián zǒng huì xiān xiǎng yi xiǎng.", "Cô rất quan tâm đến cảm xúc của bạn bè nên luôn suy nghĩ trước khi nói.")],
+    "招投标|zhāotóubiāo": [usage("市政府公开发布招投标信息，邀请符合条件的企业提交方案。", "Shì zhèngfǔ gōngkāi fābù zhāotóubiāo xìnxī, yāoqǐng fúhé tiáojiàn de qǐyè tíjiāo fāng'àn.", "Chính quyền thành phố công khai thông tin mời thầu và mời doanh nghiệp đủ điều kiện nộp phương án.")],
+    "支撑|zhīchēng": [usage("几根钢柱支撑着屋顶，工程师正在检查它们是否稳固。", "Jǐ gēn gāngzhù zhīchēng zhe wūdǐng, gōngchéngshī zhèngzài jiǎnchá tāmen shìfǒu wěngù.", "Vài cột thép chống đỡ mái nhà, kỹ sư đang kiểm tra xem chúng có vững không.")],
+    "周转|zhōuzhuǎn": [usage("小店调整了进货时间，让有限的资金能够更快周转。", "Xiǎodiàn tiáozhěng le jìnhuò shíjiān, ràng yǒuxiàn de zījīn nénggòu gèng kuài zhōuzhuǎn.", "Cửa hàng nhỏ điều chỉnh thời điểm nhập hàng để khoản vốn hạn chế luân chuyển nhanh hơn.")],
+    "滋味|zīwèi": [usage("多年以后再尝到家乡的米酒，他心里涌起熟悉的滋味。", "Duō nián yǐhòu zài cháng dào jiāxiāng de mǐjiǔ, tā xīnlǐ yǒng qǐ shúxī de zīwèi.", "Nhiều năm sau được nếm lại rượu gạo quê nhà, trong lòng anh dâng lên cảm giác thân thuộc.")]
+  },
+  25: {
+    "服气|fú qì": [usage("虽然对手发挥得更好，他还是服气地承认了对方的实力。", "Suīrán duìshǒu fāhuī de gèng hǎo, tā háishi fúqì de chéngrèn le duìfāng de shílì.", "Dù đối thủ thi đấu tốt hơn, anh vẫn tâm phục khẩu phục thừa nhận thực lực của họ.")],
+    "军队|jūn duì": [usage("军队抵达灾区后，立即帮助居民转移到安全地带。", "Jūnduì dǐdá zāiqū hòu, lìjí bāngzhù jūmín zhuǎnyí dào ānquán dìdài.", "Quân đội đến vùng thiên tai rồi lập tức giúp cư dân chuyển đến nơi an toàn.")],
+    "武器|wǔqì": [
+      usage("博物馆展出了一件古代武器，并介绍了它的制作工艺。", "Bówùguǎn zhǎnchū le yí jiàn gǔdài wǔqì, bìng jièshào le tā de zhìzuò gōngyì.", "Bảo tàng trưng bày một loại vũ khí cổ và giới thiệu kỹ thuật chế tác."),
+      usage("警方在现场找到武器后，封锁了附近区域进行调查。", "Jǐngfāng zài xiànchǎng zhǎodào wǔqì hòu, fēngsuǒ le fùjìn qūyù jìnxíng diàochá.", "Sau khi tìm thấy vũ khí tại hiện trường, cảnh sát phong tỏa khu vực gần đó để điều tra.")
+    ],
+    "当务之急|dāng wù zhī jí": [usage("暴雨还在持续，安排老人和孩子转移是当务之急。", "Bàoyǔ hái zài chíxù, ānpái lǎorén hé háizi zhuǎnyí shì dāngwù-zhījí.", "Mưa lớn vẫn tiếp diễn, việc cấp bách trước mắt là sắp xếp sơ tán người già và trẻ em.")],
+    "承办|chéng bàn": [usage("市图书馆将承办本届读书节，欢迎学校和出版社报名参加。", "Shì túshūguǎn jiāng chéngbàn běn jiè dúshūjié, huānyíng xuéxiào hé chūbǎnshè bàomíng cānjiā.", "Thư viện thành phố sẽ đứng ra tổ chức lễ hội đọc sách lần này, hoan nghênh các trường và nhà xuất bản đăng ký.")],
+    "委托|wěituō": [
+      usage("房主委托中介寻找租客，并要求对方核实申请人的资料。", "Fángzhǔ wěituō zhōngjiè xúnzhǎo zūkè, bìng yāoqiú duìfāng héshí shēnqǐngrén de zīliào.", "Chủ nhà ủy thác cho môi giới tìm người thuê và yêu cầu xác minh hồ sơ người đăng ký."),
+      usage("学校委托研究团队评估新课程的效果，结果将在下月公布。", "Xuéxiào wěituō yánjiū tuánduì pínggū xīn kèchéng de xiàoguǒ, jiéguǒ jiāng zài xià yuè gōngbù.", "Nhà trường giao nhóm nghiên cứu đánh giá hiệu quả khóa học mới; kết quả sẽ công bố vào tháng sau.")
+    ],
+    "紧迫|jǐn pò": [usage("由于交付期限临近，团队必须优先处理最紧迫的任务。", "Yóuyú jiāofù qīxiàn línjìn, tuánduì bìxū yōuxiān chǔlǐ zuì jǐnpò de rènwu.", "Vì gần đến hạn bàn giao, nhóm phải ưu tiên giải quyết nhiệm vụ cấp bách nhất.")],
+    "公务|gōng wù": [usage("他今天要去外地处理公务，晚上才能赶回家。", "Tā jīntiān yào qù wàidì chǔlǐ gōngwù, wǎnshang cái néng gǎn huí jiā.", "Hôm nay anh phải đi nơi khác giải quyết công vụ, tối mới kịp về nhà.")],
+    "款待|kuǎn dài": [usage("邻居热情地款待远道而来的客人，还准备了当地特色菜。", "Línjū rèqíng de kuǎndài yuǎndào ér lái de kèrén, hái zhǔnbèi le dāngdì tèsè cài.", "Hàng xóm nồng hậu tiếp đãi những vị khách từ xa đến và còn chuẩn bị món đặc sản địa phương.")],
+    "算数|suànshù": [
+      usage("别担心，我答应你的事一定算数，周五会把书还给你。", "Bié dānxīn, wǒ dāying nǐ de shì yídìng suànshù, zhōuwǔ huì bǎ shū huán gěi nǐ.", "Đừng lo, lời tôi đã hứa với bạn chắc chắn có giá trị; thứ Sáu tôi sẽ trả sách."),
+      usage("小组先算数，再比较两种方案的总成本。", "Xiǎozǔ xiān suànshù, zài bǐjiào liǎng zhǒng fāng'àn de zǒng chéngběn.", "Nhóm tính toán trước rồi so sánh tổng chi phí của hai phương án.")
+    ],
+    "逼迫|bī pò": [
+      usage("任何人都不应该逼迫孩子选择自己不喜欢的专业。", "Rènhé rén dōu bù yīnggāi bīpò háizi xuǎnzé zìjǐ bù xǐhuan de zhuānyè.", "Không ai nên ép trẻ chọn ngành học mà chúng không thích."),
+      usage("面对对方的逼迫，她仍坚持按照合同办事。", "Miànduì duìfāng de bīpò, tā réng jiānchí ànzhào hétong bànshì.", "Đối mặt với sự ép buộc của đối phương, cô vẫn kiên quyết làm theo hợp đồng.")
+    ],
+    "吩咐|fēn fù": [usage("出发前，领队吩咐大家带好水和地图，不要单独行动。", "Chūfā qián, lǐngduì fēnfù dàjiā dài hǎo shuǐ hé dìtú, bú yào dāndú xíngdòng.", "Trước khi khởi hành, trưởng đoàn dặn mọi người mang đủ nước và bản đồ, không đi riêng.")],
+    "下属|xiàshǔ": [usage("主管把新项目交给一位可靠的下属负责跟进。", "Zhǔguǎn bǎ xīn xiàngmù jiāo gěi yí wèi kěkào de xiàshǔ fùzé gēnjìn.", "Quản lý giao dự án mới cho một cấp dưới đáng tin cậy theo dõi.")],
+    "充足|chōng zú": [usage("出发前请确认手机电量充足，并保存好紧急联系人的号码。", "Chūfā qián qǐng quèrèn shǒujī diànliàng chōngzú, bìng bǎocún hǎo jǐnjí liánxìrén de hàomǎ.", "Trước khi đi, hãy kiểm tra pin điện thoại đủ và lưu số liên hệ khẩn cấp.")],
+    "拖延|tuōyán": [usage("如果继续拖延维修，设备损坏可能会影响整条生产线。", "Rúguǒ jìxù tuōyán wéixiū, shèbèi sǔnhuài kěnéng huì yǐngxiǎng zhěng tiáo shēngchǎnxiàn.", "Nếu tiếp tục trì hoãn sửa chữa, thiết bị hỏng có thể ảnh hưởng cả dây chuyền sản xuất.")],
+    "期限|qīxiàn": [usage("申请材料必须在规定期限内提交，逾期就不能参加评选。", "Shēnqǐng cáiliào bìxū zài guīdìng qīxiàn nèi tíjiāo, yúqī jiù bù néng cānjiā píngxuǎn.", "Hồ sơ đăng ký phải được nộp trong thời hạn quy định; quá hạn sẽ không được tham gia xét chọn.")],
+    "活该|huó gāi": [usage("他不听劝告又闯红灯，摔倒后朋友说他活该。", "Tā bù tīng quàngào yòu chuǎng hóngdēng, shuāidǎo hòu péngyou shuō tā huógāi.", "Anh không nghe khuyên can lại vượt đèn đỏ; sau khi ngã, bạn bè bảo anh đáng đời.")],
+    "探听|tàn tīng": [
+      usage("记者没有探听病人的隐私，而是只询问医院公开的治疗安排。", "Jìzhě méiyǒu tàntīng bìngrén de yǐnsī, ér shì zhǐ xúnwèn yīyuàn gōngkāi de zhìliáo ānpái.", "Phóng viên không dò hỏi chuyện riêng tư của bệnh nhân mà chỉ hỏi về kế hoạch điều trị được bệnh viện công bố."),
+      usage("他四处探听消息，想了解这次招聘什么时候开始。", "Tā sìchù tàntīng xiāoxi, xiǎng liǎojiě zhè cì zhāopìn shénme shíhou kāishǐ.", "Anh dò hỏi khắp nơi để biết đợt tuyển dụng này bắt đầu khi nào.")
+    ],
+    "汇报|huì bào": [usage("项目负责人每周向团队汇报进度，也会说明遇到的困难。", "Xiàngmù fùzérén měi zhōu xiàng tuánduì huìbào jìndù, yě huì shuōmíng yùdào de kùnnan.", "Người phụ trách dự án hằng tuần báo cáo tiến độ với nhóm và giải thích những khó khăn gặp phải.")],
+    "包袱|bāo fu": [usage("她放下了思想包袱，终于愿意向同事说明自己的困难。", "Tā fàng xià le sīxiǎng bāofu, zhōngyú yuànyì xiàng tóngshì shuōmíng zìjǐ de kùnnan.", "Cô trút bỏ gánh nặng tâm lý và cuối cùng sẵn lòng nói với đồng nghiệp về khó khăn của mình.")],
+    "必定|bì dìng": [usage("只要按计划持续练习，你必定会看到自己的进步。", "Zhǐyào àn jìhuà chíxù liànxí, nǐ bìdìng huì kàndào zìjǐ de jìnbù.", "Chỉ cần luyện tập liên tục theo kế hoạch, bạn nhất định sẽ thấy mình tiến bộ.")],
+    "哺乳|bǔ rǔ": [usage("哺乳期间，母亲要注意休息，也要保证饮食均衡。", "Bǔrǔ qījiān, mǔqīn yào zhùyì xiūxi, yě yào bǎozhèng yǐnshí jūnhéng.", "Trong thời gian cho con bú, người mẹ cần nghỉ ngơi và bảo đảm chế độ ăn cân bằng.")],
+    "侧面|cè miàn": [usage("从侧面观察这座建筑，可以看出屋顶的特殊结构。", "Cóng cèmiàn guānchá zhè zuò jiànzhù, kěyǐ kàn chū wūdǐng de tèshū jiégòu.", "Quan sát tòa nhà từ bên cạnh có thể thấy kết cấu đặc biệt của mái.")],
+    "成效|chéng xiào": [
+      usage("经过三个月的训练，队员的体能提升明显，训练成效得到了教练肯定。", "Jīngguò sān ge yuè de xùnliàn, duìyuán de tǐnéng tíshēng míngxiǎn, xùnliàn chéngxiào dédào le jiàoliàn kěndìng.", "Sau ba tháng huấn luyện, thể lực thành viên cải thiện rõ rệt và hiệu quả tập luyện được huấn luyện viên ghi nhận."),
+      usage("新政策实施一年后，学校公布了评估成效和改进方向。", "Xīn zhèngcè shíshī yì nián hòu, xuéxiào gōngbù le pínggū chéngxiào hé gǎijìn fāngxiàng.", "Một năm sau khi chính sách mới được thực hiện, nhà trường công bố kết quả đánh giá và hướng cải thiện.")
+    ],
+    "次品|cì pǐn": [usage("工人检查出几件次品，马上把它们从合格产品中分开。", "Gōngrén jiǎnchá chū jǐ jiàn cìpǐn, mǎshàng bǎ tāmen cóng hégé chǎnpǐn zhōng fēnkāi.", "Công nhân phát hiện vài món hàng lỗi và lập tức tách chúng khỏi sản phẩm đạt chuẩn.")],
+    "导向|dǎo xiàng": [usage("课程以实际应用为导向，让学生在项目中练习解决问题。", "Kèchéng yǐ shíjì yìngyòng wéi dǎoxiàng, ràng xuésheng zài xiàngmù zhōng liànxí jiějué wèntí.", "Khóa học lấy ứng dụng thực tế làm định hướng, cho học sinh luyện giải quyết vấn đề qua dự án.")],
+    "动脉|dòng mài": [usage("医生解释说，这种检查可以观察血液在动脉中的流动情况。", "Yīshēng jiěshì shuō, zhè zhǒng jiǎnchá kěyǐ guānchá xuèyè zài dòngmài zhōng de liúdòng qíngkuàng.", "Bác sĩ giải thích rằng xét nghiệm này có thể quan sát dòng máu chảy trong động mạch.")],
+    "发火|fā huǒ": [usage("遇到意见不合时，他先冷静下来，不会当着孩子的面发火。", "Yùdào yìjiàn bù hé shí, tā xiān lěngjìng xiàlai, bú huì dāng zhe háizi de miàn fāhuǒ.", "Khi bất đồng ý kiến, anh bình tĩnh lại trước và không nổi nóng trước mặt con.")],
+    "沸腾|fèi téng": [usage("锅里的汤开始沸腾时，奶奶把火调小，免得溢出来。", "Guō lǐ de tāng kāishǐ fèiténg shí, nǎinai bǎ huǒ tiáo xiǎo, miǎnde yì chūlái.", "Khi canh trong nồi bắt đầu sôi, bà vặn nhỏ lửa để tránh trào ra.")],
+    "抚养|fǔ yǎng": [usage("祖父母帮忙抚养孙子，让年轻父母能够安心工作。", "Zǔfùmǔ bāngmáng fǔyǎng sūnzi, ràng niánqīng fùmǔ nénggòu ānxīn gōngzuò.", "Ông bà giúp nuôi cháu để cha mẹ trẻ có thể yên tâm làm việc.")],
+    "各抒己见|gè shū jǐ jiàn": [usage("讨论方案时，大家各抒己见，最后选出了一个可行的办法。", "Tǎolùn fāng'àn shí, dàjiā gèshū-jǐjiàn, zuìhòu xuǎn chū le yí ge kěxíng de bànfǎ.", "Khi thảo luận phương án, mọi người nêu ý kiến riêng và cuối cùng chọn được cách khả thi.")],
+    "拐杖|guǎi zhàng": [usage("爷爷出院后暂时需要拐杖，家人陪他在院子里慢慢练习走路。", "Yéye chūyuàn hòu zànshí xūyào guǎizhàng, jiārén péi tā zài yuànzi lǐ mànmàn liànxí zǒulù.", "Sau khi xuất viện, ông tạm thời cần gậy chống; gia đình đi cùng ông tập đi chậm rãi trong sân.")],
+    "合并|hé bìng": [usage("两家图书馆合并了电子目录，读者现在可以一次搜索所有馆藏。", "Liǎng jiā túshūguǎn hébìng le diànzǐ mùlù, dúzhě xiànzài kěyǐ yí cì sōusuǒ suǒyǒu guǎncáng.", "Hai thư viện hợp nhất danh mục điện tử, độc giả giờ có thể tìm toàn bộ tài liệu trong một lần.")],
+    "黄昏|huáng hūn": [usage("黄昏时分，渔船陆续回到港口，岸边渐渐热闹起来。", "Huánghūn shífēn, yúchuán lùxù huí dào gǎngkǒu, ànbiān jiànjiàn rènào qǐlái.", "Lúc hoàng hôn, thuyền cá lần lượt về cảng, bờ biển dần trở nên nhộn nhịp.")],
+    "及早|jí zǎo": [usage("发现身体不舒服就应该及早就医，别等症状加重才处理。", "Fāxiàn shēntǐ bù shūfu jiù yīnggāi jízǎo jiùyī, bié děng zhèngzhuàng jiāzhòng cái chǔlǐ.", "Nếu thấy cơ thể không khỏe thì nên đi khám sớm, đừng đợi triệu chứng nặng lên mới xử lý.")],
+    "间谍|jiàn dié": [usage("小说中的间谍用假身份接近目标，暗中收集重要情报。", "Xiǎoshuō zhōng de jiàndié yòng jiǎ shēnfèn jiējìn mùbiāo, ànzhōng shōují zhòngyào qíngbào.", "Điệp viên trong tiểu thuyết dùng thân phận giả tiếp cận mục tiêu và bí mật thu thập tình báo quan trọng.")],
+    "金融|jīn róng": [usage("她在大学学习金融，毕业后进入银行从事风险分析。", "Tā zài dàxué xuéxí jīnróng, bìyè hòu jìnrù yínháng cóngshì fēngxiǎn fēnxī.", "Cô học tài chính ở đại học, sau khi tốt nghiệp vào ngân hàng làm phân tích rủi ro.")],
+    "局势|jú shì": [usage("各方同意停火后，边境局势逐渐稳定下来。", "Gèfāng tóngyì tínghuǒ hòu, biānjìng júshì zhújiàn wěndìng xiàlai.", "Sau khi các bên đồng ý ngừng bắn, tình hình biên giới dần ổn định.")],
+    "可行|kě xíng": [usage("工程师提出了两种设计，团队正在评估哪一种更可行。", "Gōngchéngshī tíchū le liǎng zhǒng shèjì, tuánduì zhèngzài pínggū nǎ yì zhǒng gèng kěxíng.", "Kỹ sư đưa ra hai thiết kế, nhóm đang đánh giá phương án nào khả thi hơn.")],
+    "冷淡|lěng dàn": [usage("刚搬来时邻居对他有些冷淡，熟悉以后大家才开始互相帮忙。", "Gāng bān lái shí línjū duì tā yǒuxiē lěngdàn, shúxī yǐhòu dàjiā cái kāishǐ hùxiāng bāngmáng.", "Lúc mới chuyển đến, hàng xóm hơi lạnh nhạt với anh; sau khi quen biết, mọi người mới bắt đầu giúp đỡ nhau.")],
+    "聋哑|lóngyǎ": [usage("这家医院为聋哑患者提供手语翻译，方便他们与医生沟通。", "Zhè jiā yīyuàn wèi lóngyǎ huànzhě tígōng shǒuyǔ fānyì, fāngbiàn tāmen yǔ yīshēng gōutōng.", "Bệnh viện này cung cấp phiên dịch ngôn ngữ ký hiệu cho bệnh nhân khiếm thính và không nói được để họ trao đổi với bác sĩ.")],
+    "梦想|mèngxiǎng": [usage("她从小梦想成为建筑师，现在正努力准备入学考试。", "Tā cóngxiǎo mèngxiǎng chéngwéi jiànzhùshī, xiànzài zhèng nǔlì zhǔnbèi rùxué kǎoshì.", "Cô mơ ước trở thành kiến trúc sư từ nhỏ và hiện đang chăm chỉ chuẩn bị cho kỳ thi đầu vào.")],
+    "嗯|ń": [usage("嗯，我已经看过你发来的计划了，明天再一起讨论细节。", "Ń, wǒ yǐjīng kàn guò nǐ fā lái de jìhuà le, míngtiān zài yìqǐ tǎolùn xìjié.", "Ừm, tôi đã xem kế hoạch bạn gửi rồi; ngày mai chúng ta cùng bàn thêm chi tiết.")],
+    "飘扬|piāoyáng": [usage("广场上各国的旗帜迎风飘扬，吸引了许多游客拍照。", "Guǎngchǎng shàng gè guó de qízhì yíngfēng piāoyáng, xīyǐn le xǔduō yóukè pāizhào.", "Cờ của các nước tung bay trong gió trên quảng trường, thu hút nhiều du khách chụp ảnh.")],
+    "气压|qìyā": [usage("登山时气压会随着海拔升高而下降，呼吸也可能变得困难。", "Dēngshān shí qìyā huì suí zhe hǎibá shēnggāo ér xiàjiàng, hūxī yě kěnéng biàn de kùnnan.", "Khi leo núi, áp suất không khí giảm theo độ cao và việc hô hấp cũng có thể khó khăn hơn.")],
+    "请帖|qǐngtiě": [usage("收到婚礼请帖后，我们马上回复了是否能够出席。", "Shōudào hūnlǐ qǐngtiě hòu, wǒmen mǎshàng huífù le shìfǒu nénggòu chūxí.", "Sau khi nhận thiệp cưới, chúng tôi lập tức hồi đáp xem có thể tham dự hay không.")],
+    "日益|rìyì": [usage("随着公共交通不断改善，这个城市的生活环境日益便利。", "Suí zhe gōnggòng jiāotōng búduàn gǎishàn, zhège chéngshì de shēnghuó huánjìng rìyì biànlì.", "Cùng với giao thông công cộng không ngừng được cải thiện, môi trường sống thành phố ngày càng thuận tiện.")],
+    "神态|shéntài": [usage("听到孩子平安到家的消息，母亲紧张的神态终于放松了。", "Tīngdào háizi píng'ān dào jiā de xiāoxi, mǔqīn jǐnzhāng de shéntài zhōngyú fàngsōng le.", "Nghe tin con đã về nhà an toàn, vẻ mặt căng thẳng của người mẹ cuối cùng cũng dịu lại.")],
+    "是非|shìfēi": [usage("面对网上的争论，我们先核实事实，再判断是非。", "Miànduì wǎngshàng de zhēnglùn, wǒmen xiān héshí shìshí, zài pànduàn shìfēi.", "Trước tranh luận trên mạng, chúng ta hãy xác minh sự thật trước rồi phân định đúng sai.")],
+    "水龙头|shuǐlóngtóu": [usage("水龙头没有关紧，水滴了一夜，维修人员今天会来更换垫圈。", "Shuǐlóngtóu méiyǒu guān jǐn, shuǐ dī le yí yè, wéixiū rényuán jīntiān huì lái gēnghuàn diànquān.", "Vòi nước chưa khóa chặt nên nhỏ giọt suốt đêm; hôm nay nhân viên sửa chữa sẽ đến thay vòng đệm.")],
+    "探索|tànsuǒ": [usage("研究团队计划探索海底洞穴，寻找适合长期观测的位置。", "Yánjiū tuánduì jìhuà tànsuǒ hǎidǐ dòngxué, xúnzhǎo shìhé chángqī guāncè de wèizhi.", "Nhóm nghiên cứu dự định thám hiểm hang động dưới biển để tìm nơi phù hợp quan trắc dài hạn.")],
+    "投掷|tóuzhì": [usage("运动员按照教练的指导调整姿势，然后用力投掷标枪。", "Yùndòngyuán ànzhào jiàoliàn de zhǐdǎo tiáozhěng zīshì, ránhòu yònglì tóuzhì biāoqiāng.", "Vận động viên chỉnh tư thế theo hướng dẫn của huấn luyện viên rồi ném lao thật mạnh.")],
+    "为难|wéinán": [usage("朋友请他替双方传话，让他夹在中间十分为难。", "Péngyou qǐng tā tì shuāngfāng chuánhuà, ràng tā jiā zài zhōngjiān shífēn wéinán.", "Bạn nhờ anh chuyển lời giữa hai bên, khiến anh bị kẹt ở giữa và rất khó xử.")],
+    "熄灭|xīmiè": [usage("离开营地前，大家确认炉火已经熄灭，才收拾帐篷出发。", "Líkāi yíngdì qián, dàjiā quèrèn lúhuǒ yǐjīng xīmiè, cái shōushi zhàngpeng chūfā.", "Trước khi rời khu cắm trại, mọi người xác nhận lửa bếp đã tắt rồi mới thu dọn lều lên đường.")],
+    "销毁|xiāohuǐ": [usage("档案室按照规定销毁了过期文件，并留下了完整记录。", "Dàng'ànshì ànzhào guīdìng xiāohuǐ le guòqī wénjiàn, bìng liú xià le wánzhěng jìlù.", "Phòng lưu trữ tiêu hủy tài liệu hết hạn theo quy định và lưu lại hồ sơ đầy đủ.")],
+    "羞耻|xiūchǐ": [usage("他为自己曾经撒谎感到羞耻，决定向朋友坦白。", "Tā wèi zìjǐ céngjīng sāhuǎng gǎndào xiūchǐ, juédìng xiàng péngyou tǎnbái.", "Anh cảm thấy xấu hổ vì từng nói dối và quyết định thú thật với bạn.")],
+    "延期|yánqī": [usage("由于设备还没有到货，主办方决定把展览延期两周。", "Yóuyú shèbèi hái méiyǒu dàohuò, zhǔbànfāng juédìng bǎ zhǎnlǎn yánqī liǎng zhōu.", "Vì thiết bị vẫn chưa đến, ban tổ chức quyết định hoãn triển lãm hai tuần.")],
+    "疑惑|yíhuò": [usage("听完两种不同的解释后，她仍有疑惑，便继续查阅资料。", "Tīng wán liǎng zhǒng bùtóng de jiěshì hòu, tā réng yǒu yíhuò, biàn jìxù cháyuè zīliào.", "Nghe xong hai cách giải thích khác nhau, cô vẫn còn thắc mắc nên tiếp tục tra cứu tài liệu.")],
+    "有条不紊|yǒutiáo bùwěn": [usage("护士有条不紊地准备好器材，让急诊检查顺利进行。", "Hùshi yǒutiáo-bùwěn de zhǔnbèi hǎo qìcái, ràng jízhěn jiǎnchá shùnlì jìnxíng.", "Y tá chuẩn bị dụng cụ một cách ngăn nắp, giúp việc kiểm tra cấp cứu diễn ra suôn sẻ.")],
+    "再接再厉|zàijiē zàilì": [usage("球队虽然赢下了这场比赛，教练仍鼓励大家再接再厉。", "Qiúduì suīrán yíng xià le zhè chǎng bǐsài, jiàoliàn réng gǔlì dàjiā zàijiē-zàilì.", "Dù thắng trận này, huấn luyện viên vẫn động viên cả đội tiếp tục nỗ lực hơn nữa.")],
+    "沼泽|zhǎozé": [usage("研究人员在沼泽边铺设木栈道，避免游客踩坏湿地植物。", "Yánjiū rényuán zài zhǎozé biān pūshè mùzhàndào, bìmiǎn yóukè cǎi huài shīdì zhíwù.", "Các nhà nghiên cứu lát lối đi gỗ bên đầm lầy để tránh du khách giẫm hỏng cây vùng đất ngập nước.")],
+    "支出|zhīchū": [usage("家庭每月记录各项支出，方便及时调整预算。", "Jiātíng měi yuè jìlù gè xiàng zhīchū, fāngbiàn jíshí tiáozhěng yùsuàn.", "Gia đình ghi lại các khoản chi mỗi tháng để tiện điều chỉnh ngân sách kịp thời.")],
+    "皱纹|zhòuwén": [usage("奶奶脸上的皱纹记录着岁月，也藏着许多温暖的故事。", "Nǎinai liǎn shàng de zhòuwén jìlù zhe suìyuè, yě cáng zhe xǔduō wēnnuǎn de gùshi.", "Nếp nhăn trên mặt bà ghi dấu năm tháng và cất giữ nhiều câu chuyện ấm áp.")],
+    "滋长|zīzhǎng": [usage("缺少沟通容易让误会滋长，大家应该及时把问题说清楚。", "Quēshǎo gōutōng róngyì ràng wùhuì zīzhǎng, dàjiā yīnggāi jíshí bǎ wèntí shuō qīngchu.", "Thiếu trao đổi dễ khiến hiểu lầm nảy sinh, mọi người nên kịp thời nói rõ vấn đề.")]
+  }
+};

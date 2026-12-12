@@ -5,6 +5,11 @@ import { lessonContentsVolume2Part1 } from "./lessonContentVolume2Part1";
 import { lessonContentsVolume2Part2 } from "./lessonContentVolume2Part2";
 import { lessonContentsVolume3 } from "./lessonContentVolume3";
 import { newHskCourseLessons } from "./newHskCourse";
+import { standardHskLessons } from "./standardHskCourse";
+import { standardHskLessonsLevels2and3 } from "./standardHskCourseLevels2and3";
+import { standardHskLessonsLevel4 } from "./standardHskCourseLevel4";
+import { standardHskLessonsLevel5 } from "./standardHskCourseLevel5";
+import { standardHskLessonsLevel6 } from "./standardHskCourseLevel6";
 
 export type VocabularyItem = {
   id: string;
@@ -15,11 +20,21 @@ export type VocabularyItem = {
   example: string;
   examplePinyin: string;
   exampleMeaning: string;
-  examples?: Array<{ hanzi: string; pinyin: string; meaning: string }>;
+  examples?: VocabularyExample[];
   sourceLevels?: string[];
   sourceReferences?: Array<{ level: string; row: number }>;
+  sourceKind?: "textbook" | "syllabus-supplement";
+  sourcePdfPage?: number;
   hanviet?: string;
   englishMeaning?: string;
+};
+
+export type VocabularyExample = {
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  kind?: "usage" | "pattern-practice";
+  sourceKind?: "textbook" | "workbook" | "app-authored";
 };
 
 export type DialogueLine = {
@@ -36,6 +51,18 @@ export type GrammarPoint = {
   example: string;
   examplePinyin: string;
   exampleMeaning: string;
+  sourceKind?: "textbook" | "app-authored-practice";
+  explanationSourceKind?: "textbook" | "app-authored-practice";
+};
+
+export type LessonBookNote = {
+  title: string;
+  kind: "word-usage" | "collocation" | "contrast";
+  explanation: string;
+  example?: string;
+  examplePinyin?: string;
+  exampleMeaning?: string;
+  printedPage?: string | number;
 };
 
 export type QuizQuestion = {
@@ -53,7 +80,7 @@ export type QuizQuestion = {
 
 export type LessonContent = {
   id: string;
-  bookId?: "volume-1" | "volume-2" | "volume-3" | "hsk-course-1" | "hsk-course-2" | "hsk-course-3";
+  bookId?: "volume-1" | "volume-2" | "volume-3" | "hsk-course-1" | "hsk-course-2" | "hsk-course-3" | "standard-hsk-1" | "standard-hsk-2" | "standard-hsk-3" | "standard-hsk-4" | "standard-hsk-5" | "standard-hsk-6";
   bookNumber?: number;
   theoryPageRange?: string;
   workbookPageRange?: string;
@@ -65,6 +92,7 @@ export type LessonContent = {
   dialogue: DialogueLine[];
   vocabulary: VocabularyItem[];
   grammar: GrammarPoint[];
+  bookNotes?: LessonBookNote[];
   questions: QuizQuestion[];
 };
 
@@ -407,8 +435,9 @@ const lessonContentsVolume3ByNumber = Object.fromEntries(
 ) as Record<number, LessonContent>;
 
 const newHskCourseByNumber = Object.fromEntries(newHskCourseLessons.map((lesson) => [lesson.number, lesson])) as Record<number, LessonContent>;
+const standardHskByNumber = Object.fromEntries([...standardHskLessons, ...standardHskLessonsLevels2and3, ...standardHskLessonsLevel4, ...standardHskLessonsLevel5, ...standardHskLessonsLevel6].map((lesson) => [lesson.number, lesson])) as Record<number, LessonContent>;
 
-Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2, lessonContentsVolume3ByNumber, newHskCourseByNumber);
+Object.assign(lessonContent, lessonContents06to10, lessonContents11to15, lessonContents16to25, lessonContentsVolume2, lessonContentsVolume3ByNumber, newHskCourseByNumber, standardHskByNumber);
 
 function cleanSentence(text: string) {
   return text.replace(/[，。！？、；：“”‘’（）,.!?;:'"()\s]/g, "");
@@ -563,7 +592,7 @@ function createCourseKnowledgeChecks(lesson: LessonContent): QuizQuestion[] {
 }
 
 for (const lesson of Object.values(lessonContent)) {
-  const courseChecks = lesson.bookId?.startsWith("hsk-course-") ? createCourseKnowledgeChecks(lesson) : [];
+  const courseChecks = lesson.bookId?.startsWith("hsk-course-") || lesson.bookId?.startsWith("standard-hsk-") ? createCourseKnowledgeChecks(lesson) : [];
   lesson.questions = [...lesson.questions, ...courseChecks, ...createLessonPractice(lesson, allDialogueSentences)];
 }
 

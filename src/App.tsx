@@ -32,7 +32,7 @@ import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
 const appBrandMark = `${import.meta.env.BASE_URL}hanyu-nin-icon-192.png`;
 
-const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh,new-hsk-course-*}-*.jpg", {
+const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-toc,cat-canh,new-hsk-course-*,standard-hsk-*}-*.jpg", {
   eager: true,
   import: "default"
 }) as Record<string, string>;
@@ -82,14 +82,14 @@ const lessonSteps: Array<{ id: LessonStep; label: string }> = [
   { id: "exercise", label: "Bài tập" }
 ];
 const standardHskLevels = [
-  { level: 1, vocabulary: 149 },
-  { level: 2, vocabulary: 150 },
-  { level: 3, vocabulary: 295 },
-  { level: 4, vocabulary: 600 },
-  { level: 5, vocabulary: 1295 },
-  { level: 6, vocabulary: 2513 }
+  { level: 1, vocabulary: 149, lessons: 15 },
+  { level: 2, vocabulary: 150, lessons: 15 },
+  { level: 3, vocabulary: 295, lessons: 20 },
+  { level: 4, vocabulary: 600, lessons: 20 },
+  { level: 5, vocabulary: 1295, lessons: 36 },
+  { level: 6, vocabulary: 2513, lessons: 40 }
 ];
-const routeBookIds: BookId[] = ["volume-1", "volume-2", "volume-3", "hsk-course-1", "hsk-course-2", "hsk-course-3"];
+const routeBookIds: BookId[] = ["volume-1", "volume-2", "volume-3", "hsk-course-1", "hsk-course-2", "hsk-course-3", "standard-hsk-1", "standard-hsk-2", "standard-hsk-3", "standard-hsk-4", "standard-hsk-5", "standard-hsk-6"];
 
 function routeFromHash(): AppRoute {
   const fallback: AppRoute = { page: "home", bookId: "volume-1", lessonNumber: 1, step: "vocabulary", reviewMode: "due", query: "" };
@@ -262,7 +262,7 @@ function pinyinLookupKey(value: string) {
 
 function vocabularyExamples(word: VocabularyItem) {
   if (word.examples?.length) return word.examples;
-  return word.example ? [{ hanzi: word.example, pinyin: word.examplePinyin, meaning: word.exampleMeaning }] : [];
+  return word.example ? [{ hanzi: word.example, pinyin: word.examplePinyin, meaning: word.exampleMeaning, kind: "usage" as const }] : [];
 }
 
 function loadSearchHistory(): string[] {
@@ -354,6 +354,7 @@ function lessonBookNumber(lesson: LessonContent) {
 }
 
 function bookTitle(bookId: BookId) {
+  if (bookId.startsWith("standard-hsk-")) return `HSK ${bookId.slice(-1)}`;
   if (bookId === "volume-2") return "Tăng tốc · Tập 2";
   if (bookId === "volume-3") return "Cất cánh · Tập 3";
   if (bookId === "hsk-course-1") return "Course 1";
@@ -362,7 +363,23 @@ function bookTitle(bookId: BookId) {
   return "Khởi động · Tập 1";
 }
 
+function grammarSourceLabel(point: LessonContent["grammar"][number]) {
+  if (point.sourceKind === "textbook" && point.explanationSourceKind === "app-authored-practice") {
+    return "TIÊU ĐỀ THEO SÁCH · MẪU, GIẢI THÍCH & VÍ DỤ DO APP SOẠN";
+  }
+  return point.sourceKind === "textbook" ? "THEO SÁCH" : "NGỮ PHÁP DO APP BIÊN SOẠN";
+}
+
+function vocabularyExampleLabel(example: NonNullable<VocabularyItem["examples"]>[number], index: number, count: number) {
+  if (example.kind === "pattern-practice") return "CÂU LUYỆN MẪU · APP BIÊN SOẠN";
+  if (example.sourceKind === "workbook") return "VÍ DỤ TỪ NGUỒN TỪ VỰNG";
+  if (example.sourceKind === "textbook") return "VÍ DỤ THEO SÁCH";
+  if (example.sourceKind === "app-authored") return "VÍ DỤ DO APP BIÊN SOẠN";
+  return count > 1 ? `VÍ DỤ DÙNG TỪ ${index + 1}` : "VÍ DỤ DÙNG TỪ";
+}
+
 function bookVolumeLabel(bookId: BookId) {
+  if (bookId.startsWith("standard-hsk-")) return `Giáo trình chuẩn HSK ${bookId.slice(-1)}`;
   if (bookId === "hsk-course-1") return "New HSK Course 1";
   if (bookId === "hsk-course-2") return "New HSK Course 2";
   if (bookId === "hsk-course-3") return "New HSK Course 3";
@@ -370,15 +387,18 @@ function bookVolumeLabel(bookId: BookId) {
 }
 
 function bookNumberLabel(bookId: BookId) {
+  if (bookId.startsWith("standard-hsk-")) return `HSK ${bookId.slice(-1)}`;
   if (bookId.startsWith("hsk-course-")) return `HSK ${bookId.slice(-1)}`;
   return bookId === "volume-3" ? "3" : bookId === "volume-2" ? "2" : "1";
 }
 
 function bookFamilyLabel(bookId: BookId) {
+  if (bookId.startsWith("standard-hsk-")) return "Giáo trình chuẩn HSK";
   return bookId.startsWith("hsk-course-") ? "New HSK Course" : "Emotional Chinese";
 }
 
 function bookCompactLabel(bookId: BookId) {
+  if (bookId.startsWith("standard-hsk-")) return bookNumberLabel(bookId);
   return bookId.startsWith("hsk-course-") ? bookNumberLabel(bookId) : `TẬP ${bookNumberLabel(bookId)}`;
 }
 
@@ -548,7 +568,7 @@ export default function App() {
     .filter((lesson) => Boolean(lessonContent[lesson.number]))
     .map((lesson) => lesson.number);
   const courseLessons = availableLessonNumbers.map((lessonNumber) => lessonContent[lessonNumber]);
-  const bookIds: BookId[] = ["volume-1", "volume-2", "volume-3", "hsk-course-1", "hsk-course-2", "hsk-course-3"];
+  const bookIds: BookId[] = ["volume-1", "volume-2", "volume-3", "hsk-course-1", "hsk-course-2", "hsk-course-3", "standard-hsk-1", "standard-hsk-2", "standard-hsk-3", "standard-hsk-4", "standard-hsk-5", "standard-hsk-6"];
   const lessonsByBook = Object.fromEntries(bookIds.map((bookId) => [bookId, courseLessons.filter((lesson) => lessonBookId(lesson) === bookId)])) as Record<BookId, LessonContent[]>;
   const bookProgress = Object.fromEntries(bookIds.map((bookId) => [bookId, {
     total: lessonsByBook[bookId].length,
@@ -1062,7 +1082,9 @@ export default function App() {
               voiceMessage={voiceMessage}
               illustration={lessonBookId(activeLesson).startsWith("hsk-course-")
                 ? readingIllustrations[`./assets/readings/new-hsk-course-${lessonBookId(activeLesson).slice(-1)}-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]
-                : readingIllustrations[`./assets/readings/${lessonBookId(activeLesson) === "volume-3" ? "cat-canh" : lessonBookId(activeLesson) === "volume-2" ? "tang-toc" : "lesson"}-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]}
+                : lessonBookId(activeLesson).startsWith("standard-hsk-")
+                  ? readingIllustrations[`./assets/readings/${lessonBookId(activeLesson)}-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]
+                  : readingIllustrations[`./assets/readings/${lessonBookId(activeLesson) === "volume-3" ? "cat-canh" : lessonBookId(activeLesson) === "volume-2" ? "tang-toc" : "lesson"}-${String(lessonBookNumber(activeLesson)).padStart(2, "0")}.jpg`]}
               onTogglePinyin={() => setShowPinyin((current) => !current)}
               onToggleMeaning={() => setShowMeaning((current) => !current)}
               onAnswer={answerQuestion}
@@ -1195,7 +1217,7 @@ function HomePage({
   const greeting = hour < 11 ? "Chào buổi sáng!" : hour < 18 ? "Chào buổi chiều!" : "Chào buổi tối!";
   const ratio = (value: number, total: number) => total ? Math.min(value / total * 100, 100) : 0;
   const progressCards: Array<{ title: string; detail: string; metric: string; progress?: number; accent: string; icon: ReactNode; action: () => void }> = [
-    { title: "Bài học", detail: "Theo 2 bộ đã số hóa bài học", metric: String(completedCount) + "/" + totalLessons, progress: ratio(completedCount, totalLessons), accent: "lavender", icon: <BookOpenText size={20} />, action: onOpenLesson },
+    { title: "Bài học", detail: "Theo 3 lộ trình học", metric: String(completedCount) + "/" + totalLessons, progress: ratio(completedCount, totalLessons), accent: "lavender", icon: <BookOpenText size={20} />, action: onOpenLesson },
     { title: "Từ vựng", detail: "Từ đã đánh dấu ghi nhớ", metric: String(reviewed) + "/" + totalVocabulary, progress: ratio(reviewed, totalVocabulary), accent: "mint", icon: <Layers3 size={20} />, action: onOpenReview },
     { title: "Ngữ pháp", detail: "Có nội dung trong " + grammarLessonCount + " bài", metric: totalGrammarCount + " điểm", progress: ratio(grammarLessonCount, totalLessons), accent: "peach", icon: <BookMarked size={20} />, action: onOpenGrammar },
     { title: "Bài tập", detail: "Câu đã được trả lời", metric: String(answeredQuestionCount) + "/" + totalQuestionCount, progress: ratio(answeredQuestionCount, totalQuestionCount), accent: "blue", icon: <ClipboardCheck size={20} />, action: onOpenPractice },
@@ -1205,7 +1227,7 @@ function HomePage({
   const courseTracks: Array<{ title: string; description: string; books?: BookId[]; standard?: boolean }> = [
     { title: "Emotional Chinese", description: "Giao tiếp đời thường qua 3 tập.", books: ["volume-1", "volume-2", "volume-3"] },
     { title: "New HSK Course", description: "Lộ trình bổ sung gồm 48 bài từ ba sách Course.", books: ["hsk-course-1", "hsk-course-2", "hsk-course-3"] },
-    { title: "Giáo trình chuẩn HSK", description: "Danh sách từ HSK 1–6 đã nạp; bài học theo unit sẽ số hóa tiếp.", standard: true }
+    { title: "Giáo trình chuẩn HSK", description: "146 bài theo HSK 1–6, có từ vựng, ngữ pháp, bài đọc và bài luyện tập.", standard: true }
   ];
   const coverByBook: Partial<Record<BookId, string>> = { "volume-1": volumeOneCover, "volume-2": volumeTwoCover, "volume-3": volumeThreeCover };
 
@@ -1249,8 +1271,8 @@ function HomePage({
             <div className="home-section-heading"><div><p className="eyebrow">LỘ TRÌNH CỦA BẠN</p><h2 id="home-course-title">Bộ giáo trình</h2></div><span className="book-shelf-count">3 LỘ TRÌNH</span></div>
             <div className="home-track-grid">{courseTracks.map((track) => {
               if (track.standard) return <article className="panel home-track-card standard-hsk-home-card" key={track.title}>
-                <div className="home-track-heading"><div><h3>{track.title}</h3><p>{track.description}</p></div><span>5.002 mục</span></div>
-                <div className="standard-level-grid">{standardHskLevels.map(({ level, vocabulary }) => <button className="standard-level-button" type="button" key={level} onClick={() => onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)}><strong>HSK {level}</strong><small>{vocabulary.toLocaleString("vi-VN")} từ</small><ChevronRight size={14} /></button>)}</div>
+                <div className="home-track-heading"><div><h3>{track.title}</h3><p>{track.description}</p></div><span>4.964 từ tra cứu</span></div>
+                <div className="standard-level-grid">{standardHskLevels.map(({ level, vocabulary, lessons }) => <button className="standard-level-button" type="button" key={level} onClick={() => lessons ? onOpenCourse(`standard-hsk-${level}` as BookId) : onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)}><strong>HSK {level}</strong><small>{lessons ? `${lessons} bài · ${vocabulary} từ` : `${vocabulary.toLocaleString("vi-VN")} từ tra cứu`}</small><ChevronRight size={14} /></button>)}</div>
               </article>;
               const books = track.books ?? [];
               const total = books.reduce((sum, id) => sum + bookProgress[id].total, 0);
@@ -1342,22 +1364,23 @@ function CoursePage({
             </div>
           </section>
           <section className="course-track-group standard-hsk-track-group" aria-label="Giáo trình chuẩn HSK">
-            <p>GIÁO TRÌNH CHUẨN HSK · TRA TỪ THEO CẤP</p>
-            <div className="course-book-tabs" role="group" aria-label="Tra từ vựng theo cấp HSK chuẩn">
-              {standardHskLevels.map(({ level }) => <button className="course-book-tab" type="button" key={level} onClick={() => onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)}>HSK {level}</button>)}
+            <p>GIÁO TRÌNH CHUẨN HSK · BÀI HỌC VÀ TRA CỨU</p>
+            <div className="course-book-tabs" role="group" aria-label="Chọn cấp HSK chuẩn">
+              {standardHskLevels.map(({ level, lessons }) => <button className={classNames("course-book-tab", lessons > 0 && selectedBookId === (`standard-hsk-${level}` as BookId) && "selected")} type="button" key={level} onClick={() => lessons > 0 ? onSelectBook(`standard-hsk-${level}` as BookId) : onOpenSearch(`Giáo trình chuẩn HSK HSK ${level}`)} aria-pressed={lessons > 0 && selectedBookId === (`standard-hsk-${level}` as BookId)}>{`HSK ${level}`}</button>)}
             </div>
-            <small className="standard-hsk-status">Đã nhập danh sách từ HSK 1–6. Bài học theo từng unit sẽ được số hóa tiếp từ sách scan.</small>
+            <small className="standard-hsk-status">{standardHskLevels.some(({ level, lessons }) => lessons > 0 && selectedBookId === (`standard-hsk-${level}` as BookId)) ? `HSK ${selectedBookId.slice(-1)}: lộ trình theo bài gồm từ vựng, ngữ pháp, bài đọc luyện tập và bài tập tương tác.` : `Lộ trình bài học đã có ở HSK ${standardHskLevels.filter(({ lessons }) => lessons > 0).map(({ level }) => level).join(", HSK ")}. Các cấp còn lại hiện có từ vựng tra cứu; nội dung bài học sẽ được bổ sung tiếp.`}</small>
           </section>
         </div>
         <div className="section-heading"><div><p className="eyebrow">DANH SÁCH BÀI</p><h2>{courseLessons.length} bài học</h2></div><span className="muted-count">{completedCount}/{courseLessons.length} hoàn tất</span></div>
         <div className="lesson-list">
           {courseLessons.map((lesson) => {
             const completed = completedLessonIds.includes(lesson.id);
+            const lessonVocabularyCount = lesson.vocabulary.filter((word) => word.sourceKind !== "syllabus-supplement").length;
 
             return (
               <button className="lesson-row available practice-row" type="button" key={lesson.id} onClick={() => onSelectLesson(lesson.number)} aria-label={`Mở ${bookTitle(selectedBookId)}, bài ${lessonBookNumber(lesson)}: ${lesson.title}, gồm ${lesson.questions.length} câu bài tập`}>
                 <span className={classNames("lesson-index", completed && "done")}>{completed ? <Check size={17} /> : String(lessonBookNumber(lesson)).padStart(2, "0")}</span>
-                <span className="lesson-copy"><strong>{lesson.title}</strong><small>{lesson.topic} · {lesson.questions.length} câu bài tập</small></span>
+                <span className="lesson-copy"><strong>{lesson.title}</strong><small>{lesson.topic} · {lessonVocabularyCount} từ · {lesson.grammar.length} điểm ngữ pháp · {lesson.questions.length} câu luyện tập</small></span>
                 <span className={classNames("lesson-status", completed ? "practice-complete" : "current")}>{completed ? "Hoàn tất" : "Đang học"}</span>
                 <ChevronRight className="row-arrow" size={17} />
               </button>
@@ -1401,12 +1424,21 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standard
   const workbookEntryByKey = new Map((workbookVocabulary ?? []).map((word) => [
     [word.hanzi, pinyinLookupKey(word.pinyin), normalizeSearch(word.meaning)].join("|"), word
   ]));
+  const workbookEntriesByHanziPinyin = new Map<string, VocabularyItem[]>();
+  for (const word of workbookVocabulary ?? []) {
+    const key = [word.hanzi, pinyinLookupKey(word.pinyin)].join("|");
+    const matches = workbookEntriesByHanziPinyin.get(key) ?? [];
+    matches.push(word);
+    workbookEntriesByHanziPinyin.set(key, matches);
+  }
   function workbookSourcesFor(word: VocabularyItem) {
     return workbookEntryByKey.get([word.hanzi, pinyinLookupKey(word.pinyin), normalizeSearch(word.meaning)].join("|"))?.sourceLevels ?? [];
   }
   function lookupExamplesFor(word: VocabularyItem) {
-    const sourceExamples = workbookEntryByKey.get([word.hanzi, pinyinLookupKey(word.pinyin), normalizeSearch(word.meaning)].join("|"));
-    const examples = [...vocabularyExamples(word), ...(sourceExamples ? vocabularyExamples(sourceExamples) : [])];
+    const exactSource = workbookEntryByKey.get([word.hanzi, pinyinLookupKey(word.pinyin), normalizeSearch(word.meaning)].join("|"));
+    const relatedSources = workbookEntriesByHanziPinyin.get([word.hanzi, pinyinLookupKey(word.pinyin)].join("|")) ?? [];
+    const sourceExamples = [exactSource, ...relatedSources].filter((source, index, sources): source is VocabularyItem => Boolean(source) && sources.findIndex((candidate) => candidate?.id === source?.id) === index);
+    const examples = [...sourceExamples.flatMap(vocabularyExamples), ...vocabularyExamples(word)];
     return examples.filter((example, index) => examples.findIndex((candidate) => candidate.hanzi === example.hanzi && candidate.pinyin === example.pinyin && candidate.meaning === example.meaning) === index).slice(0, 2);
   }
   const workbookVocabularyResults = term && workbookVocabulary ? workbookVocabulary.filter((word) => {
@@ -1480,7 +1512,7 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standard
 
         {visibleWords && vocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Từ vựng trong bài học</h2><span>{vocabularyResults.length}</span></div><div className="catalog-result-grid">
           {vocabularyResults.slice(0, 30).map(({ lesson, word }) => <button className="catalog-result-card vocabulary-result-card" type="button" key={word.id} onClick={() => { saveRecent(query); onOpenLesson(lesson.number); }}>
-            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}<small>{word.partOfSpeech}</small></p>{lookupExamplesFor(word).map((example, index) => <div className="catalog-result-example" key={`${word.id}-example-${index}`}><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <small>{example.meaning}</small>}</div>)}<span className="catalog-result-source">{bookVolumeLabel(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)} · {lesson.topic}{workbookSourcesFor(word).length > 0 && ` · Excel ${workbookSourcesFor(word).join(", ")}`}<ArrowRight size={14} /></span>
+            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}<small>{word.partOfSpeech}</small></p>{lookupExamplesFor(word).map((example, index) => <div className="catalog-result-example" key={`${word.id}-example-${index}`}><small className="catalog-example-type">{vocabularyExampleLabel(example, index, lookupExamplesFor(word).length)}</small><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <small>{example.meaning}</small>}</div>)}<span className="catalog-result-source">{bookVolumeLabel(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)} · {lesson.topic}{workbookSourcesFor(word).length > 0 && ` · Excel ${workbookSourcesFor(word).join(", ")}`}<ArrowRight size={14} /></span>
           </button>)}
         </div>{vocabularyResults.length > 30 && <p className="search-more-note">Đang hiển thị 30 trong {vocabularyResults.length} từ. Hãy thu hẹp từ khóa để xem nhanh hơn.</p>}</section>}
 
@@ -1498,7 +1530,7 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standard
 
         {visibleWords && standardVocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Giáo trình chuẩn HSK · Từ vựng theo cấp</h2><span>{standardVocabularyResults.length}</span></div><div className="catalog-result-grid">
           {standardVocabularyResults.slice(0, 30).map((word) => <article className="catalog-result-card workbook-vocabulary-card" key={word.id}>
-            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}{word.hanviet && <small>Hán Việt: {word.hanviet}</small>}</p><span className="catalog-result-source">Danh sách Excel · {(word.sourceLevels ?? []).join(", ")} · Giáo trình chuẩn HSK</span>
+            <div className="catalog-result-main"><span className="hanzi catalog-result-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="catalog-result-pinyin">{word.pinyin}</span></div><p className="catalog-result-meaning">{word.meaning}{word.hanviet && <small>Hán Việt: {word.hanviet}</small>}</p>{lookupExamplesFor(word).map((example, index) => <div className="catalog-result-example" key={`${word.id}-example-${index}`}><small className="catalog-example-type">{vocabularyExampleLabel(example, index, lookupExamplesFor(word).length)}</small><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <small>{example.meaning}</small>}</div>)}<span className="catalog-result-source">Danh sách Excel · {(word.sourceLevels ?? []).join(", ")} · Giáo trình chuẩn HSK</span>
           </article>)}
         </div>{standardVocabularyResults.length > 30 && <p className="search-more-note">Đang hiển thị 30 trong {standardVocabularyResults.length} từ; hãy thu hẹp từ khóa để xem nhanh hơn.</p>}</section>}
 
@@ -1607,7 +1639,7 @@ function GrammarPage({
   const selectedLesson = courseLessons.find((lesson) => lesson.number === selectedLessonNumber) ?? courseLessons[0];
   const query = search.trim().toLocaleLowerCase("vi");
   const matchesSearch = (lesson: LessonContent, term: string) =>
-    [lesson.title, lesson.topic, ...lesson.grammar.flatMap((point) => [point.title, point.pattern, point.explanation, point.example, point.examplePinyin, point.exampleMeaning])]
+    [lesson.title, lesson.topic, ...lesson.grammar.flatMap((point) => [point.title, point.pattern, point.explanation, point.example, point.examplePinyin, point.exampleMeaning]), ...(lesson.bookNotes ?? []).flatMap((note) => [note.title, note.explanation, note.example ?? "", note.examplePinyin ?? "", note.exampleMeaning ?? ""])]
       .some((value) => value.toLocaleLowerCase("vi").includes(term));
   const filteredLessons = courseLessons.filter((lesson) => matchesSearch(lesson, query));
 
@@ -1621,7 +1653,7 @@ function GrammarPage({
 
   return (
     <>
-      <PageHeading eyebrow="THƯ VIỆN · 6 QUYỂN GIÁO TRÌNH" title="Ngữ pháp theo bài" description="Chọn bài ở Emotional Chinese hoặc New HSK Course để ôn mẫu câu, cách dùng và ví dụ." />
+      <PageHeading eyebrow="THƯ VIỆN · CÁC GIÁO TRÌNH" title="Ngữ pháp theo bài" description="Ôn điểm ngữ pháp, ghi chú cách dùng từ trong sách và các mẫu luyện thêm theo từng bài." />
       <div className="grammar-library-layout">
         <section className="panel grammar-lesson-picker" aria-label="Chọn bài ngữ pháp">
           <label htmlFor="grammar-search">Tìm bài hoặc mẫu ngữ pháp</label>
@@ -1630,7 +1662,7 @@ function GrammarPage({
             {filteredLessons.map((lesson) => (
               <button className={classNames("grammar-lesson-option", selectedLesson.number === lesson.number && "selected")} type="button" key={lesson.id} onClick={() => onSelectLesson(lesson.number)} aria-pressed={selectedLesson.number === lesson.number}>
                 <span className="grammar-lesson-number">{String(lessonBookNumber(lesson)).padStart(2, "0")}</span>
-                <span className="grammar-lesson-copy"><strong>{lesson.title}</strong><small>{bookVolumeLabel(lessonBookId(lesson))} · {lesson.grammar.length} điểm ngữ pháp</small></span>
+                <span className="grammar-lesson-copy"><strong>{lesson.title}</strong><small>{bookVolumeLabel(lessonBookId(lesson))} · {lesson.grammar.length} điểm ngữ pháp{lesson.theoryPageRange ? ` · trang in ${lesson.theoryPageRange}` : " · chưa gắn trang nguồn"}{lesson.bookNotes?.length ? ` · ${lesson.bookNotes.length} ghi chú sách` : ""}</small></span>
                 <ChevronRight size={16} />
               </button>
             ))}
@@ -1639,11 +1671,13 @@ function GrammarPage({
         </section>
 
         <section className="panel grammar-detail-panel" aria-live="polite">
-          <div className="grammar-detail-heading"><p className="eyebrow">{bookFamilyLabel(lessonBookId(selectedLesson)).toLocaleUpperCase("vi")} · {bookTitle(lessonBookId(selectedLesson)).toLocaleUpperCase("vi")} · BÀI {lessonBookNumber(selectedLesson)} · {selectedLesson.topic}</p><h2>{selectedLesson.title}</h2><span>{selectedLesson.grammar.length} điểm ngữ pháp</span></div>
+          <div className="grammar-detail-heading"><p className="eyebrow">{bookFamilyLabel(lessonBookId(selectedLesson)).toLocaleUpperCase("vi")} · {bookTitle(lessonBookId(selectedLesson)).toLocaleUpperCase("vi")} · BÀI {lessonBookNumber(selectedLesson)} · {selectedLesson.topic}</p><h2>{selectedLesson.title}</h2><span>{selectedLesson.grammar.length} điểm ngữ pháp{selectedLesson.theoryPageRange ? ` · trang in ${selectedLesson.theoryPageRange}` : " · chưa gắn trang nguồn"}{selectedLesson.bookNotes?.length ? ` · ${selectedLesson.bookNotes.length} ghi chú sách` : ""}</span></div>
+          {selectedLesson.bookNotes?.length ? <section className="book-notes-list" aria-label="Ghi chú từ sách"><h3>Ghi chú cách dùng trong sách</h3>{selectedLesson.bookNotes.map((note, index) => <article className="book-note-card" key={`${selectedLesson.id}-note-${index}`}><div className="grammar-review-title"><span>{String(index + 1).padStart(2, "0")}</span><h3>{note.title}</h3></div><span className="book-note-kind">{note.kind === "word-usage" ? "CÁCH DÙNG TỪ" : note.kind === "collocation" ? "KẾT HỢP TỪ" : "PHÂN BIỆT TỪ"}</span><p>{note.explanation}</p>{note.example && <div className="grammar-review-example"><span className="grammar-review-label">VÍ DỤ LUYỆN</span><span className="hanzi" lang="zh-Hans">{note.example}</span>{note.examplePinyin && <span className="grammar-review-pinyin">{note.examplePinyin}</span>}{note.exampleMeaning && <span>{note.exampleMeaning}</span>}</div>}{note.printedPage && <small>Trang in {note.printedPage}</small>}</article>)}</section> : null}
           <div className="grammar-review-list">
             {selectedLesson.grammar.map((point, index) => (
               <article className="grammar-review-point" key={`${selectedLesson.id}-${point.title}`}>
                 <div className="grammar-review-title"><span>{String(index + 1).padStart(2, "0")}</span><h3>{point.title}</h3></div>
+                {point.sourceKind && <span className="grammar-source-label">{grammarSourceLabel(point)}</span>}
                 <div className="grammar-review-pattern"><span className="grammar-review-label">MẪU CÂU</span><span className="hanzi" lang="zh-Hans">{point.pattern}</span></div>
                 <p className="grammar-explanation">{point.explanation}</p>
                 <div className="grammar-review-example"><span className="grammar-review-label">VÍ DỤ</span><span className="hanzi" lang="zh-Hans">{point.example}</span><span className="grammar-review-pinyin">{point.examplePinyin}</span><span>{point.exampleMeaning}</span></div>
@@ -1698,42 +1732,53 @@ function LessonPage({
   const previousStep = lessonSteps[currentStepIndex - 1];
   const nextStep = lessonSteps[currentStepIndex + 1];
 
+  const coreVocabulary = lesson.vocabulary.filter((word) => word.sourceKind !== "syllabus-supplement");
+  const supplementalVocabulary = lesson.vocabulary.filter((word) => word.sourceKind === "syllabus-supplement");
+  const syllabusLevel = lessonBookId(lesson).startsWith("standard-hsk-") ? lessonBookId(lesson).slice(-1) : "";
+  const isStandardHsk5 = lessonBookId(lesson) === "standard-hsk-5";
+  const renderVocabularyCards = (words: typeof lesson.vocabulary, offset = 0) => (
+    <div className="vocabulary-grid">
+      {words.map((word, index) => (
+        <article className="word-card" key={word.id}>
+          <div className={"word-number word-color-" + ((index + offset) % 4)}>{String(index + offset + 1).padStart(2, "0")}</div>
+          <div className="word-main"><span className="hanzi word-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="word-reading">{word.pinyin}</span></div>
+          <p className="word-meaning">{word.meaning}</p><span className="part-of-speech">{word.partOfSpeech}</span>{word.sourcePdfPage && <small className="vocabulary-source-page">Sách HSK 5 · PDF tr. {word.sourcePdfPage}</small>}
+          {vocabularyExamples(word).length > 0 && <div className="word-example">{vocabularyExamples(word).map((example, exampleIndex) => <div className="word-example-item" key={`${word.id}-example-${exampleIndex}`}><span className="word-example-label">{vocabularyExampleLabel(example, exampleIndex, vocabularyExamples(word).length)}</span><p className="hanzi word-example-hanzi" lang="zh-Hans">{example.hanzi}</p>{example.pinyin && <p className="word-example-pinyin">{example.pinyin}</p>}{example.meaning && <p className="word-example-meaning">{example.meaning}</p>}</div>)}</div>}
+        </article>
+      ))}
+    </div>
+  );
+
   const vocabularyContent = (
     <>
-      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 1 · TỪ VỰNG</p><h2>{lesson.vocabulary.length} từ trọng tâm</h2><p>Học nghĩa và câu ví dụ, rồi đánh dấu từ cần ôn.</p></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng flashcard <ArrowRight size={15} /></button></div>
-      <div className="vocabulary-grid">
-        {lesson.vocabulary.map((word, index) => (
-          <article className="word-card" key={word.id}>
-            <div className={"word-number word-color-" + (index % 4)}>{String(index + 1).padStart(2, "0")}</div>
-            <div className="word-main"><span className="hanzi word-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="word-reading">{word.pinyin}</span></div>
-            <p className="word-meaning">{word.meaning}</p><span className="part-of-speech">{word.partOfSpeech}</span>
-            {vocabularyExamples(word).length > 0 && <div className="word-example"><span className="word-example-label">{vocabularyExamples(word).length > 1 ? "VÍ DỤ" : "VÍ DỤ"}</span>{vocabularyExamples(word).map((example, exampleIndex) => <div className="word-example-item" key={`${word.id}-example-${exampleIndex}`}><p className="hanzi word-example-hanzi" lang="zh-Hans">{example.hanzi}</p>{example.pinyin && <p className="word-example-pinyin">{example.pinyin}</p>}{example.meaning && <p className="word-example-meaning">{example.meaning}</p>}</div>)}</div>}
-          </article>
-        ))}
-      </div>
+      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 1 · TỪ VỰNG</p><h2>{lessonBookId(lesson) === "standard-hsk-6" ? `${coreVocabulary.length} từ trong bài` : `${coreVocabulary.length} từ trọng tâm`}</h2><p>{lesson.theoryPageRange ? `Nguồn sách · trang in ${lesson.theoryPageRange}. ` : "Chưa gắn trang nguồn sách. "}Học nghĩa và câu ví dụ, rồi đánh dấu từ cần ôn.</p></div><button className="inline-link" type="button" onClick={onReview}>Ôn bằng flashcard <ArrowRight size={15} /></button></div>
+      {renderVocabularyCards(coreVocabulary)}
+      {supplementalVocabulary.length > 0 && <details className="supplementary-vocabulary"><summary>Từ bổ sung theo danh sách HSK {syllabusLevel} ({supplementalVocabulary.length})</summary><p>Nhóm ôn thêm cho danh sách cấp độ; các từ này không được xác định là từ mới của bài tương ứng.</p>{renderVocabularyCards(supplementalVocabulary, coreVocabulary.length)}</details>}
     </>
   );
 
   const grammarContent = (
     <>
-      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 2 · NGỮ PHÁP</p><h2>Điểm ngữ pháp của bài</h2><p>Đọc mẫu câu, cách dùng và ví dụ trước khi luyện đọc.</p></div><button className="inline-link" type="button" onClick={onOpenGrammar}>Mở thư viện <ArrowRight size={15} /></button></div>
+      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 2 · NGỮ PHÁP</p><h2>{isStandardHsk5 ? "Ghi chú sách & mẫu luyện thêm" : "Điểm ngữ pháp của bài"}</h2><p>{isStandardHsk5 ? "Ghi chú dùng từ được đối chiếu theo trang sách; cấu trúc dưới đây là phần luyện thêm do app biên soạn." : "Đọc mẫu câu, cách dùng và ví dụ trước khi luyện đọc."}</p></div><button className="inline-link" type="button" onClick={onOpenGrammar}>Mở thư viện <ArrowRight size={15} /></button></div>
       {lesson.grammar.length ? lesson.grammar.map((point, index) => (
         <article className="lesson-grammar-card" key={point.title}>
           <div className="grammar-review-title"><span>{String(index + 1).padStart(2, "0")}</span><h3>{point.title}</h3></div>
+          {point.sourceKind && <span className="grammar-source-label">{grammarSourceLabel(point)}</span>}
           <div className="grammar-pattern"><span className="hanzi" lang="zh-Hans">{point.pattern}</span><span className="pattern-translation">Mẫu câu</span></div>
           <p className="grammar-explanation">{point.explanation}</p>
           <div className="example-line"><span className="hanzi" lang="zh-Hans">{point.example}</span><span>{point.examplePinyin}</span><span>{point.exampleMeaning}</span></div>
         </article>
       )) : <p className="empty-step-note">Bài này chưa có điểm ngữ pháp được nhập.</p>}
+      {lesson.bookNotes?.length ? <section className="lesson-book-notes"><div className="section-heading"><div><p className="eyebrow">GHI CHÚ TRONG SÁCH</p><h3>Cách dùng từ và phân biệt từ</h3></div></div>{lesson.bookNotes.map((note, index) => <article className="lesson-grammar-card book-note-card" key={`${lesson.id}-book-note-${index}`}><div className="grammar-review-title"><span>{String(index + 1).padStart(2, "0")}</span><h3>{note.title}</h3></div><span className="book-note-kind">{note.kind === "word-usage" ? "CÁCH DÙNG TỪ" : note.kind === "collocation" ? "KẾT HỢP TỪ" : "PHÂN BIỆT TỪ"}</span><p className="grammar-explanation">{note.explanation}</p>{note.example && <div className="example-line"><span className="hanzi" lang="zh-Hans">{note.example}</span>{note.examplePinyin && <span>{note.examplePinyin}</span>}{note.exampleMeaning && <span>{note.exampleMeaning}</span>}</div>}{note.printedPage && <small>Nguồn: trang in {note.printedPage}</small>}</article>)}</section> : null}
     </>
   );
 
   const readingContent = (
     <>
-      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 3 · BÀI KHÓA</p><h2>{lesson.titleChinese}</h2><p>Đọc theo ngữ cảnh trong giáo trình, nghe từng câu và xem nghĩa khi cần.</p></div><div className="reading-header-actions"><span className="dialogue-badge">{lesson.dialogue.length} câu</span><button className="secondary-button dialogue-play-all" type="button" onClick={() => onSpeakDialogue(lesson.dialogue.map((line) => line.hanzi))}><Volume2 size={16} />Nghe toàn bài</button></div></div>
+      <div className="section-heading lesson-step-heading"><div><p className="eyebrow">BƯỚC 3 · BÀI KHÓA</p><h2>{lesson.titleChinese}</h2><p>Đọc hội thoại luyện tập theo chủ đề bài học, nghe từng câu và xem nghĩa khi cần.</p></div><div className="reading-header-actions"><span className="dialogue-badge">{lesson.dialogue.length} câu</span><button className="secondary-button dialogue-play-all" type="button" onClick={() => onSpeakDialogue(lesson.dialogue.map((line) => line.hanzi))}><Volume2 size={16} />Nghe toàn bài</button></div></div>
       <figure className="reading-illustration">
         {illustration ? <img src={illustration} alt={`Minh hoạ bài ${lessonBookNumber(lesson)}: ${lesson.topic}`} loading="lazy" /> : <div className="reading-image-fallback"><BookOpenText size={28} /><span>Minh hoạ bài đọc</span></div>}
-        <figcaption>{lessonBookId(lesson).startsWith("hsk-course-") ? "Minh hoạ AI theo nội dung bài khóa" : "Minh hoạ từ giáo trình Emotional Chinese"} · {bookTitle(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)}{lesson.theoryPageRange ? ` · trang in ${lesson.theoryPageRange}` : ""}</figcaption>
+        <figcaption>{lessonBookId(lesson).startsWith("hsk-course-") ? "Minh hoạ AI theo nội dung bài khóa" : lessonBookId(lesson).startsWith("standard-hsk-") ? "Hội thoại luyện đọc biên soạn theo bài · đối chiếu sách chuẩn HSK" : "Minh hoạ từ giáo trình Emotional Chinese"} · {bookTitle(lessonBookId(lesson))} · Bài {lessonBookNumber(lesson)}{lesson.theoryPageRange ? ` · trang in ${lesson.theoryPageRange}` : ""}</figcaption>
       </figure>
       <div className="reading-controls"><span className="reading-controls-label">Hiển thị</span><button className={classNames("toggle-chip", showPinyin && "selected")} type="button" aria-pressed={showPinyin} onClick={onTogglePinyin}>Pinyin</button><button className={classNames("toggle-chip", showMeaning && "selected")} type="button" aria-pressed={showMeaning} onClick={onToggleMeaning}>Nghĩa Việt</button></div>
       <div className="dialogue-list reading-dialogue-list">
@@ -1753,6 +1798,7 @@ function LessonPage({
     <>
       <div className="exercise-heading"><div><p className="eyebrow">BƯỚC 4 · BÀI TẬP</p><h2 id="lesson-exercises-title" tabIndex={-1}>Kiểm tra nhanh</h2></div><span className="exercise-count">{correctQuestionCount}/{lesson.questions.length} đúng</span></div>
       <p className="exercise-intro">Luyện nghe, nhập pinyin, sắp xếp câu và chọn đáp án. Bài học hoàn thành khi bạn làm đúng tất cả câu.</p>
+      <p className="exercise-intro">{lesson.workbookPageRange ? `Đối chiếu Sách bài tập · trang ${lesson.workbookPageRange}. ` : "Chưa gắn trang Sách bài tập cho bài này. "}Câu tương tác trong app được biên soạn theo mục tiêu bài.</p>
       {lesson.questions.map((question, questionIndex) => {
         const answer = answers[question.id];
         const correct = isQuizAnswerCorrect(question, answer);
@@ -2008,7 +2054,7 @@ function ReviewPage({
                     <strong>{word.meaning}</strong>
                     <small>{word.partOfSpeech}</small>
                     {vocabularyExamples(word).map((example, index) => <span className="flashcard-example" key={`${word.id}-example-${index}`}>
-                      <small>{vocabularyExamples(word).length > 1 ? `VÍ DỤ ${index + 1}` : "VÍ DỤ"}</small>
+                      <small>{vocabularyExampleLabel(example, index, vocabularyExamples(word).length)}</small>
                       <span className="hanzi flashcard-example-hanzi" lang="zh-Hans">{example.hanzi}</span>
                       {example.pinyin && <span className="flashcard-example-pinyin">{example.pinyin}</span>}
                       {example.meaning && <span className="flashcard-example-meaning">{example.meaning}</span>}
@@ -2108,7 +2154,7 @@ function HskLevel1FlashcardPage({ words, initialWordId, mode, knownWordIds, hard
                   <strong>{word.meaning}</strong>
                   <small>{word.partOfSpeech}</small>
                   {examples.map((example, index) => <span className="flashcard-example" key={`${word.id}-example-${index}`}>
-                    <small>{examples.length > 1 ? `VÍ DỤ ${index + 1}` : "VÍ DỤ"}</small>
+                    <small>{vocabularyExampleLabel(example, index, examples.length)}</small>
                     <span className="hanzi flashcard-example-hanzi" lang="zh-Hans">{example.hanzi}</span>
                     {example.pinyin && <span className="flashcard-example-pinyin">{example.pinyin}</span>}
                     {example.meaning && <span className="flashcard-example-meaning">{example.meaning}</span>}

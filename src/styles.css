@@ -272,6 +272,7 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .catalog-result-example { display: grid; gap: 3px; border-top: 1px solid #f0eef3; padding-top: 8px; color: #777183; font-size: 9px; line-height: 1.45; }
 .catalog-result-example .hanzi { color: #484252; font-size: 12px; font-weight: 600; }
 .catalog-result-example small { color: #827b8d; font-size: 9px; }
+.catalog-result-example .catalog-example-type { color: var(--purple); font-size: 8px; font-weight: 800; letter-spacing: .05em; }
 .catalog-result-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; color: var(--purple); font-size: 9px; font-weight: 700; }
 .grammar-result-title { color: #464052; font-size: 11px; font-weight: 750; }
 .grammar-result-pattern { border-radius: 7px; padding: 8px 10px; background: #f5f2ff; color: #4d3b8e; font-size: 13px; font-weight: 650; }
@@ -327,6 +328,13 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .lesson-grammar-card .grammar-review-title { margin-bottom: 10px; }
 .lesson-grammar-card .grammar-pattern { margin: 0 0 10px; }
 .lesson-grammar-card .grammar-explanation { margin-bottom: 10px; }
+.grammar-source-label, .book-note-kind { display: inline-flex; margin: 0 0 9px; color: var(--purple); font-size: 9px; font-weight: 800; letter-spacing: .07em; }
+.lesson-book-notes, .book-notes-list { display: grid; gap: 10px; margin-top: 16px; }
+.lesson-book-notes > .section-heading { margin-bottom: 0; }
+.lesson-book-notes .section-heading h3, .book-notes-list > h3 { margin: 0; color: var(--ink); font-size: 16px; }
+.book-note-card { border: 1px solid var(--line); border-radius: 10px; padding: 13px; background: var(--surface, #fff); }
+.book-note-card > p { margin: 5px 0 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.book-note-card > small { color: var(--muted); font-size: 10px; }
 .empty-step-note { border-radius: 9px; padding: 15px; background: #faf9fc; color: var(--muted); font-size: 11px; }
 .reading-illustration { display: grid; gap: 8px; margin: 0; border: 1px solid #efedf2; border-radius: 11px; padding: 10px; background: #fbfafc; }
 .reading-illustration img { display: block; width: 100%; max-height: 420px; border-radius: 7px; background: #f5f3f6; object-fit: contain; }
@@ -383,6 +391,10 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .voice-message { margin: 9px 0 0; color: #77718a; font-size: 10px; }
 .inline-link { display: flex; align-items: center; gap: 5px; border: 0; padding: 4px 0; background: transparent; color: var(--purple); cursor: pointer; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .vocabulary-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.supplementary-vocabulary { margin-top: 14px; border: 1px solid var(--line); border-radius: 11px; padding: 12px; background: var(--purple-soft); }
+.supplementary-vocabulary summary { color: var(--purple); cursor: pointer; font-size: 12px; font-weight: 750; }
+.supplementary-vocabulary > p { margin: 8px 0 11px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.supplementary-vocabulary .vocabulary-grid { margin-top: 10px; }
 .word-card { display: grid; grid-template-columns: 25px minmax(0,1fr); align-items: center; column-gap: 9px; row-gap: 2px; min-width: 0; border: 1px solid #f0eef3; border-radius: 9px; padding: 9px; background: #fff; }
 .word-number { grid-row: 1 / span 4; align-self: start; display: grid; width: 25px; height: 25px; place-items: center; border-radius: 7px; font-size: 8px; font-weight: 800; }
 .word-color-0 { background: #f1edff; color: #6550b6; }
@@ -398,6 +410,7 @@ h1 { margin-bottom: 6px; color: var(--ink); font-size: clamp(26px, 3vw, 33px); l
 .word-example-item { display: grid; gap: 3px; }
 .word-example-item + .word-example-item { margin-top: 3px; border-top: 1px solid #f0eef3; padding-top: 6px; }
 .word-example-label { color: #918b9d; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.vocabulary-source-page { color: var(--muted); font-size: 9px; }
 .word-example-hanzi { margin: 0; color: #403a4d; font-size: 12px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .word-example-pinyin, .word-example-meaning { margin: 0; color: #766e87; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
 .word-example-pinyin { color: var(--purple); font-weight: 600; }
@@ -608,6 +621,7 @@ html.dark body, html.dark .app-shell { background: var(--app-bg); color: var(--i
 html.dark .sidebar, html.dark .topbar, html.dark .book-card, html.dark .panel,
 html.dark .catalog-result-card, html.dark .lesson-search-results, html.dark .tool-stat-card,
 html.dark .tools-action-card, html.dark .grammar-review-point, html.dark .lesson-step-tab,
+html.dark .book-note-card,
 html.dark .catalog-search-form input, html.dark .search-filter-chip, html.dark .recent-search-chip,
 html.dark .answer-option, html.dark .tone-card, html.dark .pronunciation-lesson-tab,
 html.dark .pronunciation-example-card, html.dark .pronunciation-quiz-question,
@@ -648,7 +662,7 @@ html.dark .tools-action-copy small, html.dark .study-guide-panel li span,
 html.dark .backup-panel > p:not(.eyebrow), html.dark .reading-illustration figcaption,
 html.dark .reading-controls-label, html.dark .grammar-lesson-option,
 html.dark .grammar-lesson-copy small, html.dark .grammar-no-results,
-html.dark .grammar-detail-heading > span, html.dark .grammar-review-label,
+html.dark .grammar-detail-heading > span, html.dark .grammar-review-label, html.dark .book-note-card > p,
 html.dark .grammar-review-example, html.dark .translation, html.dark .voice-message,
 html.dark .part-of-speech, html.dark .word-example-label, html.dark .word-example-pinyin,
 html.dark .word-example-meaning, html.dark .pattern-translation,
@@ -671,6 +685,7 @@ html.dark .review-stat-row strong small, html.dark .review-tip p:last-child {
 html.dark .page-heading .eyebrow, html.dark .book-volume-label, html.dark .search-suggestions .eyebrow,
 html.dark .study-guide-panel > .eyebrow, html.dark .backup-panel > .eyebrow,
 html.dark .grammar-detail-heading .eyebrow, html.dark .pronunciation-progress-panel > .eyebrow,
+html.dark .lesson-book-notes .section-heading h3, html.dark .book-notes-list > h3,
 html.dark .flashcard-top .eyebrow, html.dark .review-stat-card > .eyebrow,
 html.dark .welcome-tag, html.dark .practice-card .eyebrow,
 html.dark .tone-note .eyebrow, html.dark .theme-mode-option.selected { color: var(--purple); }

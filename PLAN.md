@@ -6,6 +6,18 @@ Xây dựng ứng dụng web/PWA học tiếng Trung phổ thông cho người V
 
 Ứng dụng là dự án riêng. Có thể tham khảo cách tổ chức bài, flashcard, lưu tiến độ và phát âm trong app Japanese, đồng thời tạo dữ liệu, điều hướng và lưu trữ riêng cho tiếng Trung.
 
+## Mục tiêu mở rộng: trọn bộ Giáo trình chuẩn HSK
+
+Giáo trình chuẩn HSK cần trở thành một lộ trình học đầy đủ trong app, dùng cùng luồng học với Emotional Chinese: danh sách sách, bài học theo URL, từng bước từ vựng → ngữ pháp/ghi chú sách → bài khóa → bài tập, flashcard, thư viện tra cứu và lưu tiến độ. Phạm vi là HSK 1–6, tổng 146 bài.
+
+Một bài chỉ được xem là hoàn chỉnh khi có: từ mới theo đúng bài với chữ Hán, pinyin, nghĩa và trang nguồn; hai câu ví dụ ngữ nghĩa cho mỗi từ (câu luyện mẫu được gắn nhãn riêng, không tính là ví dụ); phần ngữ pháp hoặc ghi chú dùng từ phân biệt rõ nội dung xác nhận từ sách với phần app biên soạn; bài đọc có chủ đề và mục tiêu khớp bài, có pinyin/nghĩa/nghe toàn đoạn; bài tập tương tác có đáp án, giải thích và tham chiếu workbook. Nội dung đọc và câu hỏi của app được biên soạn riêng theo mục tiêu bài, không chép toàn bộ trang sách/workbook.
+
+Trạng thái hiện tại (12/12/2026): lộ trình có đủ 146 bài theo cấu trúc 15 + 15 + 20 + 20 + 36 + 40, với 5.559 mục từ được phân theo bài. Mỗi từ có ít nhất hai câu ví dụ Hanzi khác nhau; tất cả bài có từ vựng, ngữ pháp/ghi chú, bài đọc do app biên soạn, câu hỏi, và tham chiếu trang lý thuyết/workbook. Mỗi bài cũng có câu hỏi chọn đáp án cùng ba dạng luyện tương tác do app tạo: nghe bằng TTS, nhập pinyin và sắp xếp câu. Đây là một lộ trình học đủ cấu trúc cho HSK 1–6, **không phải bản chép lại đầy đủ từng trang sách**.
+
+Nhãn nguồn tách heading hoặc từ theo sách khỏi ví dụ, bài đọc và giải thích do app biên soạn. HSK 4 có heading ngữ pháp được đối chiếu với mục 注释; HSK 5 dùng ghi chú trong sách và các điểm ngữ pháp do app tổng hợp; HSK 6 có 99 heading đối chiếu mục lục ghi chú ở hai tập, còn pattern, diễn giải tiếng Việt và câu minh họa do app biên soạn. HSK 1–3 đã rà cấu trúc/mốc trang theo mục lục OCR; scan/OCR chưa đủ để xác nhận nguyên văn toàn bộ nội dung hay mọi dấu thanh và sắc thái nghĩa. Các câu đọc, nghĩa ví dụ và đáp án vẫn cần người duyệt trước khi coi là bản học liệu biên tập cuối.
+
+Kiểm kê SSR ngày 12/12/2026: HSK 1 210/210 từ, HSK 2 174/174, HSK 3 329/329, HSK 4 612/612, HSK 5 1.643/1.643, HSK 6 2.591/2.591; tổng 5.559/5.559. Cả 146/146 bài có tham chiếu trang, các mục học chính và đúng một câu cho từng dạng nghe/nhập pinyin/sắp xếp câu. Không có ID từ trùng hoặc từ thiếu hai ví dụ khác nhau. HSK 5 có dải trang lý thuyết cho đủ 36 bài: Bài 1–18 được đối chiếu trang mở đầu và số trang in; Bài 19–36 theo mục lục Tập 2. App chưa có audio thu sẵn hoặc bộ minh họa riêng cho giáo trình chuẩn HSK; bài nghe đọc nội dung bằng TTS trên thiết bị.
+
 ## Học liệu và phạm vi
 
 Bộ tài liệu tiếng Trung có 10 PDF, trong đó ba cặp là tệp trùng nội dung. Các tài liệu duy nhất gồm sách phát âm, Tập 1 lý thuyết và bài tập, Tập 2 lý thuyết và bài tập, Tập 3 lý thuyết và bài tập.
@@ -110,7 +122,8 @@ Trường HSK cần tách khỏi thứ tự sách. Khi xác minh xong, thêm phi
 
 ### Giai đoạn 4 — đối chiếu HSK và mở rộng học liệu
 
-- Hoàn thành bảng đối chiếu HSK theo phiên bản đã chọn.
+- Nhập đủ 146 bài Giáo trình chuẩn HSK 1–6, gắn trang nguồn và đưa từ vựng vào tra cứu/flashcard. **Đã hoàn thành ở mức lộ trình app; nội dung đọc/giải thích/bài tập là phần app biên soạn theo bài.**
+- Đối chiếu tiêu đề bài, từ vựng, ghi chú/ngữ pháp và mốc trang với các tài liệu hiện có. **Đã hoàn thành vòng kiểm kê cấu trúc; cần hiệu đính người đọc trên bản scan trước khi gọi là bản biên tập cuối.**
 - Rà soát sách phát âm và nhập Tập 3.
 - Cân nhắc đồng bộ tài khoản, nhắc ôn, luyện viết chữ và bài kiểm tra tổng hợp.
 - Theo dõi phản hồi học viên trước khi mở rộng chức năng.
