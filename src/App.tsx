@@ -22,7 +22,8 @@ import {
   Sun,
   Upload,
   Volume2,
-  Wrench
+  Wrench,
+  X
 } from "lucide-react";
 import { isQuizAnswerCorrect, lessonContent, lessons, tones, type LessonContent, type VocabularyItem } from "./data";
 import { hsk3Level1Vocabulary } from "./hskLevel1";
@@ -37,7 +38,7 @@ const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-to
   import: "default"
 }) as Record<string, string>;
 
-type Page = "home" | "search" | "course" | "lesson" | "exercise" | "grammar" | "pronunciation" | "review" | "hsk3-review" | "tools";
+type Page = "home" | "search" | "course" | "lesson" | "exercise" | "grammar" | "pronunciation" | "review" | "saved-review" | "hsk3-review" | "tools";
 type BookId = NonNullable<LessonContent["bookId"]>;
 type BookProgress = { total: number; completed: number };
 type LessonStep = "vocabulary" | "grammar" | "reading" | "exercise";
@@ -63,8 +64,11 @@ type Progress = {
   completedLessonIds: string[];
   knownWordIds: string[];
   hardWordIds: string[];
+  savedWordIds: string[];
+  reviewSchedule: Record<string, ReviewScheduleEntry>;
   answersByLesson: Record<string, Record<string, string>>;
 };
+type ReviewScheduleEntry = { dueAt: number; intervalDays: number; repetitions: number };
 
 const STORAGE_KEY = "chinese-learning.v1";
 const REVIEW_SESSION_KEY = "chinese-learning.review-session.v1";
@@ -108,6 +112,8 @@ function routeFromHash(): AppRoute {
     const localLesson = Number(segments[2] ?? params.get("lesson") ?? 0);
     const selectedLesson = localLesson
       ? Object.values(lessonContent).find((lesson) => lessonBookId(lesson) === bookId && lessonBookNumber(lesson) === localLesson)
+      : segments[0] === "flashcards" && bookId === "standard-hsk-1"
+        ? Object.values(lessonContent).find((lesson) => lessonBookId(lesson) === bookId && lessonBookNumber(lesson) === 1)
       : undefined;
     const requestedPage = segments[0];
     const page: Page =
@@ -116,6 +122,7 @@ function routeFromHash(): AppRoute {
       requestedPage === "exercises" ? "exercise" :
       requestedPage === "grammar" ? "grammar" :
       requestedPage === "flashcards" && segments[1] === "hsk3-level1" ? "hsk3-review" :
+      requestedPage === "flashcards" && (segments[1] === "saved" || segments[1] === "standard-hsk-1") ? "saved-review" :
       requestedPage === "flashcards" ? "review" :
       requestedPage === "pronunciation" ? "pronunciation" :
       requestedPage === "tools" ? "tools" :
@@ -138,6 +145,7 @@ function routeFromHash(): AppRoute {
 
 function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: LessonStep, reviewMode: ReviewMode, hskWordId?: string, query = "") {
   if (page === "hsk3-review") return `#/flashcards/hsk3-level1?mode=${reviewMode}${hskWordId ? `&word=${encodeURIComponent(hskWordId)}` : ""}`;
+  if (page === "saved-review") return `#/flashcards/saved?mode=${reviewMode}`;
   const lesson = lessonContent[lessonNumber];
   const localLesson = lessonBookNumber(lesson).toString().padStart(2, "0");
   if (page === "course") return `#/courses/${bookId}`;
@@ -152,8 +160,40 @@ const emptyProgress: Progress = {
   completedLessonIds: [],
   knownWordIds: [],
   hardWordIds: [],
+  savedWordIds: [],
+  reviewSchedule: {},
   answersByLesson: {}
 };
+
+const allLessonWords = Object.values(lessonContent).flatMap((lesson) => lesson.vocabulary);
+const allLessonWordIds = new Set(allLessonWords.map((word) => word.id));
+const lookupVocabularyByBook = Object.fromEntries(routeBookIds.map((bookId) => {
+  const lessonWords = Object.values(lessonContent)
+    .filter((lesson) => (lesson.bookId ?? "volume-1") === bookId)
+    .flatMap((lesson) => lesson.vocabulary);
+  const lessonWordIds = new Set(lessonWords.map((word) => word.id));
+  return [bookId, [...lessonWords, ...allLessonWords.filter((word) => !lessonWordIds.has(word.id))]];
+})) as Record<BookId, VocabularyItem[]>;
+
+function cleanReviewSchedule(value: unknown, savedWordIds: string[]): Record<string, ReviewScheduleEntry> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const source = value as Record<string, unknown>;
+  const schedule: Record<string, ReviewScheduleEntry> = {};
+  for (const wordId of savedWordIds) {
+    const entry = source[wordId];
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      schedule[wordId] = { dueAt: Date.now(), intervalDays: 0, repetitions: 0 };
+      continue;
+    }
+    const candidate = entry as Record<string, unknown>;
+    schedule[wordId] = {
+      dueAt: typeof candidate.dueAt === "number" && Number.isFinite(candidate.dueAt) ? candidate.dueAt : Date.now(),
+      intervalDays: typeof candidate.intervalDays === "number" && Number.isFinite(candidate.intervalDays) ? Math.max(0, candidate.intervalDays) : 0,
+      repetitions: typeof candidate.repetitions === "number" && Number.isInteger(candidate.repetitions) ? Math.max(0, candidate.repetitions) : 0
+    };
+  }
+  return schedule;
+}
 
 function loadProgress(): Progress {
   try {
@@ -172,6 +212,8 @@ function loadProgress(): Progress {
       completedLessonIds,
       knownWordIds: Array.isArray(parsed.knownWordIds) ? parsed.knownWordIds : [],
       hardWordIds: Array.isArray(parsed.hardWordIds) ? parsed.hardWordIds : [],
+      savedWordIds: Array.isArray(parsed.savedWordIds) ? [...new Set(parsed.savedWordIds.filter((id): id is string => typeof id === "string" && allLessonWordIds.has(id)))] : [],
+      reviewSchedule: cleanReviewSchedule(parsed.reviewSchedule, Array.isArray(parsed.savedWordIds) ? [...new Set(parsed.savedWordIds.filter((id): id is string => typeof id === "string" && allLessonWordIds.has(id)))] : []),
       answersByLesson
     };
   } catch {
@@ -210,6 +252,10 @@ function sanitizeProgress(value: unknown): Progress | null {
   const completedLessonIds = source.completedLessonIds.filter((id): id is string => typeof id === "string" && knownLessonIds.has(id));
   const cleanKnownWordIds = source.knownWordIds.filter((id): id is string => typeof id === "string" && knownWordIds.has(id));
   const cleanHardWordIds = source.hardWordIds.filter((id): id is string => typeof id === "string" && knownWordIds.has(id) && !cleanKnownWordIds.includes(id));
+  const savedWordIds = Array.isArray(source.savedWordIds)
+    ? [...new Set(source.savedWordIds.filter((id): id is string => typeof id === "string" && allLessonWordIds.has(id)))]
+    : [];
+  const reviewSchedule = cleanReviewSchedule(source.reviewSchedule, savedWordIds);
   const answersByLesson: Progress["answersByLesson"] = {};
   const rawAnswers = source.answersByLesson as Record<string, unknown>;
 
@@ -235,6 +281,8 @@ function sanitizeProgress(value: unknown): Progress | null {
     completedLessonIds: [...new Set([...completedLessonIds.filter((id) => actuallyCompleted.includes(id)), ...actuallyCompleted])],
     knownWordIds: [...new Set(cleanKnownWordIds)],
     hardWordIds: [...new Set(cleanHardWordIds)],
+    savedWordIds,
+    reviewSchedule,
     answersByLesson
   };
 }
@@ -246,10 +294,12 @@ function mergeProgress(current: Progress, incoming: Progress): Progress {
   }
   const knownWordIds = [...new Set([...current.knownWordIds, ...incoming.knownWordIds])];
   const hardWordIds = [...new Set([...current.hardWordIds, ...incoming.hardWordIds])].filter((id) => !knownWordIds.includes(id));
+  const savedWordIds = [...new Set([...current.savedWordIds, ...incoming.savedWordIds])];
+  const reviewSchedule = cleanReviewSchedule({ ...current.reviewSchedule, ...incoming.reviewSchedule }, savedWordIds);
   const completedLessonIds = Object.values(lessonContent)
     .filter((lesson) => lesson.questions.every((question) => isQuizAnswerCorrect(question, answersByLesson[lesson.id]?.[question.id])))
     .map((lesson) => lesson.id);
-  return { completedLessonIds, knownWordIds, hardWordIds, answersByLesson };
+  return { completedLessonIds, knownWordIds, hardWordIds, savedWordIds, reviewSchedule, answersByLesson };
 }
 
 function normalizeSearch(value: string) {
@@ -263,6 +313,40 @@ function pinyinLookupKey(value: string) {
 function vocabularyExamples(word: VocabularyItem) {
   if (word.examples?.length) return word.examples;
   return word.example ? [{ hanzi: word.example, pinyin: word.examplePinyin, meaning: word.exampleMeaning, kind: "usage" as const }] : [];
+}
+
+function segmentDialogueWords(text: string, vocabulary: VocabularyItem[], fallbackVocabulary: VocabularyItem[] = []) {
+  const characters = Array.from(text);
+  const primaryByHanzi = new Map(vocabulary.filter((word) => word.hanzi.trim()).map((word) => [word.hanzi, word]));
+  const fallbackByHanzi = new Map<string, VocabularyItem>();
+  for (const word of fallbackVocabulary) {
+    if (Array.from(word.hanzi).length < 2 || fallbackByHanzi.has(word.hanzi)) continue;
+    fallbackByHanzi.set(word.hanzi, word);
+  }
+  const maxWordLength = Math.max(1, ...[...primaryByHanzi.keys(), ...fallbackByHanzi.keys()].map((hanzi) => Array.from(hanzi).length));
+  const tokens: Array<{ text: string; word?: VocabularyItem }> = [];
+  for (let index = 0; index < characters.length;) {
+    let matchedWord: VocabularyItem | undefined;
+    let matchedLength = 0;
+    for (let length = Math.min(maxWordLength, characters.length - index); length > 0; length -= 1) {
+      const hanzi = characters.slice(index, index + length).join("");
+      matchedWord = primaryByHanzi.get(hanzi) ?? (length >= 2 ? fallbackByHanzi.get(hanzi) : undefined);
+      if (matchedWord) {
+        matchedLength = length;
+        break;
+      }
+    }
+    if (matchedWord) {
+      tokens.push({ text: matchedWord.hanzi, word: matchedWord });
+      index += matchedLength;
+      continue;
+    }
+    const previous = tokens[tokens.length - 1];
+    if (previous && !previous.word) previous.text += characters[index];
+    else tokens.push({ text: characters[index] });
+    index += 1;
+  }
+  return tokens;
 }
 
 function loadSearchHistory(): string[] {
@@ -552,15 +636,22 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [studyDates, setStudyDates] = useState<string[]>(loadStudyDates);
   const [initialReviewSession] = useState(loadReviewSession);
-  const initialLessonNumber = initialRoute.lessonNumber !== 1 ? initialRoute.lessonNumber : initialReviewSession?.lessonNumber ?? 1;
+  const initialLessonNumber = initialRoute.page === "saved-review"
+    ? initialRoute.lessonNumber
+    : initialRoute.lessonNumber !== 1 ? initialRoute.lessonNumber : initialReviewSession?.lessonNumber ?? 1;
   const [activeLessonNumber, setActiveLessonNumber] = useState(initialLessonNumber);
   const [selectedBookId, setSelectedBookId] = useState<BookId>(() => initialRoute.page !== "home" ? initialRoute.bookId : lessonBookId(lessonContent[initialLessonNumber] ?? lessonContent[1]));
   const [showPinyin, setShowPinyin] = useState(true);
   const [showMeaning, setShowMeaning] = useState(false);
-  const [cardIndex, setCardIndex] = useState(initialReviewSession?.cardIndex ?? 0);
-  const [cardRevealed, setCardRevealed] = useState(initialReviewSession?.revealed ?? false);
-  const [reviewMode, setReviewMode] = useState<ReviewMode>(initialRoute.page === "review" ? initialRoute.reviewMode : initialReviewSession?.mode ?? "due");
-  const [sessionSeenWordIds, setSessionSeenWordIds] = useState<string[]>(initialReviewSession?.seenWordIds ?? []);
+  const [cardIndex, setCardIndex] = useState(initialRoute.page === "review" ? initialReviewSession?.cardIndex ?? 0 : 0);
+  const [cardRevealed, setCardRevealed] = useState(initialRoute.page === "review" && (initialReviewSession?.revealed ?? false));
+  const [reviewMode, setReviewMode] = useState<ReviewMode>(initialRoute.page === "review" || initialRoute.page === "saved-review" ? initialRoute.reviewMode : initialReviewSession?.mode ?? "due");
+  const [sessionSeenWordIds, setSessionSeenWordIds] = useState<string[]>(
+    initialReviewSession && initialRoute.page === "review" &&
+    initialReviewSession.lessonNumber === initialRoute.lessonNumber && initialReviewSession.mode === initialRoute.reviewMode
+      ? initialReviewSession.seenWordIds
+      : []
+  );
   const [voiceMessage, setVoiceMessage] = useState("");
   const activeLesson = lessonContent[activeLessonNumber];
   const answers = progress.answersByLesson[activeLesson.id] ?? {};
@@ -592,6 +683,10 @@ export default function App() {
   const today = localDateKey(new Date());
   const currentStreak = getCurrentStreak(studyDates, today);
   const bestStreak = getBestStreak(studyDates);
+  const savedFlashcardWords = allLessonWords.filter((word) => progress.savedWordIds.includes(word.id));
+  const savedFlashcardDueWords = savedFlashcardWords.filter((word) =>
+    (progress.reviewSchedule[word.id]?.dueAt ?? 0) <= Date.now()
+  );
 
   useEffect(() => {
     function restoreRoute() {
@@ -732,7 +827,21 @@ export default function App() {
     }
   }, [activeLessonNumber, cardIndex, cardRevealed, page, reviewMode, sessionSeenWordIds]);
 
+  const reviewSourceWords = page === "saved-review" ? savedFlashcardWords : activeLesson.vocabulary;
   const reviewWords = useMemo(() => {
+    if (page === "saved-review") {
+      const savedWords = savedFlashcardWords;
+      const candidates = reviewMode === "all"
+        ? savedWords
+        : reviewMode === "hard"
+          ? savedWords.filter((word) => progress.hardWordIds.includes(word.id))
+          : reviewMode === "new"
+            ? savedWords.filter((word) => (progress.reviewSchedule[word.id]?.repetitions ?? 0) === 0 && !progress.hardWordIds.includes(word.id))
+            : savedWords.filter((word) => (progress.reviewSchedule[word.id]?.dueAt ?? 0) <= Date.now());
+      return candidates
+        .filter((word) => !sessionSeenWordIds.includes(word.id))
+        .sort((left, right) => (progress.reviewSchedule[left.id]?.dueAt ?? 0) - (progress.reviewSchedule[right.id]?.dueAt ?? 0));
+    }
     const unseen = activeLesson.vocabulary.filter((word) => !sessionSeenWordIds.includes(word.id));
     if (reviewMode === "all") return unseen;
     if (reviewMode === "hard") return unseen.filter((word) => progress.hardWordIds.includes(word.id));
@@ -740,12 +849,17 @@ export default function App() {
     if (reviewMode === "new") return newWords;
     const hardWords = unseen.filter((word) => progress.hardWordIds.includes(word.id));
     return [...hardWords, ...newWords];
-  }, [activeLesson.vocabulary, progress.hardWordIds, progress.knownWordIds, reviewMode, sessionSeenWordIds]);
+  }, [activeLesson.vocabulary, page, progress.hardWordIds, progress.knownWordIds, progress.reviewSchedule, progress.savedWordIds, reviewMode, savedFlashcardWords, sessionSeenWordIds]);
 
   const currentCard = reviewWords[cardIndex % Math.max(reviewWords.length, 1)];
-  const sessionSeenCount = activeLesson.vocabulary.filter((word) => sessionSeenWordIds.includes(word.id)).length;
+  const sessionSeenCount = reviewSourceWords.filter((word) => sessionSeenWordIds.includes(word.id)).length;
   const reviewSessionTotal = sessionSeenCount + reviewWords.length;
-  const reviewCounts = {
+  const reviewCounts = page === "saved-review" ? {
+    due: savedFlashcardDueWords.length,
+    new: savedFlashcardWords.filter((word) => (progress.reviewSchedule[word.id]?.repetitions ?? 0) === 0 && !progress.hardWordIds.includes(word.id)).length,
+    hard: savedFlashcardWords.filter((word) => progress.hardWordIds.includes(word.id)).length,
+    all: savedFlashcardWords.length
+  } : {
     due: activeLesson.vocabulary.filter((word) => !progress.knownWordIds.includes(word.id)).length,
     new: activeLesson.vocabulary.filter((word) => !progress.knownWordIds.includes(word.id) && !progress.hardWordIds.includes(word.id)).length,
     hard: activeLesson.vocabulary.filter((word) => progress.hardWordIds.includes(word.id)).length,
@@ -819,6 +933,19 @@ export default function App() {
     changePage("review", { bookId: lessonBookId(targetLesson), lessonNumber, reviewMode: saved?.lessonNumber === lessonNumber ? saved.mode : "due" });
   }
 
+  function openSavedFlashcardReview() {
+    const firstLesson = courseLessons[0];
+    if (!firstLesson) return;
+    recordStudyActivity();
+    setActiveLessonNumber(firstLesson.number);
+    setSelectedBookId(lessonBookId(firstLesson));
+    setReviewMode("due");
+    setCardIndex(0);
+    setCardRevealed(false);
+    setSessionSeenWordIds([]);
+    changePage("saved-review", { bookId: lessonBookId(firstLesson), lessonNumber: firstLesson.number, reviewMode: "due" });
+  }
+
   function openHsk3Review(wordId?: string) {
     recordStudyActivity();
     const mode: ReviewMode = wordId ? "all" : "new";
@@ -837,8 +964,9 @@ export default function App() {
     setCardIndex(0);
     setCardRevealed(false);
     setSessionSeenWordIds([]);
-    const nextHash = routeHash("review", selectedBookId, activeLessonNumber, lessonStep, mode);
-    window.history.replaceState({ page: "review" }, "", nextHash);
+    const nextPage = page === "saved-review" ? "saved-review" : "review";
+    const nextHash = routeHash(nextPage, selectedBookId, activeLessonNumber, lessonStep, mode);
+    window.history.replaceState({ page: nextPage }, "", nextHash);
   }
 
   function openExercise(lessonNumber: number) {
@@ -892,6 +1020,21 @@ export default function App() {
     setProgress((current) => mergeProgress(current, imported));
   }
 
+  function saveFlashcard(wordId: string) {
+    if (!allLessonWordIds.has(wordId)) return;
+    recordStudyActivity();
+    setProgress((current) => {
+      if (current.savedWordIds.includes(wordId)) return current;
+      return {
+        ...current,
+        savedWordIds: [...current.savedWordIds, wordId],
+        reviewSchedule: { ...current.reviewSchedule, [wordId]: { dueAt: Date.now(), intervalDays: 0, repetitions: 0 } },
+        knownWordIds: current.knownWordIds.filter((id) => id !== wordId),
+        hardWordIds: current.hardWordIds.filter((id) => id !== wordId)
+      };
+    });
+  }
+
   function announceSpeech(text: string) {
     recordStudyActivity();
     const started = speakChinese(text);
@@ -936,8 +1079,20 @@ export default function App() {
     recordStudyActivity();
     setProgress((current) => {
       const withoutWord = (ids: string[]) => ids.filter((id) => id !== wordId);
+      let reviewSchedule = current.reviewSchedule;
+      if (current.savedWordIds.includes(wordId)) {
+        const previous = current.reviewSchedule[wordId] ?? { dueAt: Date.now(), intervalDays: 0, repetitions: 0 };
+        const intervalDays = [1, 3, 7, 14, 30][Math.min(previous.repetitions, 4)];
+        reviewSchedule = {
+          ...current.reviewSchedule,
+          [wordId]: kind === "known"
+            ? { dueAt: Date.now() + intervalDays * 24 * 60 * 60 * 1000, intervalDays, repetitions: previous.repetitions + 1 }
+            : { ...previous, dueAt: Date.now() + 10 * 60 * 1000 }
+        };
+      }
       return {
         ...current,
+        reviewSchedule,
         knownWordIds: kind === "known" ? [...withoutWord(current.knownWordIds), wordId] : withoutWord(current.knownWordIds),
         hardWordIds: kind === "hard"
           ? current.hardWordIds.includes(wordId) ? current.hardWordIds : [...current.hardWordIds, wordId]
@@ -962,7 +1117,7 @@ export default function App() {
           <NavGroup label="HỌC">
             <NavItem active={page === "course" || page === "lesson"} label="Bài học" onClick={() => openCourse()}><BookOpenText /></NavItem>
             <NavItem active={page === "grammar"} label="Ngữ pháp" onClick={() => openGrammar()}><BookMarked /></NavItem>
-            <NavItem active={page === "review" || page === "hsk3-review"} label="Flashcard" onClick={openReview}><Layers3 /></NavItem>
+          <NavItem active={page === "review" || page === "saved-review" || page === "hsk3-review"} label="Flashcard" onClick={page === "saved-review" ? openSavedFlashcardReview : openReview}><Layers3 /></NavItem>
           </NavGroup>
           <NavGroup label="LUYỆN TẬP">
             <NavItem active={page === "exercise"} label="Bài tập" onClick={openRelevantExercise}><ClipboardCheck /></NavItem>
@@ -990,7 +1145,7 @@ export default function App() {
           <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>{page === "hsk3-review" ? "HSK 3.0 · Cấp 1" : `${bookFamilyLabel(selectedBookId)} · ${bookTitle(selectedBookId).split(" · ")[0]}`}</strong></div>
           <div className="topbar-meta">
             <ThemeModeMenu value={themeMode} onChange={setThemeMode} />
-            {page === "hsk3-review" ? <span className="level-pill">HSK 3.0 · CẤP 1</span> : ["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">{bookCompactLabel(selectedBookId)}</span>}
+              {page === "hsk3-review" ? <span className="level-pill">HSK 3.0 · CẤP 1</span> : ["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">{bookCompactLabel(selectedBookId)}</span>}
             <a className="mobile-home-icon" href="#home" aria-label={`${APP_NAME} · Trang chủ`} onClick={(event) => { event.preventDefault(); changePage("home"); }}><img src={appBrandMark} alt="" /></a>
           </div>
         </header>
@@ -1016,6 +1171,8 @@ export default function App() {
               today={today}
               currentStreak={currentStreak}
               bestStreak={bestStreak}
+              savedFlashcardDueCount={savedFlashcardDueWords.length}
+              savedFlashcardCount={progress.savedWordIds.length}
               onOpenLesson={() => openLesson(nextLessonNumber)}
               onOpenCourse={openCourse}
               onOpenSearch={openSearch}
@@ -1023,6 +1180,7 @@ export default function App() {
               onOpenReview={openReview}
               onOpenPractice={() => openExercise(nextLessonNumber)}
               onOpenPronunciation={() => changePage("pronunciation")}
+              onOpenSavedReview={openSavedFlashcardReview}
             />
           )}
           {page === "search" && (
@@ -1090,23 +1248,29 @@ export default function App() {
               onAnswer={answerQuestion}
               onSpeak={announceSpeech}
               onReview={() => openReview(activeLessonNumber)}
+              lookupVocabulary={lookupVocabularyByBook[lessonBookId(activeLesson)]}
+              allowWordLookup
+              savedWordIds={progress.savedWordIds}
+              onSaveFlashcard={saveFlashcard}
               onOpenGrammar={() => changePage("grammar")}
               onSpeakDialogue={announceDialogue}
               onStepChange={changeLessonStep}
             />
           )}
           {page === "pronunciation" && <PronunciationPage onSpeak={announceSpeech} onStudyActivity={recordStudyActivity} voiceMessage={voiceMessage} />}
-          {page === "review" && (
+          {(page === "review" || page === "saved-review") && (
             <ReviewPage
               lesson={activeLesson}
+              words={reviewSourceWords}
+              courseWide={page === "saved-review"}
               mode={reviewMode}
               modeCounts={reviewCounts}
               word={currentCard}
               current={reviewWords.length ? sessionSeenCount + 1 : reviewSessionTotal}
               total={reviewSessionTotal}
               revealed={cardRevealed}
-              knownCount={activeLesson.vocabulary.filter((word) => progress.knownWordIds.includes(word.id)).length}
-              hardCount={activeLesson.vocabulary.filter((word) => progress.hardWordIds.includes(word.id)).length}
+              knownCount={reviewSourceWords.filter((word) => progress.knownWordIds.includes(word.id)).length}
+              hardCount={page === "saved-review" ? reviewCounts.due : reviewSourceWords.filter((word) => progress.hardWordIds.includes(word.id)).length}
               voiceMessage={voiceMessage}
               onReveal={() => setCardRevealed((current) => !current)}
               onKnown={() => currentCard && markWord(currentCard.id, "known")}
@@ -1138,7 +1302,7 @@ export default function App() {
         <NavItem active={page === "search"} label="Tra cứu" onClick={() => changePage("search")}><Search /></NavItem>
         <NavItem active={page === "course" || page === "lesson"} label="Bài học" onClick={() => changePage("course")}><BookOpenText /></NavItem>
         <NavItem active={page === "grammar"} label="Ngữ pháp" onClick={() => openGrammar()}><BookMarked /></NavItem>
-        <NavItem active={page === "review" || page === "hsk3-review"} label="Flashcard" onClick={openReview}><Layers3 /></NavItem>
+        <NavItem active={page === "review" || page === "saved-review" || page === "hsk3-review"} label="Flashcard" onClick={page === "saved-review" ? openSavedFlashcardReview : openReview}><Layers3 /></NavItem>
         <NavItem active={page === "tools" || page === "exercise" || page === "pronunciation"} label="Công cụ" onClick={() => changePage("tools")}><Wrench /></NavItem>
       </nav>
     </div>
@@ -1160,6 +1324,8 @@ function HomePage({
   reviewLessonNumber,
   reviewed,
   difficult,
+  savedFlashcardDueCount,
+  savedFlashcardCount,
   studyDates,
   today,
   currentStreak,
@@ -1169,6 +1335,7 @@ function HomePage({
   onOpenSearch,
   onOpenGrammar,
   onOpenReview,
+  onOpenSavedReview,
   onOpenPractice,
   onOpenPronunciation
 }: {
@@ -1186,6 +1353,8 @@ function HomePage({
   reviewLessonNumber: number;
   reviewed: number;
   difficult: number;
+  savedFlashcardDueCount: number;
+  savedFlashcardCount: number;
   studyDates: string[];
   today: string;
   currentStreak: number;
@@ -1195,6 +1364,7 @@ function HomePage({
   onOpenSearch: (query?: string) => void;
   onOpenGrammar: () => void;
   onOpenReview: () => void;
+  onOpenSavedReview: () => void;
   onOpenPractice: () => void;
   onOpenPronunciation: () => void;
 }) {
@@ -1294,7 +1464,7 @@ function HomePage({
           <section className="home-quick-stats" aria-label="Thống kê nhanh">
             <article><span className="quick-stat-icon lavender"><BookOpenText size={17} /></span><small>BÀI ĐÃ HỌC</small><strong>{completedCount}<span> / {totalLessons}</span></strong></article>
             <article><span className="quick-stat-icon mint"><Check size={17} /></span><small>TỪ ĐÃ NHỚ</small><strong>{reviewed}<span> từ</span></strong></article>
-            <article><span className="quick-stat-icon peach"><RotateCcw size={17} /></span><small>CẦN ÔN</small><strong>{difficult}<span> từ</span></strong></article>
+            <article><span className="quick-stat-icon peach"><RotateCcw size={17} /></span><small>TỪ KHÓ</small><strong>{difficult}<span> từ</span></strong></article>
             <article><span className="quick-stat-icon blue"><ClipboardCheck size={17} /></span><small>CÂU ĐÃ TRẢ LỜI</small><strong>{answeredQuestionCount}<span> câu</span></strong></article>
           </section>
         </div>
@@ -1312,7 +1482,12 @@ function HomePage({
           </section>
           <section className="panel review-summary">
             <div className="section-heading"><div><p className="eyebrow">GHI NHỚ</p><h2>Flashcard từ vựng</h2></div><Layers3 size={19} className="purple-icon" /></div>
-            <p>{difficult ? difficult + " từ đang đánh dấu cần ôn" : "Bắt đầu ôn từ mới trong Bài " + reviewLessonNumber + "."}</p><button className="secondary-button full-button" type="button" onClick={onOpenReview}>Học bằng flashcard <ArrowRight size={16} /></button>
+            <p>{difficult ? difficult + " từ đã đánh dấu khó" : "Bắt đầu ôn từ mới trong Bài " + reviewLessonNumber + "."}</p><button className="secondary-button full-button" type="button" onClick={onOpenReview}>Học bằng flashcard <ArrowRight size={16} /></button>
+          </section>
+          <section className="panel review-summary saved-flashcard-summary">
+            <div className="section-heading"><div><p className="eyebrow">FLASHCARD ĐÃ LƯU</p><h2>Thẻ đến hạn · {savedFlashcardDueCount}</h2></div><Layers3 size={19} className="purple-icon" /></div>
+            <p>{savedFlashcardCount ? `${savedFlashcardCount} thẻ từ các giáo trình · ôn theo lịch nhắc cách quãng.` : "Chạm một từ trong bài khóa rồi lưu để bắt đầu bộ flashcard."}</p>
+            <button className="primary-button full-button" type="button" onClick={onOpenSavedReview}>{savedFlashcardDueCount ? "Ôn thẻ đến hạn" : "Mở bộ flashcard"} <ArrowRight size={16} /></button>
           </section>
           <section className="home-slogan-card"><span className="slogan-mark">“</span><p className="hanzi" lang="zh-Hans">坚持就是力量。</p><span>Kiên trì mỗi ngày sẽ tạo nên sức mạnh.</span><b className="hanzi" lang="zh-Hans" aria-hidden="true">学</b></section>
         </aside>
@@ -1699,6 +1874,9 @@ function LessonPage({
   showMeaning,
   voiceMessage,
   illustration,
+  lookupVocabulary,
+  allowWordLookup,
+  savedWordIds,
   onTogglePinyin,
   onToggleMeaning,
   onAnswer,
@@ -1706,6 +1884,7 @@ function LessonPage({
   onReview,
   onOpenGrammar,
   onSpeakDialogue,
+  onSaveFlashcard,
   onStepChange
 }: {
   lesson: LessonContent;
@@ -1716,6 +1895,9 @@ function LessonPage({
   showMeaning: boolean;
   voiceMessage: string;
   illustration?: string;
+  lookupVocabulary: VocabularyItem[];
+  allowWordLookup: boolean;
+  savedWordIds: string[];
   onTogglePinyin: () => void;
   onToggleMeaning: () => void;
   onAnswer: (questionId: string, choice: string) => void;
@@ -1723,9 +1905,18 @@ function LessonPage({
   onReview: () => void;
   onOpenGrammar: () => void;
   onSpeakDialogue: (lines: string[]) => void;
+  onSaveFlashcard: (wordId: string) => void;
   onStepChange: (step: LessonStep) => void;
 }) {
   const [exerciseDrafts, setExerciseDrafts] = useState<Record<string, string>>({});
+  const [selectedLookupWordId, setSelectedLookupWordId] = useState("");
+  const [selectedLookupLineIndex, setSelectedLookupLineIndex] = useState<number | null>(null);
+  useEffect(() => {
+    setSelectedLookupWordId("");
+    setSelectedLookupLineIndex(null);
+  }, [lesson.id]);
+  const selectedLookupWord = lesson.vocabulary.find((word) => word.id === selectedLookupWordId)
+    ?? lookupVocabulary.find((word) => word.id === selectedLookupWordId);
   const correctQuestionCount = lesson.questions.filter((question) => isQuizAnswerCorrect(question, answers[question.id])).length;
   const currentStepIndex = lessonSteps.findIndex((item) => item.id === step);
   const currentStep = lessonSteps[currentStepIndex] ?? lessonSteps[0];
@@ -1785,7 +1976,20 @@ function LessonPage({
         {lesson.dialogue.map((line, index) => (
           <div className="dialogue-row" key={line.speaker + "-" + index}>
             <span className={classNames("speaker", "speaker-" + line.speaker.toLowerCase())}>{line.speaker}</span>
-            <div className="dialogue-text"><p className="hanzi dialogue-hanzi" lang="zh-Hans">{line.hanzi}</p>{showPinyin && <p className="pinyin">{line.pinyin}</p>}{showMeaning && <p className="translation">{line.meaning}</p>}</div>
+            <div className="dialogue-text">
+              <p className="hanzi dialogue-hanzi" lang="zh-Hans">{allowWordLookup
+                  ? segmentDialogueWords(line.hanzi, lesson.vocabulary, lookupVocabulary).map((token, tokenIndex) => token.word
+                  ? <button className="reading-word-token" type="button" key={`${line.speaker}-${index}-word-${tokenIndex}`} aria-label={`Tra từ ${token.word.hanzi}, ${token.word.pinyin}, ${token.word.meaning}`} onClick={() => { setSelectedLookupWordId(token.word!.id); setSelectedLookupLineIndex(index); }}>{token.text}</button>
+                  : <span key={`${line.speaker}-${index}-text-${tokenIndex}`}>{token.text}</span>)
+                : line.hanzi}</p>
+              {showPinyin && <p className="pinyin">{line.pinyin}</p>}{showMeaning && <p className="translation">{line.meaning}</p>}
+              {selectedLookupWord && allowWordLookup && selectedLookupLineIndex === index && <article className="inline-word-lookup" aria-live="polite">
+                <div className="inline-word-lookup-heading"><div><span className="hanzi" lang="zh-Hans">{selectedLookupWord.hanzi}</span><span className="pinyin">{selectedLookupWord.pinyin}</span></div><IconButton label="Đóng tra từ" className="lookup-close-button" onClick={() => { setSelectedLookupWordId(""); setSelectedLookupLineIndex(null); }}><X size={16} /></IconButton></div>
+                <p className="inline-word-meaning">{selectedLookupWord.meaning}<small>{selectedLookupWord.partOfSpeech}</small></p>
+                {vocabularyExamples(selectedLookupWord).slice(0, 2).map((example, exampleIndex) => <div className="inline-word-example" key={`${selectedLookupWord.id}-inline-example-${exampleIndex}`}><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <span>{example.meaning}</span>}</div>)}
+                <div className="inline-word-actions"><button className="secondary-button" type="button" onClick={() => onSpeak(selectedLookupWord.hanzi)}><Volume2 size={15} />Nghe</button><button className="primary-button" type="button" disabled={savedWordIds.includes(selectedLookupWord.id)} onClick={() => onSaveFlashcard(selectedLookupWord.id)}>{savedWordIds.includes(selectedLookupWord.id) ? <><Check size={15} />Đã lưu</> : <><Layers3 size={15} />Lưu flashcard</>}</button></div>
+              </article>}
+            </div>
             <IconButton label={"Nghe câu " + (index + 1)} onClick={() => onSpeak(line.hanzi)}><Volume2 size={18} /></IconButton>
           </div>
         ))}
@@ -1985,6 +2189,8 @@ function PronunciationLessonContent({ lesson, answers, onAnswer, onSpeak, voiceM
 
 function ReviewPage({
   lesson,
+  words,
+  courseWide,
   mode,
   modeCounts,
   word,
@@ -2003,6 +2209,8 @@ function ReviewPage({
   onOpenHskReview
 }: {
   lesson: LessonContent;
+  words: VocabularyItem[];
+  courseWide: boolean;
   mode: ReviewMode;
   modeCounts: Record<ReviewMode, number>;
   word: VocabularyItem | undefined;
@@ -2035,8 +2243,8 @@ function ReviewPage({
 
   return (
     <>
-      <PageHeading eyebrow={`ÔN TẬP · ${bookFamilyLabel(lessonBookId(lesson)).toLocaleUpperCase("vi")} · ${bookTitle(lessonBookId(lesson)).toLocaleUpperCase("vi")} · BÀI ${lessonBookNumber(lesson)}`} title="Nhớ được bao nhiêu?" description={`Flashcard từ vựng: ${lesson.title}.`} />
-      <div className="review-deck-switch"><button className="secondary-button" type="button" onClick={onOpenHskReview}><Layers3 size={16} />Mở bộ 300 từ HSK 3.0 cấp 1<ArrowRight size={15} /></button></div>
+      <PageHeading eyebrow={courseWide ? "FLASHCARD · TẤT CẢ GIÁO TRÌNH" : `ÔN TẬP · ${bookFamilyLabel(lessonBookId(lesson)).toLocaleUpperCase("vi")} · ${bookTitle(lessonBookId(lesson)).toLocaleUpperCase("vi")} · BÀI ${lessonBookNumber(lesson)}`} title={courseWide ? "Ôn từ đã lưu." : "Nhớ được bao nhiêu?"} description={courseWide ? "Ôn những từ đã lưu từ các bài khóa; lịch nhắc tự cập nhật theo câu trả lời của bạn." : `Flashcard từ vựng: ${lesson.title}.`} />
+      {!courseWide && <div className="review-deck-switch"><button className="secondary-button" type="button" onClick={onOpenHskReview}><Layers3 size={16} />Mở bộ 300 từ HSK 3.0 cấp 1<ArrowRight size={15} /></button></div>}
       <div className="review-layout">
         <section className="panel flashcard-panel">
           <div className="flashcard-top"><span className="eyebrow">FLASHCARD</span><span className="card-counter">{current} / {total}</span></div>
@@ -2070,11 +2278,18 @@ function ReviewPage({
               </div>
             </>
           ) : (
-            <div className="empty-review"><span className="empty-review-icon"><Check size={22} /></span><h2>{emptyTitle[mode]}</h2><p>Đổi nhóm từ ở trên để tiếp tục ôn hoặc xem lại toàn bộ bộ từ của bài này.</p><button className="secondary-button" type="button" onClick={onRestart}><RotateCcw size={15} />Xem lại toàn bộ {lesson.vocabulary.length} từ</button></div>
+            <div className="empty-review"><span className="empty-review-icon"><Check size={22} /></span><h2>{emptyTitle[mode]}</h2><p>{courseWide ? mode === "due" ? "Hiện chưa có thẻ nào đến hạn. Thẻ mới sẽ xuất hiện sau khi bạn lưu từ trong bài khóa." : "Đổi nhóm từ ở trên để xem bộ thẻ khác." : "Đổi nhóm từ ở trên để tiếp tục ôn hoặc xem lại toàn bộ bộ từ của bài này."}</p>{!courseWide && <button className="secondary-button" type="button" onClick={onRestart}><RotateCcw size={15} />Xem lại toàn bộ {words.length} từ</button>}</div>
           )}
         </section>
         <aside className="review-side-column">
-          <section className="panel review-stat-card"><p className="eyebrow">{bookFamilyLabel(lessonBookId(lesson)).toLocaleUpperCase("vi")} · {bookTitle(lessonBookId(lesson)).toLocaleUpperCase("vi")} · BÀI {lessonBookNumber(lesson)}</p><h2>Từ vựng của bạn</h2><div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {lesson.vocabulary.length}</small></strong></div><div className="review-stat-row"><span>Cần ôn</span><strong className="hard-count">{hardCount}<small> từ</small></strong></div><div className="progress-track"><span style={{ width: Math.min(knownCount / lesson.vocabulary.length * 100, 100) + "%" }} /></div><p className="review-mode-label">Đang ôn: {modeOptions.find((option) => option.id === mode)?.label.toLowerCase()}</p></section>
+          <section className="panel review-stat-card">
+            <p className="eyebrow">{courseWide ? "FLASHCARD · TẤT CẢ GIÁO TRÌNH" : `${bookFamilyLabel(lessonBookId(lesson)).toLocaleUpperCase("vi")} · ${bookTitle(lessonBookId(lesson))} · BÀI ${lessonBookNumber(lesson)}`}</p>
+            <h2>{courseWide ? "Bộ thẻ đã lưu" : "Từ vựng của bạn"}</h2>
+            <div className="review-stat-row"><span>Đã nhớ</span><strong>{knownCount}<small> / {courseWide ? modeCounts.all + " thẻ lưu" : words.length}</small></strong></div>
+            <div className="review-stat-row"><span>{courseWide ? "Đến hạn" : "Cần ôn"}</span><strong className="hard-count">{courseWide ? modeCounts.due : hardCount}<small>{courseWide ? " thẻ" : " từ"}</small></strong></div>
+            <div className="progress-track"><span style={{ width: Math.min(knownCount / Math.max(courseWide ? modeCounts.all : words.length, 1) * 100, 100) + "%" }} /></div>
+            <p className="review-mode-label">Đang ôn: {modeOptions.find((option) => option.id === mode)?.label.toLowerCase()}</p>
+          </section>
           <section className="review-tip"><span className="tip-icon">✳</span><p className="eyebrow">GỢI Ý</p><h2>Hãy đọc thành tiếng.</h2><p>Nói pinyin trước khi lật thẻ để luyện nhớ âm và dấu thanh.</p></section>
         </aside>
       </div>

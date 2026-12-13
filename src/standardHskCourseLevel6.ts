@@ -503,15 +503,13 @@ supplementalVocabulary.forEach((item, sourceIndex) => {
 // than the textbook column, so apply lesson-level corrections after both sources merge.
 Object.entries(textbookGlossOverrides).forEach(([lessonNumber, overrides]) => {
   const items = vocabularyByLesson[Number(lessonNumber) - 1];
-  if (!items) return;
+  if (!items || !overrides) return;
   vocabularyByLesson[Number(lessonNumber) - 1] = items.map((item) =>
     overrides[item.hanzi] ? { ...item, ...overrides[item.hanzi] } : item
   );
 });
 
-type Level6Example = NonNullable<VocabularyItem["examples"]>[number] & {
-  sourceKind: "workbook" | "app-authored";
-};
+type Level6Example = NonNullable<VocabularyItem["examples"]>[number];
 
 const normalizeExampleKey = (key: string) => key.toLocaleLowerCase("vi").replace(/[\s'’]+/g, "");
 const workbookExamplesByWord = new Map(Object.entries(standardHskCourseLevel6Examples)

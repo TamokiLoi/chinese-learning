@@ -470,7 +470,7 @@ const lessonVocabularyByLesson = verifiedTextbookVocabularyByLesson.map((textboo
       .map((item) => ({ item, sourceKind: "syllabus-supplement" as const }))
   ];
 });
-type VocabExample = { hanzi: string; pinyin: string; meaning: string; kind?: "usage" | "pattern-practice"; sourceKind?: "workbook" | "app-authored" };
+type VocabExample = { hanzi: string; pinyin: string; meaning: string; kind?: "usage" | "pattern-practice"; sourceKind?: "textbook" | "workbook" | "app-authored" };
 const lesson1UsageExamplesByWord = new Map(Object.entries(standardHskCourseLevel4Lesson1Examples)
   .map(([key, examples]) => [key.toLocaleLowerCase("vi").replace(/[\s'’]+/g, ""), examples]));
 const lesson2UsageExamplesByWord = new Map(Object.entries(standardHskCourseLevel4Lesson2Examples)
