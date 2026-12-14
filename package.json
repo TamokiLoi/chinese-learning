@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "data:generate-hanzi-strokes": "node --experimental-strip-types scripts/generate-hanzi-strokes.mjs",
+    "data:generate-hanzi-components": "node --experimental-strip-types scripts/generate-hanzi-components.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

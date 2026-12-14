@@ -28,6 +28,8 @@ import {
 import { isQuizAnswerCorrect, lessonContent, lessons, tones, type LessonContent, type VocabularyItem } from "./data";
 import { hsk3Level1Vocabulary } from "./hskLevel1";
 import { pronunciationLessons, type PronunciationLesson } from "./pronunciationCourse";
+import { HanziText, isSupportedHanziCharacter } from "./HanziText";
+import { HanziCharacterPage } from "./HanziCharacterPage";
 import volumeOneCover from "./assets/books/emotional-volume-1.png";
 import volumeTwoCover from "./assets/books/emotional-volume-2.png";
 import volumeThreeCover from "./assets/books/emotional-volume-3.png";
@@ -38,7 +40,7 @@ const readingIllustrations = import.meta.glob("./assets/readings/{lesson,tang-to
   import: "default"
 }) as Record<string, string>;
 
-type Page = "home" | "search" | "course" | "lesson" | "exercise" | "grammar" | "pronunciation" | "review" | "saved-review" | "hsk3-review" | "tools";
+type Page = "home" | "search" | "course" | "lesson" | "exercise" | "grammar" | "pronunciation" | "review" | "saved-review" | "hsk3-review" | "tools" | "character";
 type BookId = NonNullable<LessonContent["bookId"]>;
 type BookProgress = { total: number; completed: number };
 type LessonStep = "vocabulary" | "grammar" | "reading" | "exercise";
@@ -51,6 +53,7 @@ type AppRoute = {
   reviewMode: ReviewMode;
   query: string;
   hskWordId?: string;
+  character?: string;
 };
 type SavedReviewSession = {
   lessonNumber: number;
@@ -117,6 +120,7 @@ function routeFromHash(): AppRoute {
       : undefined;
     const requestedPage = segments[0];
     const page: Page =
+      requestedPage === "characters" ? "character" :
       requestedPage === "courses" ? "course" :
       requestedPage === "lessons" ? "lesson" :
       requestedPage === "exercises" ? "exercise" :
@@ -128,6 +132,8 @@ function routeFromHash(): AppRoute {
       requestedPage === "tools" ? "tools" :
       requestedPage === "search" ? "search" :
       requestedPage === "home" || !requestedPage ? "home" : "home";
+    const character = page === "character" ? decodeURIComponent(segments[1] ?? "") : undefined;
+    if (page === "character" && (!character || Array.from(character).length !== 1 || !isSupportedHanziCharacter(character))) return fallback;
     if ((page === "lesson" || page === "exercise" || page === "review") && !selectedLesson) return fallback;
     return {
       page,
@@ -136,14 +142,16 @@ function routeFromHash(): AppRoute {
       step: page === "exercise" ? "exercise" : step,
       reviewMode,
       query: params.get("q") ?? "",
-      hskWordId: page === "hsk3-review" ? params.get("word") ?? undefined : undefined
+      hskWordId: page === "hsk3-review" ? params.get("word") ?? undefined : undefined,
+      character
     };
   } catch {
     return fallback;
   }
 }
 
-function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: LessonStep, reviewMode: ReviewMode, hskWordId?: string, query = "") {
+function routeHash(page: Page, bookId: BookId, lessonNumber: number, step: LessonStep, reviewMode: ReviewMode, hskWordId?: string, query = "", character?: string) {
+  if (page === "character") return `#/characters/${encodeURIComponent(character ?? "")}`;
   if (page === "hsk3-review") return `#/flashcards/hsk3-level1?mode=${reviewMode}${hskWordId ? `&word=${encodeURIComponent(hskWordId)}` : ""}`;
   if (page === "saved-review") return `#/flashcards/saved?mode=${reviewMode}`;
   const lesson = lessonContent[lessonNumber];
@@ -625,6 +633,7 @@ export default function App() {
   const [initialRoute] = useState(routeFromHash);
   const [page, setPage] = useState<Page>(initialRoute.page);
   const [hskStartWordId, setHskStartWordId] = useState(initialRoute.hskWordId ?? "");
+  const [activeCharacter, setActiveCharacter] = useState(initialRoute.character ?? "");
   const [searchQuery, setSearchQuery] = useState(initialRoute.query);
   const [hskWorkbookVocabulary, setHskWorkbookVocabulary] = useState<VocabularyItem[] | null>(null);
   const [standardHskVocabulary, setStandardHskVocabulary] = useState<VocabularyItem[] | null>(null);
@@ -698,6 +707,7 @@ export default function App() {
       setLessonStep(route.step);
       setReviewMode(route.reviewMode);
       setHskStartWordId(route.hskWordId ?? "");
+      setActiveCharacter(route.character ?? "");
       setMobileNavOpen(false);
       window.scrollTo({ top: 0 });
     }
@@ -710,7 +720,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (page !== "search" || (hskWorkbookVocabulary !== null && standardHskVocabulary !== null)) return;
+    if ((page !== "search" && page !== "character") || (hskWorkbookVocabulary !== null && standardHskVocabulary !== null)) return;
     let cancelled = false;
     Promise.all([import("./hskWorkbookVocabulary"), import("./standardHskVocabulary")])
       .then(([workbook, standard]) => {
@@ -867,7 +877,7 @@ export default function App() {
   };
   const lessonCompleted = progress.completedLessonIds.includes(activeLesson.id);
 
-  function changePage(nextPage: Page, routeState: Partial<Pick<AppRoute, "bookId" | "lessonNumber" | "step" | "reviewMode" | "hskWordId" | "query">> = {}) {
+  function changePage(nextPage: Page, routeState: Partial<Pick<AppRoute, "bookId" | "lessonNumber" | "step" | "reviewMode" | "hskWordId" | "query" | "character">> = {}) {
     if (nextPage === "grammar" || nextPage === "pronunciation") recordStudyActivity();
     setMobileNavOpen(false);
     setPage(nextPage);
@@ -876,7 +886,8 @@ export default function App() {
     const routeLesson = routeState.lessonNumber ?? activeLessonNumber;
     const routeStep = routeState.step ?? lessonStep;
     const routeMode = routeState.reviewMode ?? reviewMode;
-    const nextHash = routeHash(nextPage, routeBook, routeLesson, routeStep, routeMode, routeState.hskWordId, routeState.query ?? (nextPage === "search" ? searchQuery : ""));
+    if (nextPage === "character") setActiveCharacter(routeState.character ?? "");
+    const nextHash = routeHash(nextPage, routeBook, routeLesson, routeStep, routeMode, routeState.hskWordId, routeState.query ?? (nextPage === "search" ? searchQuery : ""), routeState.character);
     if (window.location.hash !== nextHash) window.history.pushState({ page: nextPage }, "", nextHash);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -891,6 +902,11 @@ export default function App() {
   function openSearch(query = "") {
     setSearchQuery(query);
     changePage("search", { query });
+  }
+
+  function openCharacter(character: string) {
+    if (!isSupportedHanziCharacter(character)) return;
+    changePage("character", { character });
   }
 
   function recordStudyActivity() {
@@ -1142,10 +1158,10 @@ export default function App() {
             <span className="brand-mark"><img src={appBrandMark} alt="" /></span>
             <span><strong>{APP_NAME}</strong><small>{APP_TAGLINE}</small></span>
           </a>
-          <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>{page === "hsk3-review" ? "HSK 3.0 · Cấp 1" : `${bookFamilyLabel(selectedBookId)} · ${bookTitle(selectedBookId).split(" · ")[0]}`}</strong></div>
+          <div className="breadcrumbs"><span>Khóa học</span><ChevronRight size={15} /><strong>{page === "character" ? `Hán tự · ${activeCharacter}` : page === "hsk3-review" ? "HSK 3.0 · Cấp 1" : `${bookFamilyLabel(selectedBookId)} · ${bookTitle(selectedBookId).split(" · ")[0]}`}</strong></div>
           <div className="topbar-meta">
             <ThemeModeMenu value={themeMode} onChange={setThemeMode} />
-              {page === "hsk3-review" ? <span className="level-pill">HSK 3.0 · CẤP 1</span> : ["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">{bookCompactLabel(selectedBookId)}</span>}
+              {page === "character" ? <span className="level-pill">HÁN TỰ</span> : page === "hsk3-review" ? <span className="level-pill">HSK 3.0 · CẤP 1</span> : ["course", "lesson", "exercise", "grammar", "pronunciation", "review"].includes(page) && <span className="level-pill">{bookCompactLabel(selectedBookId)}</span>}
             <a className="mobile-home-icon" href="#home" aria-label={`${APP_NAME} · Trang chủ`} onClick={(event) => { event.preventDefault(); changePage("home"); }}><img src={appBrandMark} alt="" /></a>
           </div>
         </header>
@@ -1194,8 +1210,19 @@ export default function App() {
               onOpenLesson={openLesson}
               onOpenGrammar={openGrammar}
               onOpenHskReview={openHsk3Review}
+              onOpenCharacter={openCharacter}
             />
           )}
+          {page === "character" && <HanziCharacterPage
+            character={activeCharacter}
+            standardVocabulary={standardHskVocabulary ?? []}
+            workbookVocabulary={hskWorkbookVocabulary ?? []}
+            hskVocabulary={hsk3Level1Vocabulary}
+            lessons={Object.values(lessonContent)}
+            onOpenSearch={openSearch}
+            onOpenLesson={openLesson}
+            onBack={() => openSearch(activeCharacter)}
+          />}
           {page === "course" && (
             <CoursePage
               courseLessons={selectedCourseLessons}
@@ -1252,6 +1279,7 @@ export default function App() {
               allowWordLookup
               savedWordIds={progress.savedWordIds}
               onSaveFlashcard={saveFlashcard}
+              onOpenCharacter={openCharacter}
               onOpenGrammar={() => changePage("grammar")}
               onSpeakDialogue={announceDialogue}
               onStepChange={changeLessonStep}
@@ -1279,6 +1307,7 @@ export default function App() {
               onChangeMode={changeReviewMode}
               onRestart={() => changeReviewMode("all")}
               onOpenHskReview={openHsk3Review}
+              onOpenCharacter={openCharacter}
             />
           )}
           {page === "hsk3-review" && (
@@ -1569,7 +1598,7 @@ function CoursePage({
 
 type SearchFilter = "all" | "vocabulary" | "grammar" | "lessons";
 
-function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standardVocabulary, initialQuery, onQueryChange, onOpenLesson, onOpenGrammar, onOpenHskReview }: {
+function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standardVocabulary, initialQuery, onQueryChange, onOpenLesson, onOpenGrammar, onOpenHskReview, onOpenCharacter }: {
   courseLessons: LessonContent[];
   hskVocabulary: VocabularyItem[];
   workbookVocabulary: VocabularyItem[] | null;
@@ -1579,11 +1608,13 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standard
   onOpenLesson: (lessonNumber: number) => void;
   onOpenGrammar: (lessonNumber: number) => void;
   onOpenHskReview: (wordId?: string) => void;
+  onOpenCharacter: (character: string) => void;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<SearchFilter>("all");
   const [recentSearches, setRecentSearches] = useState<string[]>(loadSearchHistory);
   const term = normalizeSearch(query);
+  const characterQuery = Array.from(query.trim()).length === 1 && isSupportedHanziCharacter(query.trim()) ? query.trim() : "";
   const allVocabulary = courseLessons.flatMap((lesson) => lesson.vocabulary.map((word) => ({ lesson, word })));
   const allGrammar = courseLessons.flatMap((lesson) => lesson.grammar.map((point) => ({ lesson, point })));
   const vocabularyResults = term ? allVocabulary.filter(({ lesson, word }) => normalizeSearch([
@@ -1683,6 +1714,7 @@ function SearchPage({ courseLessons, hskVocabulary, workbookVocabulary, standard
 
       {term && <div className="catalog-search-results">
         <div className="search-results-summary">{isLoadingVocabulary ? <span role="status">Đang nạp kho từ vựng…</span> : <><strong>{resultCounts[filter]}</strong> kết quả cho <span>“{query.trim()}”</span></>}</div>
+        {characterQuery && <section className="panel character-search-result"><div><p className="eyebrow">HÁN TỰ · TẤT CẢ GIÁO TRÌNH</p><h2><HanziText text={characterQuery} /> <span>Xem bộ thủ và thứ tự nét</span></h2></div><button className="primary-button" type="button" onClick={() => onOpenCharacter(characterQuery)}>Mở chi tiết chữ <ArrowRight size={15} /></button></section>}
         {resultCounts[filter] === 0 && !isLoadingVocabulary && <section className="panel search-empty-state"><Search size={22} /><h2>Chưa tìm thấy nội dung phù hợp</h2><p>Thử chữ Hán, pinyin không dấu hoặc một từ tiếng Việt ngắn hơn.</p></section>}
 
         {visibleWords && vocabularyResults.length > 0 && <section className="search-result-section"><div className="search-section-heading"><h2>Từ vựng trong bài học</h2><span>{vocabularyResults.length}</span></div><div className="catalog-result-grid">
@@ -1877,6 +1909,7 @@ function LessonPage({
   lookupVocabulary,
   allowWordLookup,
   savedWordIds,
+  onOpenCharacter,
   onTogglePinyin,
   onToggleMeaning,
   onAnswer,
@@ -1898,6 +1931,7 @@ function LessonPage({
   lookupVocabulary: VocabularyItem[];
   allowWordLookup: boolean;
   savedWordIds: string[];
+  onOpenCharacter: (character: string) => void;
   onTogglePinyin: () => void;
   onToggleMeaning: () => void;
   onAnswer: (questionId: string, choice: string) => void;
@@ -1932,7 +1966,7 @@ function LessonPage({
       {words.map((word, index) => (
         <article className="word-card" key={word.id}>
           <div className={"word-number word-color-" + ((index + offset) % 4)}>{String(index + offset + 1).padStart(2, "0")}</div>
-          <div className="word-main"><span className="hanzi word-hanzi" lang="zh-Hans">{word.hanzi}</span><span className="word-reading">{word.pinyin}</span></div>
+          <div className="word-main"><HanziText text={word.hanzi} className="word-hanzi" onOpenCharacter={onOpenCharacter} /><span className="word-reading">{word.pinyin}</span></div>
           <p className="word-meaning">{word.meaning}</p><span className="part-of-speech">{word.partOfSpeech}</span>{word.sourcePdfPage && <small className="vocabulary-source-page">Sách HSK 5 · PDF tr. {word.sourcePdfPage}</small>}
           {vocabularyExamples(word).length > 0 && <div className="word-example">{vocabularyExamples(word).map((example, exampleIndex) => <div className="word-example-item" key={`${word.id}-example-${exampleIndex}`}><span className="word-example-label">{vocabularyExampleLabel(example, exampleIndex, vocabularyExamples(word).length)}</span><p className="hanzi word-example-hanzi" lang="zh-Hans">{example.hanzi}</p>{example.pinyin && <p className="word-example-pinyin">{example.pinyin}</p>}{example.meaning && <p className="word-example-meaning">{example.meaning}</p>}</div>)}</div>}
         </article>
@@ -1984,7 +2018,7 @@ function LessonPage({
                 : line.hanzi}</p>
               {showPinyin && <p className="pinyin">{line.pinyin}</p>}{showMeaning && <p className="translation">{line.meaning}</p>}
               {selectedLookupWord && allowWordLookup && selectedLookupLineIndex === index && <article className="inline-word-lookup" aria-live="polite">
-                <div className="inline-word-lookup-heading"><div><span className="hanzi" lang="zh-Hans">{selectedLookupWord.hanzi}</span><span className="pinyin">{selectedLookupWord.pinyin}</span></div><IconButton label="Đóng tra từ" className="lookup-close-button" onClick={() => { setSelectedLookupWordId(""); setSelectedLookupLineIndex(null); }}><X size={16} /></IconButton></div>
+                <div className="inline-word-lookup-heading"><div><HanziText text={selectedLookupWord.hanzi} onOpenCharacter={onOpenCharacter} /><span className="pinyin">{selectedLookupWord.pinyin}</span></div><IconButton label="Đóng tra từ" className="lookup-close-button" onClick={() => { setSelectedLookupWordId(""); setSelectedLookupLineIndex(null); }}><X size={16} /></IconButton></div>
                 <p className="inline-word-meaning">{selectedLookupWord.meaning}<small>{selectedLookupWord.partOfSpeech}</small></p>
                 {vocabularyExamples(selectedLookupWord).slice(0, 2).map((example, exampleIndex) => <div className="inline-word-example" key={`${selectedLookupWord.id}-inline-example-${exampleIndex}`}><span className="hanzi" lang="zh-Hans">{example.hanzi}</span>{example.pinyin && <small>{example.pinyin}</small>}{example.meaning && <span>{example.meaning}</span>}</div>)}
                 <div className="inline-word-actions"><button className="secondary-button" type="button" onClick={() => onSpeak(selectedLookupWord.hanzi)}><Volume2 size={15} />Nghe</button><button className="primary-button" type="button" disabled={savedWordIds.includes(selectedLookupWord.id)} onClick={() => onSaveFlashcard(selectedLookupWord.id)}>{savedWordIds.includes(selectedLookupWord.id) ? <><Check size={15} />Đã lưu</> : <><Layers3 size={15} />Lưu flashcard</>}</button></div>
@@ -2206,7 +2240,8 @@ function ReviewPage({
   onSpeak,
   onChangeMode,
   onRestart,
-  onOpenHskReview
+  onOpenHskReview,
+  onOpenCharacter
 }: {
   lesson: LessonContent;
   words: VocabularyItem[];
@@ -2227,6 +2262,7 @@ function ReviewPage({
   onChangeMode: (mode: ReviewMode) => void;
   onRestart: () => void;
   onOpenHskReview: () => void;
+  onOpenCharacter: (character: string) => void;
 }) {
   const modeOptions: Array<{ id: ReviewMode; label: string }> = [
     { id: "due", label: "Cần ôn" },
@@ -2276,6 +2312,7 @@ function ReviewPage({
                 <IconButton label="Nghe cách đọc" onClick={() => onSpeak(word.hanzi)}><Volume2 size={18} /></IconButton>
                 <button className="primary-button" type="button" onClick={onKnown}><Check size={16} />Đã nhớ</button>
               </div>
+              <div className="flashcard-character-explore"><span>Tra từng chữ</span><HanziText text={word.hanzi} onOpenCharacter={onOpenCharacter} /></div>
             </>
           ) : (
             <div className="empty-review"><span className="empty-review-icon"><Check size={22} /></span><h2>{emptyTitle[mode]}</h2><p>{courseWide ? mode === "due" ? "Hiện chưa có thẻ nào đến hạn. Thẻ mới sẽ xuất hiện sau khi bạn lưu từ trong bài khóa." : "Đổi nhóm từ ở trên để xem bộ thẻ khác." : "Đổi nhóm từ ở trên để tiếp tục ôn hoặc xem lại toàn bộ bộ từ của bài này."}</p>{!courseWide && <button className="secondary-button" type="button" onClick={onRestart}><RotateCcw size={15} />Xem lại toàn bộ {words.length} từ</button>}</div>

@@ -1166,6 +1166,121 @@ html.dark .home-activity-card { border-color: #34463a; background: linear-gradie
 html.dark .home-activity-row { border-color: rgba(180,211,188,.12); }
 html.dark .home-quick-stats { border-color: #3c354a; }
 
+.hanzi-detail-back { margin-bottom: 14px; }
+.hanzi-detail-heading { margin-bottom: 18px; }
+.hanzi-detail-heading h1 { display: flex; align-items: center; gap: 13px; font-size: 39px; }
+.hanzi-detail-heading h1 .hanzi { display: inline-flex; min-width: 55px; min-height: 55px; align-items: center; justify-content: center; border: 1px solid #e4dcf8; border-radius: 14px; background: linear-gradient(145deg,#f8f5ff,#ebe5fb); color: var(--purple); }
+.hanzi-detail-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(280px,.85fr); align-items: start; gap: 17px; }
+.hanzi-detail-main, .hanzi-detail-aside { display: grid; min-width: 0; gap: 16px; }
+.hanzi-stroke-panel, .hanzi-example-panel, .hanzi-related-words, .hanzi-related-lessons { min-width: 0; padding: 19px; }
+.hanzi-stroke-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hanzi-stroke-heading .eyebrow { margin: 0 0 5px; color: var(--purple); }
+.hanzi-stroke-heading h2 { margin: 0 0 5px; font-size: 19px; }
+.hanzi-stroke-heading p:last-child { margin: 0; color: var(--muted); font-size: 13px; }
+.hanzi-stroke-heading > svg { color: var(--purple); }
+.hanzi-stroke-mode { display: flex; width: fit-content; gap: 4px; margin: 16px auto 10px; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--paper-alt); }
+.hanzi-stroke-mode button { min-height: 33px; border: 0; border-radius: 7px; padding: 6px 11px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 650; }
+.hanzi-stroke-mode button.selected { background: var(--purple-soft); color: var(--purple); }
+.hanzi-stroke-canvas { display: grid; width: min(100%, 320px); aspect-ratio: 1; place-items: center; margin: 0 auto; overflow: hidden; border: 1px solid #eeeaf5; border-radius: 15px; background-color: #fff; background-image: linear-gradient(to right, transparent calc(50% - .5px),#f1eef6 50%,transparent calc(50% + .5px)),linear-gradient(to bottom, transparent calc(50% - .5px),#f1eef6 50%,transparent calc(50% + .5px)); }
+.hanzi-stroke-canvas svg { display: block; width: 100%; height: 100%; }
+.hanzi-stroke-canvas .stroke-complete { fill: #6754b1; }
+.hanzi-stroke-canvas .stroke-pending { fill: #e8e5ee; }
+.hanzi-stroke-canvas .stroke-active { fill: #a88bf4; }
+.hanzi-stroke-canvas .stroke-radical { fill: #5033b0; }
+.hanzi-stroke-canvas .stroke-radical-pending { fill: #d4c9f4; }
+.hanzi-stroke-canvas .stroke-median { fill: none; stroke: #fff; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000; animation: hanzi-median-draw .55s ease-out both; }
+@keyframes hanzi-median-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.hanzi-stroke-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+.hanzi-stroke-controls > span { margin-right: 3px; color: var(--muted); font-size: 12px; }
+.hanzi-stroke-controls .primary-button, .hanzi-stroke-controls .secondary-button { min-height: 34px; padding: 7px 10px; font-size: 12px; }
+.stroke-reset-button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--muted); cursor: pointer; }
+.stroke-reset-button:hover { color: var(--purple); }
+.hanzi-stroke-state { display: flex; min-height: 110px; align-items: center; justify-content: center; gap: 11px; color: var(--muted); font-size: 13px; }
+.hanzi-stroke-canvas.practice { touch-action: none; cursor: crosshair; }
+.practice-grid { fill: none; stroke: #eeeaf4; stroke-width: 3; stroke-dasharray: 12 12; }
+.trace-guide { fill: #e6e0f5; }
+.trace-ink { fill: none; stroke: #6042c4; stroke-width: 48; stroke-linecap: round; stroke-linejoin: round; }
+.hanzi-stroke-credit { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; }
+.hanzi-stroke-credit a { color: var(--purple); }
+.hanzi-component-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items: center; gap: 13px; padding: 17px 19px; }
+.hanzi-component-panel .eyebrow { margin: 0 0 4px; color: var(--purple); }
+.hanzi-component-panel h2 { margin: 0; font-size: 17px; }
+.hanzi-structure-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.hanzi-structure-facts > div { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 9px; padding: 5px 9px; background: var(--paper-alt); }
+.hanzi-structure-facts > div > span:first-child { color: var(--muted); font-size: 11px; }
+.hanzi-structure-facts > div .hanzi { color: var(--purple); font-size: 20px; font-weight: 700; }
+.hanzi-structure-facts > small { flex-basis: 100%; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.hanzi-structure-facts > small a { color: var(--purple); }
+.hanzi-structure-loading { margin: 8px 0; color: var(--muted); font-size: 12px; }
+.hanzi-example-panel .section-heading { margin-bottom: 12px; }
+.hanzi-example-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.hanzi-example-row { display: grid; gap: 3px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 11px; background: var(--paper-alt); }
+.hanzi-example-text { color: var(--ink); font-size: 19px; font-weight: 700; line-height: 1.5; }
+.hanzi-example-row p { margin: 0; color: var(--purple); font-size: 12px; }
+.hanzi-example-row > span:not(.hanzi) { color: var(--muted); font-size: 12px; }
+.hanzi-example-row .inline-link { justify-self: start; margin-top: 6px; font-size: 11px; }
+.hanzi-related-words .section-heading, .hanzi-related-lessons .section-heading { margin-bottom: 11px; }
+.hanzi-related-words .section-heading h2, .hanzi-related-lessons .section-heading h2 { font-size: 16px; }
+.hanzi-related-word-list { display: grid; max-height: 495px; gap: 4px; overflow: auto; }
+.hanzi-related-word-list button { display: grid; min-width: 0; grid-template-columns: 57px minmax(0,1fr) 16px; align-items: center; gap: 2px 8px; border: 1px solid transparent; border-radius: 8px; padding: 7px; background: var(--paper-alt); text-align: left; cursor: pointer; }
+.hanzi-related-word-list button:hover { border-color: #d8cafa; background: var(--purple-soft); }
+.hanzi-related-word-list .hanzi { grid-row: 1 / span 2; color: var(--ink); font-size: 17px; font-weight: 700; }
+.hanzi-related-word-list button > span:nth-child(2) { color: var(--purple); font-size: 11px; }
+.hanzi-related-word-list small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.hanzi-related-word-list svg { grid-column: 3; grid-row: 1 / span 2; color: var(--muted); }
+.hanzi-related-words .full-button { margin-top: 10px; }
+.hanzi-related-lessons .section-heading > svg { flex: 0 0 auto; color: var(--purple); }
+.hanzi-lesson-link { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.hanzi-lesson-link span { display: grid; gap: 3px; }
+.hanzi-lesson-link strong { font-size: 12px; }
+.hanzi-lesson-link small { color: var(--muted); font-size: 11px; }
+.hanzi-lesson-link svg { flex: 0 0 auto; color: var(--purple); }
+.hanzi-character-link { border: 0; border-bottom: 1px dashed transparent; padding: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: inherit; }
+.hanzi-character-link:hover { border-bottom-color: var(--purple); color: var(--purple); }
+.flashcard-character-explore { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; }
+.flashcard-character-explore .hanzi-character-link { padding: 1px 3px; color: var(--purple); font-size: 19px; font-weight: 700; }
+.character-search-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-color: #e3daf9; padding: 15px 17px; background: linear-gradient(115deg,#f7f4ff,#fff); }
+.character-search-result .eyebrow { margin: 0 0 3px; color: var(--purple); }
+.character-search-result h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+.character-search-result h2 .hanzi { color: var(--purple); font-size: 24px; }
+.character-search-result h2 > span:last-child { color: var(--muted); font-size: 12px; font-weight: 500; }
+.character-search-result .primary-button { flex: 0 0 auto; }
+html.dark .hanzi-detail-heading h1 .hanzi { border-color: #483d63; background: linear-gradient(145deg,#302a3e,#282333); color: #cfc3ff; }
+html.dark .hanzi-stroke-canvas { border-color: #40394e; background-color: #211e2a; background-image: linear-gradient(to right, transparent calc(50% - .5px),#40394e 50%,transparent calc(50% + .5px)),linear-gradient(to bottom, transparent calc(50% - .5px),#40394e 50%,transparent calc(50% + .5px)); }
+html.dark .hanzi-stroke-canvas .stroke-complete { fill: #9d8ae5; }
+html.dark .hanzi-stroke-canvas .stroke-pending { fill: #4b4557; }
+html.dark .hanzi-stroke-canvas .stroke-active { fill: #c2a9ff; }
+html.dark .hanzi-stroke-canvas .stroke-radical { fill: #d5c5ff; }
+html.dark .hanzi-stroke-canvas .stroke-radical-pending { fill: #73658f; }
+html.dark .hanzi-stroke-canvas .stroke-median { stroke: #292238; }
+html.dark .hanzi-example-row { background: #211e2a; }
+html.dark .hanzi-structure-facts > div { background: #211e2a; }
+html.dark .hanzi-related-word-list button { background: #211e2a; }
+html.dark .hanzi-related-word-list button:hover { background: #302a3e; }
+html.dark .hanzi-lesson-link { border-color: #40394e; }
+html.dark .character-search-result { border-color: #483d63; background: linear-gradient(115deg,#302a3e,#211e2a); }
+
+@media (max-width: 790px) {
+  .hanzi-detail-grid { grid-template-columns: minmax(0,1fr); }
+  .hanzi-detail-aside { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .hanzi-related-words, .hanzi-related-lessons { padding: 15px; }
+}
+@media (max-width: 560px) {
+  .hanzi-detail-back { margin-bottom: 11px; }
+  .hanzi-detail-heading h1 { font-size: 34px; }
+  .hanzi-detail-grid, .hanzi-detail-main, .hanzi-detail-aside { gap: 11px; }
+  .hanzi-detail-aside, .hanzi-example-list { grid-template-columns: minmax(0,1fr); }
+  .hanzi-stroke-panel, .hanzi-example-panel { padding: 14px; }
+  .hanzi-component-panel { grid-template-columns: minmax(0,1fr); padding: 14px; }
+  .character-search-result { align-items: flex-start; flex-direction: column; padding: 12px; }
+  .character-search-result h2 { font-size: 15px; }
+  .hanzi-stroke-heading h2 { font-size: 17px; }
+  .hanzi-stroke-canvas { width: min(100%, 270px); }
+  .hanzi-stroke-controls { gap: 6px; }
+  .hanzi-stroke-controls > span { flex-basis: 100%; margin: 0 0 2px; text-align: center; }
+  .hanzi-stroke-controls .primary-button, .hanzi-stroke-controls .secondary-button { min-height: 33px; padding: 6px 8px; font-size: 10px; }
+}
+
 @media (max-width: 1080px) {
   .home-top-grid, .home-dashboard-grid { grid-template-columns: minmax(0,1.4fr) minmax(245px,.8fr); gap: 12px; }
   .home-quick-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
